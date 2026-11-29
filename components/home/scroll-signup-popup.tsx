@@ -8,14 +8,13 @@ import { ApplyNowModal } from "@/components/form/apply-now-modal";
 
 /**
  * Site-wide sign-up nudge (mounted in the root layout; never on /dashboard).
- * Opens only once per browser (remembered in localStorage, so not again on refresh / new tabs) — after 20 seconds on a page or when the visitor scrolls past
- * half of it, whichever comes first. Not shown to signed-in users, and it waits while another
- * popup is open.
+ * Opens only once per browser (remembered in localStorage, so not again on refresh / new tabs) —
+ * after 20 seconds on a page or when the visitor tries to leave (exit intent), whichever comes first.
+ * Not shown to signed-in users, and it waits while another popup is open.
  * "Sign Up Free" opens the site's existing signup modal; "Talk to a Program Expert" opens the lead form.
  */
 
 const SEEN_KEY = "ecampus_scroll_signup_seen";
-const SCROLL_THRESHOLD = 0.5;
 const DELAY_MS = 20000;
 /** Re-check interval while another popup is open */
 const RETRY_MS = 2000;
@@ -72,18 +71,27 @@ export default function ScrollSignupPopup() {
       setOpen(true);
     };
 
-    const onScroll = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollable > 0 && window.scrollY / scrollable >= SCROLL_THRESHOLD) show();
+    const onMouseLeave = (e: MouseEvent) => {
+      if (e.clientY <= 10) {
+        show();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        show();
+      }
     };
 
     const timer = window.setTimeout(show, DELAY_MS);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     function cleanup() {
       window.clearTimeout(timer);
       window.clearTimeout(retry);
-      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mouseleave", onMouseLeave);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     }
     return cleanup;
   }, [isDashboard, pathname]);

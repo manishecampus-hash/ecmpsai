@@ -150,15 +150,19 @@ function CourseStep({
   courses,
   selected,
   onSelect,
+  hasQualification,
 }: {
   courses: CourseOption[];
   selected: string;
   onSelect: (id: string) => void;
+  hasQualification: boolean;
 }) {
   if (courses.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center text-sm text-gray-500">
-        Select your qualification first to see the programs available to you.
+        {hasQualification
+          ? "No courses are currently enabled for this qualification."
+          : "Select your qualification first to see the programs available to you."}
       </div>
     );
   }
@@ -381,6 +385,7 @@ export function AIAdvisorModal({
   const [dynamicEligibilities, setDynamicEligibilities] = useState<{ id: string; label: string; title: string }[]>([]);
   const [dynamicBudgetRanges, setDynamicBudgetRanges] = useState<{ id: string; name: string; label: string; min: number; max: number }[]>([]);
   const [availableCourses, setAvailableCourses] = useState<CourseOption[]>([]);
+  const [hasFetchedCourses, setHasFetchedCourses] = useState(false);
   const [loadingCourses, setLoadingCourses] = useState(false);
 
   // Latest answers for the delayed "analysis finished" timer (avoids a stale closure)
@@ -434,20 +439,24 @@ export function AIAdvisorModal({
   const fetchCoursesForQualification = useCallback(async (qual: string) => {
     if (!qual) {
       setAvailableCourses([]);
+      setHasFetchedCourses(false);
       return;
     }
     setLoadingCourses(true);
     try {
       const res = await fetch(`/api/onboarding/options?eligibility=${encodeURIComponent(qual)}`);
       const json = await res.json();
-      if (json?.success && Array.isArray(json.rootCourses) && json.rootCourses.length > 0) {
+      if (json?.success && Array.isArray(json.rootCourses)) {
         setAvailableCourses(json.rootCourses);
+        setHasFetchedCourses(true);
       } else {
         setAvailableCourses(getCourseOptions(qual));
+        setHasFetchedCourses(false);
       }
     } catch (err) {
       console.error("Error fetching courses for qualification:", err);
       setAvailableCourses(getCourseOptions(qual));
+      setHasFetchedCourses(false);
     } finally {
       setLoadingCourses(false);
     }
@@ -587,15 +596,15 @@ export function AIAdvisorModal({
             </div>
           );
         }
-        const coursesToShow =
-          availableCourses.length > 0
-            ? availableCourses
-            : getCourseOptions(data.highestQualification);
+        const coursesToShow = hasFetchedCourses
+          ? availableCourses
+          : getCourseOptions(data.highestQualification);
         return (
           <CourseStep
             courses={coursesToShow}
             selected={data.coursePreference}
             onSelect={setField("coursePreference")}
+            hasQualification={Boolean(data.highestQualification)}
           />
         );
       }

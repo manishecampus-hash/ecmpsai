@@ -29,6 +29,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { indianStates } from "@/data/indian-states";
+import {
+  fetchFormCourseOptions,
+  getUtmParams,
+  submitSignupLeadToCrm,
+  type FormCourseOption,
+} from "@/lib/signup-crm";
 import { courseOptions } from "@/data/course-options";
 import { AIAdvisorModal, type AdvisorAnswers } from "@/components/layout/ai-advisor-modal";
 import { OtpProgressButton } from "@/components/auth/otp-progress-button";
@@ -87,10 +93,14 @@ export function SignupModal({
 
   // ── Details step state ──
   const [course, setCourse] = useState("");
+  const [formCourseOptions, setFormCourseOptions] = useState<FormCourseOption[]>([]);
   const [courseSearch, setCourseSearch] = useState("");
   const [courseOpen, setCourseOpen] = useState(false);
   const courseRef = useRef<HTMLDivElement>(null);
-  const [dob, setDob] = useState("");
+
+  useEffect(() => {
+    fetchFormCourseOptions().then(setFormCourseOptions);
+  }, []);
 
   const [state, setState] = useState("");
   const [stateSearch, setStateSearch] = useState("");
@@ -299,7 +309,6 @@ export function SignupModal({
         if (data.student.name) setName(data.student.name);
         if (data.student.email && !email) setEmail(data.student.email);
         if (data.student.state) setState(data.student.state);
-        if (data.student.dob) setDob(data.student.dob);
         if (data.student.course) setCourse(data.student.course);
         else if (data.student.coursesInterested?.length) setCourse(data.student.coursesInterested[0]);
 
@@ -487,10 +496,16 @@ export function SignupModal({
       }
     }
 
+    if (!course.trim()) {
+      setError("Please select a course you are interested in.");
+      return;
+    }
+
     setLoading(true);
 
     const rawPrev = localStorage.getItem("ecampus_student");
     const prevData = rawPrev ? JSON.parse(rawPrev) : {};
+    const { utm_source, utm_medium, utm_campaign } = getUtmParams();
 
     const student = {
       ...prevData,
@@ -500,20 +515,31 @@ export function SignupModal({
       coursesInterested: course ? [course] : (prevData.coursesInterested || []),
       course: course || prevData.course || undefined,
       state: state || prevData.state || undefined,
-      dob: dob || prevData.dob || undefined,
       referralCode: referralCode.trim() || prevData.referralCode || undefined,
       whatsappOptIn,
+      utm_source,
+      utm_medium,
+      utm_campaign,
       joinedAt: prevData.joinedAt || new Date().toISOString(),
       ...(prevData.spinReward ? { spinReward: prevData.spinReward } : {}),
       ...(prevData.spinSkipped ? { spinSkipped: true } : {}),
     };
 
     try {
-      await fetch("/api/auth/register-details", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(student),
-      });
+      await Promise.all([
+        fetch("/api/auth/register-details", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...student, sendAdminEmail: true }),
+        }),
+        submitSignupLeadToCrm({
+          name: name.trim(),
+          email: email.trim(),
+          phone: fullPhone,
+          course,
+          state,
+        }),
+      ]);
     } catch (saveErr) {
       console.error("Failed saving registration details:", saveErr);
     } finally {
@@ -568,18 +594,6 @@ export function SignupModal({
   );
 
   const activeIdentifier = mode === "email" ? email : fullPhone;
-
-  const moreSummary = [
-    state,
-    dob &&
-      new Date(`${dob}T00:00`).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <AnimatePresence>
@@ -1172,130 +1186,93 @@ export function SignupModal({
                     </motion.div>
                   )}
 
-                  {/* More details toggle — State & DOB stay tucked away until asked for */}
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-slate-200" />
+                  {/* Your State & Course Interested In */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+                    {/* Your State (Left column) */}
+                    <div ref={stateRef} className="relative">
+                      <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
+                        Your State
+                      </label>
                       <button
                         type="button"
                         onClick={() => {
-                          setShowMoreFields((v) => !v);
-                          setStateOpen(false);
+                          setStateOpen((v) => !v);
                         }}
-                        aria-expanded={showMoreFields}
-                        aria-controls="signup-more-fields"
-                        className="group inline-flex max-w-[75%] items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-3.5 pr-1 text-xs sm:text-[13px] font-semibold text-slate-600 shadow-2xs transition-colors hover:border-red-200 hover:text-slate-900 cursor-pointer"
+                        className="flex h-[50px] sm:h-[54px] w-full items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 text-left text-sm sm:text-base font-medium shadow-2xs transition-all hover:border-slate-400 focus:border-[#818CF8] focus:ring-4 focus:ring-indigo-500/10 cursor-pointer"
                       >
-                        <span className="truncate">
-                          {showMoreFields ? "Hide extra details" : moreSummary || "Add state & date of birth"}
+                        <span className={state ? "truncate text-slate-900 font-medium" : "text-slate-400 font-normal"}>
+                          {state || "Select your state"}
                         </span>
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 transition-transform duration-300 group-hover:bg-red-100 ${
-                            showMoreFields ? "rotate-180" : ""
-                          }`}
-                        >
-                          <ChevronDown className="h-3.5 w-3.5 stroke-[2.5]" />
-                        </span>
+                        <ChevronDown className={`h-4.5 w-4.5 text-slate-400 transition-transform shrink-0 ${stateOpen ? "rotate-180" : ""}`} />
                       </button>
-                      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-slate-200" />
+
+                      {stateOpen && (
+                        <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl flex flex-col p-1.5">
+                          <div className="relative p-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                            <input
+                              type="text"
+                              placeholder="Search state..."
+                              value={stateSearch}
+                              onChange={(e) => setStateSearch(e.target.value)}
+                              className="h-9 w-full !rounded-xl !bg-slate-50 pl-8 pr-3 text-xs font-medium text-slate-900 !outline-none !border !border-slate-200 focus:!border-[#818CF8] focus:!bg-white focus:!ring-2 focus:!ring-indigo-500/20"
+                            />
+                          </div>
+                          <div className="overflow-y-auto max-h-40 mt-1">
+                            {filteredStates.length > 0 ? (
+                              filteredStates.map((opt) => {
+                                const selected = state === opt;
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() => {
+                                      setState(opt);
+                                      setStateOpen(false);
+                                      setStateSearch("");
+                                    }}
+                                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${selected
+                                        ? "bg-red-50 text-red-600 font-semibold"
+                                        : "text-slate-700 hover:bg-slate-50"
+                                      }`}
+                                  >
+                                    <span>{opt}</span>
+                                    {selected && <Check className="h-3.5 w-3.5 text-red-600" />}
+                                  </button>
+                                );
+                              })
+                            ) : (
+                              <p className="p-2 text-center text-xs text-slate-400">No states match</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
-                    <AnimatePresence initial={false}>
-                      {showMoreFields && (
-                        <motion.div
-                          id="signup-more-fields"
-                          initial={{ height: 0, opacity: 0, overflow: "hidden" }}
-                          animate={{ height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }}
-                          exit={{ height: 0, opacity: 0, overflow: "hidden" }}
-                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    {/* Course Interested In (Right column — mandatory) */}
+                    <div>
+                      <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
+                        Course Interested In <span className="text-[#DC2626] font-medium">*</span>
+                      </label>
+                      <div className="relative flex h-[50px] sm:h-[54px] w-full items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 overflow-hidden">
+                        <select
+                          value={course}
+                          onChange={(e) => setCourse(e.target.value)}
+                          required
+                          className={`h-full w-full !border-0 !border-none !rounded-none !bg-transparent text-sm sm:text-base font-medium !outline-none !shadow-none !ring-0 cursor-pointer appearance-none ${
+                            course ? "text-slate-900" : "text-slate-400 font-normal"
+                          }`}
                         >
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 pt-3.5">
-                            {/* Your State (Left column) */}
-                            <div ref={stateRef} className="relative">
-                              <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
-                                Your State
-                              </label>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setStateOpen((v) => !v);
-                                }}
-                                className="flex h-[50px] sm:h-[54px] w-full items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 text-left text-sm sm:text-base font-medium shadow-2xs transition-all hover:border-slate-400 focus:border-[#818CF8] focus:ring-4 focus:ring-indigo-500/10 cursor-pointer"
-                              >
-                                <span className={state ? "truncate text-slate-900 font-medium" : "text-slate-400 font-normal"}>
-                                  {state || "Select your state"}
-                                </span>
-                                <ChevronDown className={`h-4.5 w-4.5 text-slate-400 transition-transform shrink-0 ${stateOpen ? "rotate-180" : ""}`} />
-                              </button>
-        
-                              {stateOpen && (
-                                <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-56 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl flex flex-col p-1.5">
-                                  <div className="relative p-1">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                                    <input
-                                      type="text"
-                                      placeholder="Search state..."
-                                      value={stateSearch}
-                                      onChange={(e) => setStateSearch(e.target.value)}
-                                      className="h-9 w-full !rounded-xl !bg-slate-50 pl-8 pr-3 text-xs font-medium text-slate-900 !outline-none !border !border-slate-200 focus:!border-[#818CF8] focus:!bg-white focus:!ring-2 focus:!ring-indigo-500/20"
-                                    />
-                                  </div>
-                                  <div className="overflow-y-auto max-h-40 mt-1">
-                                    {filteredStates.length > 0 ? (
-                                      filteredStates.map((opt) => {
-                                        const selected = state === opt;
-                                        return (
-                                          <button
-                                            key={opt}
-                                            type="button"
-                                            onClick={() => {
-                                              setState(opt);
-                                              setStateOpen(false);
-                                              setStateSearch("");
-                                            }}
-                                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer ${selected
-                                                ? "bg-red-50 text-red-600 font-semibold"
-                                                : "text-slate-700 hover:bg-slate-50"
-                                              }`}
-                                          >
-                                            <span>{opt}</span>
-                                            {selected && <Check className="h-3.5 w-3.5 text-red-600" />}
-                                          </button>
-                                        );
-                                      })
-                                    ) : (
-                                      <p className="p-2 text-center text-xs text-slate-400">No states match</p>
-                                    )}
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-        
-                            {/* Date of Birth Calendar (Right column) */}
-                            <div>
-                              <div className="mb-1.5 flex items-center justify-between">
-                                <label className="text-xs sm:text-[13px] font-semibold text-[#1E293B]">
-                                  Date of Birth
-                                </label>
-                                <span className="text-[11px] font-normal text-slate-400">Optional</span>
-                              </div>
-                              <div className="relative flex h-[50px] sm:h-[54px] w-full items-center rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 cursor-pointer overflow-hidden">
-                                <Calendar className="mr-2.5 h-5 w-5 text-slate-400 shrink-0 pointer-events-none stroke-[1.8]" />
-                                <input
-                                  type="date"
-                                  value={dob}
-                                  onChange={(e) => setDob(e.target.value)}
-                                  max={new Date().toISOString().split("T")[0]}
-                                  min="1940-01-01"
-                                  placeholder="dd/mm/yyyy"
-                                  className="h-full w-full min-w-0 flex-1 !border-0 !border-none !rounded-none !bg-transparent text-sm sm:text-base font-medium text-slate-900 !outline-none !shadow-none !ring-0 focus:!border-0 focus:!border-none focus:!rounded-none focus:!bg-transparent focus:!shadow-none focus:!ring-0 focus:!outline-none cursor-pointer"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <option value="">Select a course</option>
+                          {formCourseOptions.map((c) => (
+                            <option key={c.id} value={c.value} className="text-slate-900">
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="h-4.5 w-4.5 text-slate-400 shrink-0 pointer-events-none" />
+                      </div>
+                    </div>
                   </div>
 
                   {/* Referral Code Accordion */}

@@ -20,6 +20,10 @@ export async function POST(req: NextRequest) {
       referralCode,
       whatsappOptIn,
       advisorProfile,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      sendAdminEmail,
       source = "eCampus AI Web Signup Modal",
     } = body;
 
@@ -97,6 +101,9 @@ export async function POST(req: NextRequest) {
       referralCode: referralCode?.trim() || "",
       whatsappOptIn: Boolean(whatsappOptIn),
       source,
+      ...(utm_source ? { utm_source } : {}),
+      ...(utm_medium ? { utm_medium } : {}),
+      ...(utm_campaign ? { utm_campaign } : {}),
       ...(advisorProfile ? { advisorProfile } : {}),
       updated_at: now,
     };
@@ -113,6 +120,77 @@ export async function POST(req: NextRequest) {
       },
       { upsert: true }
     );
+
+    // 3. SEND ADMIN EMAIL NOTIFICATION (non-blocking) when triggered from signup details CTA
+    if (sendAdminEmail) {
+      try {
+        const token = process.env.ZEPTO_TOKEN;
+        const adminEmail = process.env.ADMIN_EMAIL;
+        const endpoint =
+          process.env.ZEPTO_ENDPOINT || "https://api.zeptomail.in/v1.1/email";
+        const fromAddress =
+          process.env.ZEPTO_FROM_EMAIL || "noreply@ecampusapp.com";
+        const fromName = process.env.ZEPTO_FROM_NAME || "eCampus Edu";
+
+        if (token && adminEmail) {
+          const emailData = {
+            from: {
+              address: fromAddress,
+              name: fromName,
+            },
+            to: [
+              {
+                email_address: {
+                  address: adminEmail,
+                  name: "Admin",
+                },
+              },
+            ],
+            subject: `New Verified Signup Lead: ${trimmedName}${
+              leadData.course ? ` (${leadData.course})` : ""
+            }`,
+            htmlbody: `
+<div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px; max-width: 600px;">
+  <h2 style="color: #dc2626; margin-top: 0;">New Verified Student Signup</h2>
+  <hr style="border: 0; border-top: 1px solid #eee;" />
+  <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>Name:</b></td><td>${trimmedName}</td></tr>
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>Email:</b></td><td>${cleanEmail || "N/A"}</td></tr>
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>Phone:</b></td><td>${cleanPhone || "N/A"}</td></tr>
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>Course Interested In:</b></td><td><b>${leadData.course || "N/A"}</b></td></tr>
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>State:</b></td><td>${leadData.state || "N/A"}</td></tr>
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>WhatsApp Opt-In:</b></td><td>${leadData.whatsappOptIn ? "Yes" : "No"}</td></tr>
+    ${leadData.referralCode ? `<tr><td style="padding: 8px 0; color: #64748b;"><b>Referral Code:</b></td><td>${leadData.referralCode}</td></tr>` : ""}
+    ${utm_source ? `<tr><td style="padding: 8px 0; color: #64748b;"><b>UTM Source:</b></td><td>${utm_source}</td></tr>` : ""}
+    ${utm_medium ? `<tr><td style="padding: 8px 0; color: #64748b;"><b>UTM Medium:</b></td><td>${utm_medium}</td></tr>` : ""}
+    ${utm_campaign ? `<tr><td style="padding: 8px 0; color: #64748b;"><b>UTM Campaign:</b></td><td>${utm_campaign}</td></tr>` : ""}
+    <tr><td style="padding: 8px 0; color: #64748b;"><b>Source:</b></td><td>ECAMPUS OTP VERIFIED</td></tr>
+  </table>
+</div>
+`,
+          };
+
+          const mailRes = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              Authorization: `Zoho-enczapikey ${token}`,
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(emailData),
+          });
+
+          if (!mailRes.ok) {
+            const errBody = await mailRes.text().catch(() => "");
+            console.error("ZeptoMail admin notification error:", mailRes.status, errBody);
+          }
+        } else {
+          console.warn("ZEPTO_TOKEN or ADMIN_EMAIL missing, skipping admin email.");
+        }
+      } catch (mailErr) {
+        console.error("Failed to send admin email notification:", mailErr);
+      }
+    }
 
     return NextResponse.json({
       success: true,

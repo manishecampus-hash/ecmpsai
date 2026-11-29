@@ -35,6 +35,12 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { courseOptions } from "@/data/course-options";
 import { indianStates } from "@/data/indian-states";
 import { AIAdvisorModal, type AdvisorAnswers } from "@/components/layout/ai-advisor-modal";
+import {
+  fetchFormCourseOptions,
+  getUtmParams,
+  submitSignupLeadToCrm,
+  type FormCourseOption,
+} from "@/lib/signup-crm";
 
 const countryCodes = [
   { code: "+91", flag: "🇮🇳", name: "India" },
@@ -91,9 +97,13 @@ function LoginContent() {
   // Missing questions / profile details state
   const [name, setName] = useState("");
   const [course, setCourse] = useState("");
+  const [formCourseOptions, setFormCourseOptions] = useState<FormCourseOption[]>([]);
   const [state, setState] = useState("");
-  const [dob, setDob] = useState("");
   const [referralCode, setReferralCode] = useState("");
+
+  useEffect(() => {
+    fetchFormCourseOptions().then(setFormCourseOptions);
+  }, []);
   const [showReferral, setShowReferral] = useState(false);
   const [whatsappOptIn, setWhatsappOptIn] = useState(true);
 
@@ -529,29 +539,49 @@ function LoginContent() {
       return;
     }
 
+    if (!course.trim()) {
+      setError("Please select a course you are interested in.");
+      return;
+    }
+
     setLoading(true);
+
+    const { utm_source, utm_medium, utm_campaign } = getUtmParams();
+    const resolvedEmail = currentStudent?.email || email.trim().toLowerCase();
+    const resolvedPhone = currentStudent?.phone || fullVerifyPhone || fullPhone;
 
     const studentPayload = {
       ...(currentStudent || {}),
       name: name.trim(),
-      email: currentStudent?.email || email.trim().toLowerCase(),
-      phone: currentStudent?.phone || fullVerifyPhone || fullPhone,
+      email: resolvedEmail,
+      phone: resolvedPhone,
       coursesInterested: course ? [course] : (currentStudent?.coursesInterested || []),
       course: course || currentStudent?.course || undefined,
       state: state || currentStudent?.state || undefined,
-      dob: dob || currentStudent?.dob || undefined,
       referralCode: referralCode.trim() || undefined,
       whatsappOptIn,
+      utm_source,
+      utm_medium,
+      utm_campaign,
       joinedAt: currentStudent?.joinedAt || new Date().toISOString(),
       status: "ACTIVE",
     };
 
     try {
-      await fetch("/api/auth/register-details", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(studentPayload),
-      });
+      await Promise.all([
+        fetch("/api/auth/register-details", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...studentPayload, sendAdminEmail: true }),
+        }),
+        submitSignupLeadToCrm({
+          name: name.trim(),
+          email: resolvedEmail,
+          phone: resolvedPhone,
+          course,
+          state,
+        }),
+      ]);
     } catch {}
 
     setCurrentStudent(studentPayload);
@@ -1359,21 +1389,28 @@ function LoginContent() {
                           </div>
                         </div>
 
-                        {/* Date of Birth Calendar (Right Column in place of Your State) */}
+                        {/* Course Interested In (Right Column — mandatory) */}
                         <div>
                           <label className="mb-1.5 block text-xs font-bold text-slate-800">
-                            Date of Birth
+                            Course Interested In <span className="text-[#DC2626] font-medium">*</span>
                           </label>
-                          <div className="relative flex h-11 sm:h-12 w-full items-center rounded-xl border border-slate-200 bg-white px-3.5 shadow-2xs transition-all hover:border-slate-300 focus-within:border-red-500 focus-within:ring-4 focus-within:ring-red-500/10 cursor-pointer">
-                            <input
-                              type="date"
-                              value={dob}
-                              onChange={(e) => setDob(e.target.value)}
-                              max={new Date().toISOString().split("T")[0]}
-                              min="1940-01-01"
-                              placeholder="dd/mm/yyyy"
-                              className="h-full w-full bg-transparent text-sm font-medium text-slate-900 outline-none cursor-pointer"
-                            />
+                          <div className="relative flex h-11 sm:h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 shadow-2xs transition-all hover:border-slate-300 focus-within:border-red-500 focus-within:ring-4 focus-within:ring-red-500/10">
+                            <select
+                              value={course}
+                              onChange={(e) => setCourse(e.target.value)}
+                              required
+                              className={`h-full w-full bg-transparent text-sm font-medium outline-none cursor-pointer appearance-none ${
+                                course ? "text-slate-900" : "text-slate-400 font-normal"
+                              }`}
+                            >
+                              <option value="">Select a course</option>
+                              {formCourseOptions.map((c) => (
+                                <option key={c.id} value={c.value} className="text-slate-900">
+                                  {c.label}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 pointer-events-none" />
                           </div>
                         </div>
                       </div>

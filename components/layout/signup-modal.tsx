@@ -1186,9 +1186,34 @@ export function SignupModal({
                     </motion.div>
                   )}
 
-                  {/* Your State & Course Interested In */}
+                  {/* Course Interested In & Your State */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                    {/* Your State (Left column) */}
+                    {/* Course Interested In (Left column — mandatory) */}
+                    <div>
+                      <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
+                        Course Interested In <span className="text-[#DC2626] font-medium">*</span>
+                      </label>
+                      <div className="relative flex h-[50px] sm:h-[54px] w-full items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 overflow-hidden">
+                        <select
+                          value={course}
+                          onChange={(e) => setCourse(e.target.value)}
+                          required
+                          className={`h-full w-full !border-0 !border-none !rounded-none !bg-transparent text-sm sm:text-base font-medium !outline-none !shadow-none !ring-0 cursor-pointer appearance-none ${
+                            course ? "text-slate-900" : "text-slate-400 font-normal"
+                          }`}
+                        >
+                          <option value="">Select a course</option>
+                          {formCourseOptions.map((c) => (
+                            <option key={c.id} value={c.value} className="text-slate-900">
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="h-4.5 w-4.5 text-slate-400 shrink-0 pointer-events-none" />
+                      </div>
+                    </div>
+
+                    {/* Your State (Right column) */}
                     <div ref={stateRef} className="relative">
                       <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                         Your State
@@ -1247,31 +1272,6 @@ export function SignupModal({
                           </div>
                         </div>
                       )}
-                    </div>
-
-                    {/* Course Interested In (Right column — mandatory) */}
-                    <div>
-                      <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
-                        Course Interested In <span className="text-[#DC2626] font-medium">*</span>
-                      </label>
-                      <div className="relative flex h-[50px] sm:h-[54px] w-full items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 overflow-hidden">
-                        <select
-                          value={course}
-                          onChange={(e) => setCourse(e.target.value)}
-                          required
-                          className={`h-full w-full !border-0 !border-none !rounded-none !bg-transparent text-sm sm:text-base font-medium !outline-none !shadow-none !ring-0 cursor-pointer appearance-none ${
-                            course ? "text-slate-900" : "text-slate-400 font-normal"
-                          }`}
-                        >
-                          <option value="">Select a course</option>
-                          {formCourseOptions.map((c) => (
-                            <option key={c.id} value={c.value} className="text-slate-900">
-                              {c.label}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="h-4.5 w-4.5 text-slate-400 shrink-0 pointer-events-none" />
-                      </div>
                     </div>
                   </div>
 

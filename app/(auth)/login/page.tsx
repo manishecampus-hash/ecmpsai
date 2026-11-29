@@ -1367,29 +1367,7 @@ function LoginContent() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                        {/* Your State (Left Column in place of Course Interested) */}
-                        <div>
-                          <label className="mb-1.5 block text-xs font-bold text-slate-800">
-                            Your State
-                          </label>
-                          <div className="relative flex h-11 sm:h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 shadow-2xs transition-all hover:border-slate-300 focus-within:border-red-500 focus-within:ring-4 focus-within:ring-red-500/10">
-                            <select
-                              value={state}
-                              onChange={(e) => setState(e.target.value)}
-                              className="h-full w-full bg-transparent text-sm font-medium text-slate-900 outline-none cursor-pointer appearance-none"
-                            >
-                              <option value="">Select your state</option>
-                              {indianStates.map((s) => (
-                                <option key={s} value={s}>
-                                  {s}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 pointer-events-none" />
-                          </div>
-                        </div>
-
-                        {/* Course Interested In (Right Column — mandatory) */}
+                        {/* Course Interested In (Left Column — mandatory) */}
                         <div>
                           <label className="mb-1.5 block text-xs font-bold text-slate-800">
                             Course Interested In <span className="text-[#DC2626] font-medium">*</span>
@@ -1407,6 +1385,28 @@ function LoginContent() {
                               {formCourseOptions.map((c) => (
                                 <option key={c.id} value={c.value} className="text-slate-900">
                                   {c.label}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="h-4 w-4 text-slate-400 shrink-0 pointer-events-none" />
+                          </div>
+                        </div>
+
+                        {/* Your State (Right Column) */}
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-slate-800">
+                            Your State
+                          </label>
+                          <div className="relative flex h-11 sm:h-12 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 shadow-2xs transition-all hover:border-slate-300 focus-within:border-red-500 focus-within:ring-4 focus-within:ring-red-500/10">
+                            <select
+                              value={state}
+                              onChange={(e) => setState(e.target.value)}
+                              className="h-full w-full bg-transparent text-sm font-medium text-slate-900 outline-none cursor-pointer appearance-none"
+                            >
+                              <option value="">Select your state</option>
+                              {indianStates.map((s) => (
+                                <option key={s} value={s}>
+                                  {s}
                                 </option>
                               ))}
                             </select>

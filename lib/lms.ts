@@ -32,7 +32,7 @@ export function buildLmsUrl(lmsSlug?: string, lmsUrl?: string): string {
     return target;
   }
 
-  // Relative application path (e.g., /study/portal)
+  // Relative application path (e.g., /lms/portal)
   if (target.startsWith("/")) {
     return target;
   }
@@ -52,7 +52,7 @@ export function isExternalUrl(url: string): boolean {
 
 /**
  * Normalises a university slug from the API (e.g. "/university/gla-university-online")
- * into the bare slug used by the /study/[slug] LMS detail page.
+ * into the bare slug used by the /lms/[slug] LMS detail page.
  */
 export function cleanUniversitySlug(slug?: string): string {
   return (slug || "")
@@ -65,7 +65,7 @@ export function cleanUniversitySlug(slug?: string): string {
 /** Route of the intermediate LMS detail page for a university. */
 export function buildStudyDetailUrl(slug?: string): string | null {
   const clean = cleanUniversitySlug(slug);
-  return clean ? `/study/${clean}` : null;
+  return clean ? `/lms/${clean}` : null;
 }
 
 /**

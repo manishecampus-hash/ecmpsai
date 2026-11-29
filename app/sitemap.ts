@@ -129,7 +129,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
     .filter((route: any) => route.url && !route.url.endsWith("/universities/"));
 
-  // 3b. University LMS Portal Routes (/study/[slug]) — only LMS-enabled universities
+  // 3b. University LMS Portal Routes (/lms/[slug]) — only LMS-enabled universities
   const lmsRoutes: MetadataRoute.Sitemap = dbUniversities
     .filter((uni: any) => {
       if (uni.status === "inactive") return false;
@@ -137,12 +137,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       return Boolean(uni.slug);
     })
     .map((uni: any) => ({
-      url: `${baseUrl}/study/${(uni.slug.split("/").pop() || "").toLowerCase()}`,
+      url: `${baseUrl}/lms/${(uni.slug.split("/").pop() || "").toLowerCase()}`,
       lastModified: uni.updatedAt ? new Date(uni.updatedAt) : new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.6,
     }))
-    .filter((route: any) => !route.url.endsWith("/study/"));
+    .filter((route: any) => !route.url.endsWith("/lms/"));
 
   // 4. Dynamic Root Courses & Sub-Header Page Routes
   const dbCourses = await getRootCourses();

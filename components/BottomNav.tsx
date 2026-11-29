@@ -14,7 +14,7 @@ export default function BottomNav() {
     { href: "/discover", label: "Discover", icon: Search },
     { href: "/compare", label: "Compare", icon: Scale },
     { href: "/universities", label: "Universities", icon: CheckCircle },
-    { href: "/study", label: "Study", icon: BookOpen },
+    { href: "/lms", label: "LMS", icon: BookOpen },
   ];
 
   const aiLink = { href: "/ai", label: "AI Call", icon: Sparkles };

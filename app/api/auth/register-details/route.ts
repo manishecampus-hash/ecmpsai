@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getUsersCollection, getLeadsCollection, ensureAuthIndexes } from "@/lib/auth/db";
-import { randomUUID } from "crypto";
+import { getUsersCollection, ensureAuthIndexes } from "@/lib/auth/db";
 import { getAuthContext } from "@/lib/auth/guards";
 
 export async function POST(req: NextRequest) {
@@ -84,12 +83,6 @@ export async function POST(req: NextRequest) {
 
     await users.updateOne(userFilter, { $set: userUpdateDoc });
 
-    // 2. LOG / UPSERT INTO 'leads' COLLECTION (Single Source of Truth for Lead Generation)
-    const leads = await getLeadsCollection();
-    const leadFilter = cleanPhone
-      ? { phone: cleanPhone }
-      : { email: cleanEmail };
-
     const leadData = {
       name: trimmedName,
       email: cleanEmail,
@@ -108,20 +101,7 @@ export async function POST(req: NextRequest) {
       updated_at: now,
     };
 
-    const leadResult = await leads.updateOne(
-      leadFilter,
-      {
-        $set: leadData,
-        $setOnInsert: {
-          id: randomUUID(),
-          status: "new",
-          created_at: now,
-        },
-      },
-      { upsert: true }
-    );
-
-    // 3. SEND ADMIN EMAIL NOTIFICATION (non-blocking) when triggered from signup details CTA
+    // 2. SEND ADMIN EMAIL NOTIFICATION (non-blocking) when triggered from signup details CTA
     if (sendAdminEmail) {
       try {
         const token = process.env.ZEPTO_TOKEN;
@@ -194,11 +174,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "User profile updated and lead captured successfully.",
-      user: {
-        ...leadData,
-        leadId: leadResult.upsertedId,
-      },
+      message: "User profile updated successfully.",
+      user: leadData,
     });
   } catch (error: any) {
     console.error("Error in /api/auth/register-details:", error);

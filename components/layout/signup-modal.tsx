@@ -615,7 +615,8 @@ export function SignupModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", damping: 25, stiffness: 350 }}
-            className={`relative z-10 w-full overflow-hidden rounded-[28px] sm:rounded-[32px] bg-white shadow-[0_25px_70px_rgba(0,0,0,0.28)] border border-slate-100 my-auto ${step === "details" ? "max-w-[530px]" : "max-w-[480px] sm:max-w-[500px]"
+            // sm:[zoom] scales the whole card down evenly on tablet/desktop (layout-aware, unlike transform)
+            className={`relative z-10 w-full overflow-hidden rounded-[28px] sm:rounded-[32px] bg-white shadow-[0_25px_70px_rgba(0,0,0,0.28)] border border-slate-100 my-auto sm:[zoom:0.90] ${step === "details" ? "max-w-[530px]" : "max-w-[480px] sm:max-w-[500px]"
               }`}
             onClick={(e) => e.stopPropagation()}
           >

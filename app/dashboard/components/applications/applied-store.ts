@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 // Applications made with "1-Click Apply" — kept in the browser for now (frontend only).
 // The backend hook-up comes later; until then the My Applications page reads from here.
 
@@ -61,3 +63,39 @@ export function applyTo(target: ApplyTarget, viaAI = false): AppliedProgram {
   }
   return entry;
 }
+
+// ── Live "already applied?" lookup for the program cards ──
+// Cached by the raw stored string so useSyncExternalStore gets a stable snapshot.
+const EMPTY_KEYS: ReadonlySet<string> = new Set();
+let cachedRaw: string | null = null;
+let cachedKeys: ReadonlySet<string> = EMPTY_KEYS;
+
+function appliedKeysSnapshot(): ReadonlySet<string> {
+  let raw = "[]";
+  try {
+    raw = localStorage.getItem(KEY) || "[]";
+  } catch {
+    // Storage unavailable — nothing applied.
+  }
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cachedKeys = new Set(readApplied().filter((a) => a.status === "applied").map(keyOf));
+  }
+  return cachedKeys;
+}
+
+function subscribeApplied(onChange: () => void) {
+  window.addEventListener(APPLIED_EVENT, onChange);
+  window.addEventListener("storage", onChange); // other tabs
+  return () => {
+    window.removeEventListener(APPLIED_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** Keys of every program applied to; updates as soon as a new application is saved. */
+export function useAppliedKeys(): ReadonlySet<string> {
+  return useSyncExternalStore(subscribeApplied, appliedKeysSnapshot, () => EMPTY_KEYS);
+}
+
+export const isAppliedTo = (keys: ReadonlySet<string>, target: ApplyTarget) => keys.has(keyOf(target));

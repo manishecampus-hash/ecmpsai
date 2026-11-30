@@ -35,6 +35,8 @@ export default function RevealObserver() {
       if (!frame) frame = requestAnimationFrame(sweep);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    // First load: show whatever is already on screen right away, even if only its top edge is in view
+    frame = requestAnimationFrame(sweep);
 
     return () => {
       io.disconnect();

@@ -52,7 +52,7 @@ export default function UniversityPrograms({ formCourses }: { formCourses?: stri
                 <div className="relative h-36 overflow-hidden bg-slate-100 sm:h-40">
                   <Image
                     src={university.artwork}
-                    alt=""
+                    alt={`${university.name} campus`}
                     fill
                     sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 384px"
                     quality={55}

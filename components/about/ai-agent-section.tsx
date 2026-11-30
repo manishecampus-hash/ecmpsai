@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import RobotMascot from "@/app/dashboard/components/ai-assist/robot-mascot";
-import { chatHref, useSignedIn } from "@/components/compare/compare-link";
+import { agentWorkHref, useSignedIn } from "@/components/compare/compare-link";
 
 // On wide screens the cards sit around the robot like the campaign artwork (positions on a 1200px-wide stage);
 // below that they fall into a simple grid under the search bar.
@@ -167,12 +167,12 @@ export default function AiAgentSection() {
   const signedIn = useSignedIn();
   const [question, setQuestion] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const agentHref = chatHref("", signedIn);
+  const agentHref = agentWorkHref("", signedIn);
 
-  // Signed-in students land in My Chat with the question already sent; others log in first and come back to it
+  // Signed-in students land in the agent's Work mode with the question already started; others log in first and come back to it
   const ask = (e: FormEvent) => {
     e.preventDefault();
-    router.push(chatHref(question, signedIn));
+    router.push(agentWorkHref(question, signedIn));
   };
 
   return (
@@ -224,10 +224,6 @@ export default function AiAgentSection() {
               Our eCampus{" "}
               <span className="relative inline-block pr-1 italic text-red-500 [text-shadow:0_0_28px_rgba(239,68,68,0.45)]">
                 AI Agent
-                {/* Brush underline */}
-                <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-2 left-[8%] h-3 w-[92%] sm:-bottom-3 sm:h-4">
-                  <path d="M4 18 C 80 4, 200 2, 296 10" fill="none" stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
-                </svg>
               </span>
               {/* Spark marks */}
               <svg aria-hidden viewBox="0 0 40 40" className="absolute -right-10 -top-3 hidden h-10 w-10 sm:block">

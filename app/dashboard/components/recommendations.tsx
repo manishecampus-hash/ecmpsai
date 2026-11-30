@@ -2,12 +2,13 @@
 
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileText, Sparkles, Star, X, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, Sparkles, Star, X } from "lucide-react";
 import UniImage from "@/components/ui/uniImage";
 import AppliedBadge from "./applied-badge";
 import { useAgent } from "./agent/agent-shell";
 import ApplyChoiceModal from "./applications/apply-choice-modal";
-import type { ApplyTarget } from "./applications/applied-store";
+import ApplyButton from "./applications/apply-button";
+import { isAppliedTo, useAppliedKeys, type ApplyTarget } from "./applications/applied-store";
 import type { StudentProfile } from "../types";
 import type { ResumeScanPayload } from "./resume-scan/resume-scan-screen";
 import {
@@ -33,6 +34,7 @@ export default function Recommendations({ student: propStudent }: Recommendation
   const agent = useAgent();
   const [applyFor, setApplyFor] = useState<RecommendationItem | null>(null);
   const closeApply = useCallback(() => setApplyFor(null), []);
+  const appliedKeys = useAppliedKeys();
 
   const applyTarget = useMemo(() => (applyFor ? toTarget(applyFor) : null), [applyFor]);
   // AI Apply: other universities from these recommendations (topped up from the catalog)
@@ -340,14 +342,11 @@ export default function Recommendations({ student: propStudent }: Recommendation
                     <Sparkles className="h-3.5 w-3.5 text-red-500" />
                     Is this for me?
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setApplyFor(rec)}
-                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-red-600 px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-red-700 hover:shadow-md active:scale-[0.97] sm:w-full sm:flex-none sm:px-4 sm:py-2.5 sm:text-sm"
-                  >
-                    <Zap className="h-3.5 w-3.5 fill-white" />
-                    1-Click Apply
-                  </button>
+                  <ApplyButton
+                    applied={isAppliedTo(appliedKeys, toTarget(rec))}
+                    onApply={() => setApplyFor(rec)}
+                    className="flex-1 sm:w-full sm:flex-none"
+                  />
                 </div>
                 <AppliedBadge count={rec.applied} seed={rec.seed} />
               </div>

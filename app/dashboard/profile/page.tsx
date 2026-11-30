@@ -8,7 +8,7 @@ import type { StudentProfile } from "../types";
 import ProfileProgress from "../components/profile-progress";
 import { describeAdvisorProfile, getCourseOptions, type QualificationId } from "@/components/layout/onboarding-options";
 import { AIAdvisorModal, type AdvisorAnswers } from "@/components/layout/ai-advisor-modal";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
   EASE_OUT,
   backdropMotion,
@@ -51,15 +51,18 @@ function SectionCard({
   title,
   description,
   children,
+  sectionRef,
 }: {
   title: string;
   description?: string;
   children: React.ReactNode;
+  sectionRef?: React.Ref<HTMLDivElement>;
 }) {
   return (
     <motion.div
+      ref={sectionRef}
       variants={staggerItem}
-      className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
+      className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
     >
       <h2 className="text-base font-bold text-gray-900">{title}</h2>
       {description && (
@@ -103,6 +106,9 @@ export default function ProfilePage() {
   const [savedFlashMessage, setSavedFlashMessage] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const personalRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   // Questionnaire / AI Advisor modal state
   const [advisorModalOpen, setAdvisorModalOpen] = useState(false);
@@ -260,11 +266,22 @@ export default function ProfilePage() {
     setTimeout(() => setSavedFlash(false), 3000);
   };
 
+  // "Edit Profile" scrolls down to the form; "Cancel" scrolls back up to the hero card.
+  // Both cards stay mounted (only their contents swap), so their positions are stable to scroll to.
+  const scrollToCard = (el: HTMLElement | null) =>
+    el?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+
+  const handleStartEdit = () => {
+    setEditing(true);
+    scrollToCard(personalRef.current);
+  };
+
   const handleCancelEdit = () => {
     setFormName(student.name || "");
     setFormState(student.state || "");
     setFormDob(student.dob || "");
     setEditing(false);
+    scrollToCard(heroRef.current);
   };
 
   const openEmailModal = (initialEmail?: string) => {
@@ -369,12 +386,12 @@ export default function ProfilePage() {
           />
 
           <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
-            <motion.div {...fadeUp(0)} className="mb-5 flex items-center justify-between gap-3">
+            <motion.div {...fadeUp(0)} className="mb-4 flex items-center justify-between gap-3 sm:mb-5">
               <div>
                 <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
                   Profile
                 </h1>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-0.5 text-[13px] leading-snug text-gray-500 sm:mt-1 sm:text-sm">
                   Your personal, academic, and verification details. Mobile is your primary login identity.
                 </p>
               </div>
@@ -394,16 +411,24 @@ export default function ProfilePage() {
               className="w-full space-y-5"
             >
               <motion.div
+                ref={heroRef}
                 variants={staggerItem}
-                className="rounded-2xl border border-red-100 bg-gradient-to-br from-red-50 via-rose-50 to-white p-5 sm:p-6"
+                className="relative scroll-mt-4 overflow-hidden rounded-2xl border border-red-100 bg-gradient-to-br from-red-50 via-rose-50 to-white p-4 sm:p-6"
               >
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  <div className="relative flex-shrink-0">
+                {/* Soft glow behind the avatar */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full bg-red-200/40 blur-3xl"
+                />
+                {/* Avatar + details sit side by side on every screen size */}
+                <div className="relative flex items-center gap-3.5 sm:gap-5">
+                  {/* w-fit keeps the camera badge pinned to the circle, not the row */}
+                  <div className="relative w-fit flex-shrink-0">
                     <motion.span
                       initial={{ scale: 0.8, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.15 }}
-                      className="flex h-20 w-20 items-center justify-center rounded-full bg-red-600 text-2xl font-bold text-white shadow-sm"
+                      className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-700 text-xl font-bold text-white shadow-md shadow-red-600/25 ring-4 ring-white sm:h-20 sm:w-20 sm:text-2xl"
                     >
                       {initial}
                     </motion.span>
@@ -417,40 +442,35 @@ export default function ProfilePage() {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       aria-label="Change profile photo"
-                      className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gray-900 text-white shadow-sm transition hover:scale-110 hover:bg-gray-700 active:scale-95"
+                      className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-gray-900 text-white shadow-sm transition hover:scale-110 hover:bg-gray-700 active:scale-95 sm:-bottom-0.5 sm:-right-0.5 sm:h-8 sm:w-8"
                     >
-                      <Camera className="h-3.5 w-3.5" />
+                      <Camera className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </button>
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <h2 className="text-lg font-bold text-gray-900">
+                    <div className="flex items-center gap-1.5">
+                      <h2 className="truncate text-base font-bold leading-tight text-gray-900 sm:text-lg">
                         {displayName}
                       </h2>
                       {isEmailVerified && (
                         <BadgeCheck
-                          className="h-[18px] w-[18px] text-blue-500"
+                          className="h-4 w-4 flex-shrink-0 text-blue-500 sm:h-[18px] sm:w-[18px]"
                           aria-label="Verified student"
                         />
                       )}
                     </div>
-                    <p className="mt-0.5 text-sm text-gray-500">
+                    <p className="mt-0.5 truncate text-[13px] text-gray-500 sm:text-sm">
                       {student.coursesInterested?.length
                         ? student.coursesInterested[0]
                         : student.course || "General Studies"}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-red-600 shadow-sm">
-                        Scholar Level 1
+                    {student.state && (
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-gray-600 shadow-sm ring-1 ring-red-100/60 sm:mt-2 sm:px-3 sm:py-1 sm:text-xs">
+                        <MapPin className="h-3 w-3 text-red-400" />
+                        {student.state}
                       </span>
-                      {student.state && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-gray-600 shadow-sm">
-                          <MapPin className="h-3 w-3 text-gray-400" />
-                          {student.state}
-                        </span>
-                      )}
-                    </div>
+                    )}
                   </div>
 
                   <AnimatePresence initial={false}>
@@ -458,21 +478,23 @@ export default function ProfilePage() {
                       <motion.button
                         key="edit-profile"
                         type="button"
-                        onClick={() => setEditing(true)}
+                        onClick={handleStartEdit}
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
                         transition={{ duration: 0.18 }}
                         whileTap={{ scale: 0.97 }}
-                        className="flex-shrink-0 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
+                        aria-label="Edit Profile"
+                        className="flex h-9 w-9 flex-shrink-0 items-center justify-center self-start rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm transition-colors hover:bg-gray-50 sm:h-auto sm:w-auto sm:self-center sm:rounded-xl sm:px-4 sm:py-2.5"
                       >
-                        Edit Profile
+                        <Pencil className="h-4 w-4 sm:hidden" />
+                        <span className="hidden text-sm font-semibold sm:inline">Edit Profile</span>
                       </motion.button>
                     )}
                   </AnimatePresence>
                 </div>
 
-                <div className="mt-5 max-w-xl">
+                <div className="relative mt-4 max-w-xl sm:mt-5">
                   <ProfileProgress student={student} label="Profile Completion" delay={0.3} />
                 </div>
               </motion.div>
@@ -579,7 +601,10 @@ export default function ProfilePage() {
                             <button
                               type="button"
                               onClick={() => openAdvisorModal(targetStep)}
-                              className="group relative h-full w-full text-left overflow-hidden rounded-xl border border-gray-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-red-300 hover:shadow-[0_14px_30px_-18px_rgba(238,44,60,0.45)] focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                              title={`${row.label}: ${row.value}`}
+                              // flex-col + justify-start: a <button> centres its content vertically by default,
+                              // which pushed the icon lower in cards with shorter text
+                              className="group relative flex h-full w-full flex-col items-stretch justify-start text-left overflow-hidden rounded-xl border border-gray-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-red-300 hover:shadow-[0_14px_30px_-18px_rgba(238,44,60,0.45)] focus:outline-none focus:ring-2 focus:ring-red-500/20"
                             >
                               <span
                                 aria-hidden
@@ -596,10 +621,11 @@ export default function ProfilePage() {
                                   Edit
                                 </span>
                               </div>
-                              <p className="relative mt-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                              {/* Fixed length: one line for the label, two for the value, "…" beyond (full text in the tooltip) */}
+                              <p className="relative mt-3 truncate text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                                 {row.label}
                               </p>
-                              <p className="relative mt-1 break-words text-sm font-bold leading-snug text-gray-900">
+                              <p className="relative mt-1 line-clamp-2 break-words text-sm font-bold leading-snug text-gray-900">
                                 {row.value}
                               </p>
                             </button>
@@ -628,7 +654,7 @@ export default function ProfilePage() {
                 </motion.div>
 
                 {/* Personal Information */}
-                <SectionCard title="Personal Information">
+                <SectionCard title="Personal Information" sectionRef={personalRef}>
                   <AnimatePresence mode="wait" initial={false}>
                     {editing ? (
                       <motion.div

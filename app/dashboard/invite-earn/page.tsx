@@ -12,7 +12,7 @@ import ReferralStatusCard from "../components/invite-earn/referral-status-card";
 import InviteHero from "../components/invite-earn/invite-hero";
 import HowItWorks from "../components/invite-earn/how-it-works";
 import InviteOfferModal from "../components/invite-earn/invite-offer-modal";
-import { INVITE_BUTTON_CLASS, InviteButtonContent, REFER_INTENT_KEY } from "../components/invite-earn/invite-earn-button";
+import { InviteGiftButton, REFER_INTENT_KEY } from "../components/invite-earn/invite-earn-button";
 import {
   readBankDetails,
   readReferrals,
@@ -198,11 +198,7 @@ export default function InviteEarnPage() {
           <Topbar
             student={student}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
-            action={
-              <button type="button" onClick={() => setOfferOpen(true)} aria-label="Invite and earn offer" className={INVITE_BUTTON_CLASS}>
-                <InviteButtonContent />
-              </button>
-            }
+            action={<InviteGiftButton onClick={() => setOfferOpen(true)} />}
           />
 
           <main className="min-w-0 flex-1 overflow-y-auto p-4 pb-28 sm:p-6 sm:pb-24">

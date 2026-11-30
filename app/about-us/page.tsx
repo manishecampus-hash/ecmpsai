@@ -83,15 +83,24 @@ export default function AboutUsPage() {
         <AboutHero container={CONTAINER} />
 
         {/* 2. Our Journey */}
-        <section aria-labelledby="our-journey" className="pb-20 pt-12 lg:pb-28 lg:pt-16">
+        <section aria-labelledby="our-journey" className="pb-20 pt-8 sm:pt-9 lg:pb-28 lg:pt-10">
           <div className={CONTAINER}>
-            <div data-reveal className={`${REVEAL_UP} mx-auto max-w-3xl text-center`}>
-              <p className="text-2xl font-extrabold uppercase tracking-[0.16em] text-red-600 sm:text-3xl lg:text-[40px]">Our journey</p>
-              <h2 id="our-journey" className="mt-4 text-[24px] font-bold leading-[1.25] tracking-tight text-gray-900 sm:text-[28px] lg:text-[32px]">
-                Built from the ground up, <span className="text-red-600">since 2017</span>
+            {/* Not a scroll reveal: it sits right under the hero, so it must show on first load (no blank gap) */}
+            <div className="mx-auto max-w-3xl text-center">
+              {/* Eyebrow: solid "OUR" + outlined "JOURNEY" */}
+              <p aria-hidden className="text-[24px] font-black uppercase leading-none tracking-[0.12em] sm:text-[32px] sm:tracking-[0.14em] lg:text-[40px]">
+                <span className="text-red-600">Our</span>{" "}
+                {/* Outline drawn with a text-shadow ring around white letters: no stray inner lines, unlike text-stroke */}
+                <span className="text-white [text-shadow:1.5px_0_#dc2626,-1.5px_0_#dc2626,0_1.5px_#dc2626,0_-1.5px_#dc2626,1px_1px_#dc2626,-1px_-1px_#dc2626,1px_-1px_#dc2626,-1px_1px_#dc2626]">Journey</span>
+              </p>
+              <h2 id="our-journey" className="mt-3 text-[26px] font-extrabold leading-[1.2] tracking-tight text-gray-900 sm:text-[32px] lg:text-[38px]">
+                <span className="sr-only">Our journey: </span>
+                Built from the ground up,{" "}
+                <span className="whitespace-nowrap text-red-600">since 2017</span>
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-gray-600 sm:text-lg">
-                From a three-person idea to a platform that helps learners across India find their next step.
+              <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
+                From a <span className="font-semibold text-gray-900">three-person idea</span> to a platform that helps learners{" "}
+                <span className="font-semibold text-gray-900">across India</span> find their next step.
               </p>
             </div>
             <JourneyTimeline />
@@ -102,7 +111,7 @@ export default function AboutUsPage() {
         <AiAgentSection />
 
         {/* 4. Call to action */}
-        <section aria-labelledby="start-journey" className="py-20 lg:py-28">
+        <section aria-labelledby="start-journey" className="pb-4 pt-10 sm:pt-12 lg:pt-14">
           <div className={CONTAINER}>
             <div data-reveal className={`${REVEAL_UP} relative overflow-hidden rounded-[28px] bg-red-600 text-white`}>
               <FlowingLines tone="inverse" />

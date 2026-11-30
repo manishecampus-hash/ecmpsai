@@ -139,10 +139,12 @@ export default function AboutHero({ container }: { container: string }) {
           ))}
         </div>
 
-        {/* Fixed height: the open row grows and shrinks between slides, and a hero that followed it would
-            shift the scroll position of everything below on every slide */}
+        {/* Height doesn't follow the panel: the open row grows and shrinks between slides, and a hero that
+            followed it would shift everything below on every slide. On tablet/desktop it's sized from the
+            screen height (max 680px) so the next section always peeks in below, on laptops too. Phones: the panel sits at the top so the bottom nav bar never covers it.
+            Screens up to 820px tall (most laptops) get slightly tighter panel rows so it still fits. */}
         <div
-          className={`${container} relative flex h-[640px] items-end py-6 sm:h-[660px] sm:py-10 lg:h-[680px] lg:items-start lg:justify-end lg:pb-0 lg:pt-[84px]`}
+          className={`${container} relative flex h-[600px] items-start pb-6 pt-5 sm:h-[clamp(560px,calc(100svh_-_220px),660px)] sm:items-end sm:py-10 lg:h-[clamp(520px,calc(100svh_-_200px),680px)] lg:items-center lg:justify-end lg:py-6`}
         >
           {/* Inside eCampus: one entry per photo, the open one counts down to the next */}
           <div
@@ -160,7 +162,7 @@ export default function AboutHero({ container }: { container: string }) {
                 className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.15] to-transparent transition-transform duration-0 group-hover/panel:translate-x-[400%] group-hover/panel:duration-[1400ms] motion-reduce:hidden"
               />
 
-              <div className="relative flex items-center justify-between gap-3 px-3 pb-3 pt-2">
+              <div className="relative flex items-center justify-between gap-3 px-3 pb-3 pt-2 [@media(min-width:1024px)_and_(max-height:820px)]:pb-2 [@media(min-width:1024px)_and_(max-height:820px)]:pt-1">
                 <div className="flex items-center gap-2.5">
                   <span className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_0_4px_rgba(239,68,68,0.25)]" aria-hidden />
                   <p className="text-sm font-semibold tracking-wide text-white">Inside eCampus</p>
@@ -214,12 +216,12 @@ export default function AboutHero({ container }: { container: string }) {
                         onClick={() => go(i)}
                         aria-current={on ? "true" : undefined}
                         aria-label={`Show ${s.title}`}
-                        className={`relative flex w-full items-center gap-3 rounded-[18px] p-2.5 text-left transition-colors duration-300 ${
+                        className={`relative flex w-full items-center gap-3 rounded-[18px] p-2.5 [@media(min-width:1024px)_and_(max-height:820px)]:p-2 text-left transition-colors duration-300 ${
                           on ? "" : "hover:bg-white/10"
                         }`}
                       >
                         <span
-                          className={`relative h-12 w-16 flex-shrink-0 overflow-hidden rounded-[12px] ring-1 transition duration-500 ${
+                          className={`relative h-12 w-16 [@media(min-width:1024px)_and_(max-height:820px)]:h-10 [@media(min-width:1024px)_and_(max-height:820px)]:w-14 flex-shrink-0 overflow-hidden rounded-[12px] ring-1 transition duration-500 ${
                             on ? "ring-white/60" : "ring-white/20"
                           }`}
                         >
@@ -240,13 +242,13 @@ export default function AboutHero({ container }: { container: string }) {
                             {String(i + 1).padStart(2, "0")}
                           </span>
                           <span
-                            className={`block truncate text-[15px] font-semibold transition-colors duration-300 ${on ? "text-white drop-shadow-sm" : "text-white"}`}
+                            className={`block truncate text-[15px] [@media(min-width:1024px)_and_(max-height:820px)]:text-sm font-semibold transition-colors duration-300 ${on ? "text-white drop-shadow-sm" : "text-white"}`}
                           >
                             {s.title}
                           </span>
                         </span>
                         <span
-                          className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[11px] transition-all duration-300 ${
+                          className={`flex h-9 w-9 [@media(min-width:1024px)_and_(max-height:820px)]:h-8 [@media(min-width:1024px)_and_(max-height:820px)]:w-8 flex-shrink-0 items-center justify-center rounded-[11px] transition-all duration-300 ${
                             on ? "bg-gradient-to-b from-red-500 to-red-600 text-white shadow-[0_6px_16px_-4px_rgba(239,68,68,0.7),inset_0_1px_0_rgba(255,255,255,0.35)]" : "bg-white/10 text-white/80"
                           }`}
                         >
@@ -268,7 +270,7 @@ export default function AboutHero({ container }: { container: string }) {
                               initial={{ y: 8, filter: "blur(4px)" }}
                               animate={{ y: 0, filter: "blur(0px)" }}
                               transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-                              className="px-3 pb-5 pt-0.5"
+                              className="px-3 pb-5 pt-0.5 [@media(min-width:1024px)_and_(max-height:820px)]:pb-4"
                             >
                               <p className="text-[13px] leading-relaxed text-white/90">{s.text}</p>
                               <Link

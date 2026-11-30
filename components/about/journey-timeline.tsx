@@ -174,7 +174,10 @@ function JourneyCard({ item, active }: { item: JourneyYear; active: boolean }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-red-600">{item.chapter}</span>
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-red-600">
+              <span aria-hidden className={`h-[2px] rounded-full bg-red-600 transition-all duration-500 ${active ? "w-6" : "w-3"}`} />
+              {item.chapter}
+            </span>
             {item.current && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white">
                 <span className="h-1.5 w-1.5 rounded-full bg-white motion-safe:animate-pulse" />
@@ -182,7 +185,7 @@ function JourneyCard({ item, active }: { item: JourneyYear; active: boolean }) {
               </span>
             )}
           </div>
-          <h3 className="mt-1 text-xl font-bold text-gray-900">{item.title}</h3>
+          <h3 className="mt-1.5 text-[20px] font-extrabold leading-snug tracking-tight text-gray-900 sm:text-[22px]">{item.title}</h3>
         </div>
       </div>
       {highlight && (
@@ -289,8 +292,11 @@ export default function JourneyTimeline() {
               className={`${REVEAL_UP} lg:row-start-1 lg:pt-3 ${cardOnRight ? "lg:col-start-1 lg:text-right" : "lg:col-start-3"}`}
             >
               <p
-                className={`text-[34px] font-extrabold leading-none tracking-tight transition-colors duration-700 sm:text-[44px] lg:text-[64px] ${
-                  active ? "text-red-600" : "text-gray-200"
+                // Outlined until the timeline reaches this year, then it fills in red
+                className={`text-[34px] font-black leading-none tracking-tight transition-colors duration-700 sm:text-[44px] lg:text-[64px] ${
+                  active
+                    ? "text-red-600"
+                    : "text-white [text-shadow:1.5px_0_#d1d5db,-1.5px_0_#d1d5db,0_1.5px_#d1d5db,0_-1.5px_#d1d5db,1px_1px_#d1d5db,-1px_-1px_#d1d5db,1px_-1px_#d1d5db,-1px_1px_#d1d5db]"
                 }`}
               >
                 {item.year}

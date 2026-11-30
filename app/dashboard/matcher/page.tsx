@@ -8,7 +8,8 @@ import AppliedBadge from "../components/applied-badge";
 import AiChatPanel from "../components/ai-assist/ai-chat-panel";
 import { useAgent } from "../components/agent/agent-shell";
 import ApplyChoiceModal from "../components/applications/apply-choice-modal";
-import type { ApplyTarget } from "../components/applications/applied-store";
+import ApplyButton from "../components/applications/apply-button";
+import { isAppliedTo, useAppliedKeys, type ApplyTarget } from "../components/applications/applied-store";
 import { describeAdvisorProfile } from "@/components/layout/onboarding-options";
 import { parseBudgetRange } from "@/lib/recommendations";
 import {
@@ -24,7 +25,6 @@ import {
   MapPin,
   Sparkles,
   Star,
-  Zap,
   Check,
   SlidersHorizontal,
   ChevronLeft,
@@ -1330,6 +1330,7 @@ export default function AIDegreeMatcherPage() {
   const agent = useAgent();
   const [applyFor, setApplyFor] = useState<UniversityListing | null>(null);
   const closeApply = useCallback(() => setApplyFor(null), []);
+  const appliedKeys = useAppliedKeys();
   const applyTarget = useMemo(() => (applyFor ? listingToTarget(applyFor) : null), [applyFor]);
   // AI Apply: the best other universities from the current results
   const applySimilar = useMemo(() => {
@@ -1931,14 +1932,11 @@ export default function AIDegreeMatcherPage() {
                             <Sparkles className="h-3.5 w-3.5 text-red-500" />
                             Is this for me?
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setApplyFor(u)}
-                            className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-red-600 px-3 py-2 text-[13px] font-semibold text-white shadow-sm sm:px-4 sm:py-2.5 sm:text-sm transition hover:bg-red-700 hover:shadow-md active:scale-[0.97] sm:flex-none sm:w-full"
-                          >
-                            <Zap className="h-3.5 w-3.5 fill-white" />
-                            1-Click Apply
-                          </button>
+                          <ApplyButton
+                            applied={isAppliedTo(appliedKeys, listingToTarget(u))}
+                            onApply={() => setApplyFor(u)}
+                            className="flex-1 sm:w-full sm:flex-none"
+                          />
                         </div>
                         <AppliedBadge count={u.applied} seed={u.id} />
                         </div>

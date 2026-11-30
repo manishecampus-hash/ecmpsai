@@ -33,6 +33,14 @@ export function chatHref(question = "", signedIn = isSignedIn()) {
   return signedIn ? path : loginPath(path);
 }
 
+// The AI Agent section on /about-us opens the agent in Work mode (it works in the dashboard);
+// with a question it starts on it straight away
+export function agentWorkHref(question = "", signedIn = isSignedIn()) {
+  const q = question.trim();
+  const path = `/dashboard/agent?mode=work${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+  return signedIn ? path : loginPath(path);
+}
+
 // Starts signed out (matching the server render) and updates once we can read the stored student
 export function useSignedIn() {
   const [signedIn, setSignedIn] = useState(false);

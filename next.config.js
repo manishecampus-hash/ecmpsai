@@ -29,6 +29,16 @@ const nextConfig = {
         destination: '/blog/:slug*',
         permanent: true,
       },
+      {
+        source: '/study',
+        destination: '/lms',
+        permanent: true,
+      },
+      {
+        source: '/study/:slug*',
+        destination: '/lms/:slug*',
+        permanent: true,
+      },
     ];
   },
   async headers() {

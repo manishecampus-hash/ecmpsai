@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
 
       const coursesDocs = await db
         .collection("root_courses")
-        .find({ $or: eligFilter })
+        .find({ displayInForms: true, $or: eligFilter })
         .sort({ name: 1 })
         .toArray();
 

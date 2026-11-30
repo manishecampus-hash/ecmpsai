@@ -891,7 +891,7 @@ function MobileDrawer({
         {navLinks
           .filter(
             (link) =>
-              !["/discover", "/compare", "/apply", "/study"].includes(
+              !["/discover", "/compare", "/apply", "/lms", "/study"].includes(
                 link.href,
               ),
           )
@@ -975,7 +975,7 @@ const DEFAULT_HEADER_NAV_LINKS = [
   { label: "Discover", href: "/discover", target: "_self" },
   { label: "AI Compare", href: "/compare", target: "_self" },
   { label: "Universities", href: "/universities", target: "_self" },
-  { label: "Study", href: "/study", target: "_self" },
+  { label: "LMS", href: "/lms", target: "_self" },
   { label: "Smart Tools", href: "/tools", target: "_self" },
   { label: "Contact Us", href: "/contact-us", target: "_self" },
 ];

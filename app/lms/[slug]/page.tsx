@@ -134,7 +134,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const d = toDetail(university, cleanUniversitySlug(slug));
   const shortName = d.shortcode || d.name;
-  const url = `${SITE_URL}/study/${d.slug}`;
+  const url = `${SITE_URL}/lms/${d.slug}`;
   const title = `${d.name} LMS Login | Official Portal – eCampus`;
   const description = `Log in to the official ${d.name} LMS${d.lmsHost ? ` (${d.lmsHost})` : ""}. Verified link, login steps, password help & FAQs for ${shortName} students.`;
 
@@ -171,7 +171,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 function buildJsonLd(d: LmsUniversityDetailData) {
   const shortName = d.shortcode || d.name;
-  const url = `${SITE_URL}/study/${d.slug}`;
+  const url = `${SITE_URL}/lms/${d.slug}`;
   const faqs = buildLmsFaqs({
     name: d.name,
     shortName,

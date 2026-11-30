@@ -218,7 +218,7 @@ export default function LmsUniversityDetail({ university, related }: Props) {
           {/* Top bar / breadcrumb */}
           <div className="mb-5 flex items-center justify-between gap-4">
             <Link
-              href="/study"
+              href="/lms"
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-slate-300 backdrop-blur-sm transition-colors hover:bg-white/15 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -516,7 +516,7 @@ export default function LmsUniversityDetail({ university, related }: Props) {
               {otherPortals.map((p) => (
                 <Link
                   key={p.slug}
-                  href={`/study/${p.slug}`}
+                  href={`/lms/${p.slug}`}
                   className="group flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 transition-all hover:border-red-400 hover:shadow-sm"
                 >
                   <div className="flex min-w-0 items-center gap-3">

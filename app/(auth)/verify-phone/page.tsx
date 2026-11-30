@@ -30,6 +30,12 @@ import { courseOptions } from "@/data/course-options";
 import { indianStates } from "@/data/indian-states";
 import { AIAdvisorModal, type AdvisorAnswers } from "@/components/layout/ai-advisor-modal";
 import { performLogout } from "@/components/auth/auth-context";
+import {
+  fetchFormCourseOptions,
+  getUtmParams,
+  submitSignupLeadToCrm,
+  type FormCourseOption,
+} from "@/lib/signup-crm";
 
 const countryCodes = [
   { code: "+91", flag: "🇮🇳", name: "India" },
@@ -62,9 +68,13 @@ function VerifyPhoneContent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [course, setCourse] = useState("");
+  const [formCourseOptions, setFormCourseOptions] = useState<FormCourseOption[]>([]);
   const [state, setState] = useState("");
-  const [dob, setDob] = useState("");
   const [referralCode, setReferralCode] = useState("");
+
+  useEffect(() => {
+    fetchFormCourseOptions().then(setFormCourseOptions);
+  }, []);
   const [showReferral, setShowReferral] = useState(false);
   const [whatsappOptIn, setWhatsappOptIn] = useState(true);
 
@@ -85,7 +95,6 @@ function VerifyPhoneContent() {
           if (data.user.full_name) setName(data.user.full_name);
           if (data.user.email) setEmail(data.user.email);
           if (data.user.state) setState(data.user.state);
-          if (data.user.dob) setDob(data.user.dob);
           if (data.user.course) setCourse(data.user.course);
         }
       })
@@ -102,7 +111,6 @@ function VerifyPhoneContent() {
           if (student.name) setName(student.name);
           if (student.email) setEmail(student.email);
           if (student.state) setState(student.state);
-          if (student.dob) setDob(student.dob);
           if (student.course) setCourse(student.course);
           else if (student.coursesInterested?.length) setCourse(student.coursesInterested[0]);
         }
@@ -216,28 +224,48 @@ function VerifyPhoneContent() {
       return;
     }
 
+    if (!course.trim()) {
+      setError("Please select a course you are interested in.");
+      return;
+    }
+
     setLoading(true);
+
+    const { utm_source, utm_medium, utm_campaign } = getUtmParams();
+    const resolvedEmail = email.trim().toLowerCase() || currentStudent?.email || "";
+    const resolvedPhone = fullPhone || currentStudent?.phone || "";
 
     const studentPayload = {
       ...(currentStudent || {}),
       name: name.trim(),
-      email: email.trim().toLowerCase() || currentStudent?.email || undefined,
-      phone: fullPhone || currentStudent?.phone,
+      email: resolvedEmail || undefined,
+      phone: resolvedPhone || undefined,
       coursesInterested: course ? [course] : (currentStudent?.coursesInterested || []),
       course: course || currentStudent?.course || undefined,
       state: state || currentStudent?.state || undefined,
-      dob: dob || currentStudent?.dob || undefined,
       referralCode: referralCode.trim() || undefined,
       whatsappOptIn,
+      utm_source,
+      utm_medium,
+      utm_campaign,
       status: "ACTIVE",
     };
 
     try {
-      await fetch("/api/auth/register-details", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(studentPayload),
-      });
+      await Promise.all([
+        fetch("/api/auth/register-details", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...studentPayload, sendAdminEmail: true }),
+        }),
+        submitSignupLeadToCrm({
+          name: name.trim(),
+          email: resolvedEmail,
+          phone: resolvedPhone,
+          course,
+          state,
+        }),
+      ]);
     } catch {}
 
     setCurrentStudent(studentPayload);
@@ -531,7 +559,32 @@ function VerifyPhoneContent() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-                {/* Your State */}
+                {/* Course Interested In (Left Column — mandatory) */}
+                <div>
+                  <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
+                    Course Interested In <span className="text-[#DC2626] font-medium">*</span>
+                  </label>
+                  <div className="relative flex h-[50px] sm:h-[54px] w-full items-center justify-between rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 overflow-hidden">
+                    <select
+                      value={course}
+                      onChange={(e) => setCourse(e.target.value)}
+                      required
+                      className={`h-full w-full !border-0 !border-none !rounded-none !bg-transparent text-sm sm:text-base font-medium !outline-none !shadow-none !ring-0 cursor-pointer appearance-none ${
+                        course ? "text-slate-900" : "text-slate-400 font-normal"
+                      }`}
+                    >
+                      <option value="">Select a course</option>
+                      {formCourseOptions.map((c) => (
+                        <option key={c.id} value={c.value} className="text-slate-900">
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="h-4.5 w-4.5 text-slate-400 shrink-0 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* Your State (Right Column) */}
                 <div>
                   <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                     Your State
@@ -550,24 +603,6 @@ function VerifyPhoneContent() {
                       ))}
                     </select>
                     <ChevronDown className="h-4.5 w-4.5 text-slate-400 shrink-0 pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Date of Birth Calendar */}
-                <div>
-                  <label className="mb-1.5 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
-                    Date of Birth
-                  </label>
-                  <div className="relative flex h-[50px] sm:h-[54px] w-full items-center rounded-2xl border border-slate-300 bg-white px-3.5 sm:px-4 shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 cursor-pointer overflow-hidden">
-                    <input
-                      type="date"
-                      value={dob}
-                      onChange={(e) => setDob(e.target.value)}
-                      max={new Date().toISOString().split("T")[0]}
-                      min="1940-01-01"
-                      placeholder="dd/mm/yyyy"
-                      className="h-full w-full min-w-0 flex-1 !border-0 !border-none !rounded-none !bg-transparent text-sm sm:text-base font-medium text-slate-900 !outline-none !shadow-none !ring-0 focus:!border-0 focus:!border-none focus:!rounded-none focus:!bg-transparent focus:!shadow-none focus:!ring-0 focus:!outline-none cursor-pointer"
-                    />
                   </div>
                 </div>
               </div>

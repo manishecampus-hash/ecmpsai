@@ -30,6 +30,12 @@ import { OtpProgressButton } from "@/components/auth/otp-progress-button";
 import { useAnimate } from "framer-motion";
 import { indianStates } from "@/data/indian-states";
 import { AIAdvisorModal, type AdvisorAnswers } from "@/components/layout/ai-advisor-modal";
+import {
+  fetchFormCourseOptions,
+  getUtmParams,
+  submitSignupLeadToCrm,
+  type FormCourseOption,
+} from "@/lib/signup-crm";
 
 const countryCodes = [
   { code: "+91", flag: "🇮🇳", name: "India" },
@@ -65,10 +71,14 @@ export default function SignupPage() {
   // Details state
   const [name, setName] = useState("");
   const [course, setCourse] = useState("");
+  const [formCourseOptions, setFormCourseOptions] = useState<FormCourseOption[]>([]);
   const [state, setState] = useState("");
-  const [dob, setDob] = useState("");
   const [referralCode, setReferralCode] = useState("");
   const [whatsappOptIn, setWhatsappOptIn] = useState(true);
+
+  useEffect(() => {
+    fetchFormCourseOptions().then(setFormCourseOptions);
+  }, []);
 
   // Advisor questionnaire
   const [showAdvisor, setShowAdvisor] = useState(false);
@@ -188,7 +198,6 @@ export default function SignupPage() {
         if (data.student.name) setName(data.student.name);
         if (data.student.email && !email) setEmail(data.student.email);
         if (data.student.state) setState(data.student.state);
-        if (data.student.dob) setDob(data.student.dob);
         if (data.student.course) setCourse(data.student.course);
         else if (data.student.coursesInterested?.length) setCourse(data.student.coursesInterested[0]);
 
@@ -232,10 +241,16 @@ export default function SignupPage() {
       return;
     }
 
+    if (!course.trim()) {
+      setError("Please select a course you are interested in.");
+      return;
+    }
+
     setLoading(true);
 
     const rawPrev = localStorage.getItem("ecampus_student");
     const prevData = rawPrev ? JSON.parse(rawPrev) : {};
+    const { utm_source, utm_medium, utm_campaign } = getUtmParams();
 
     const studentPayload = {
       ...prevData,
@@ -245,20 +260,31 @@ export default function SignupPage() {
       coursesInterested: course ? [course] : (prevData.coursesInterested || []),
       course: course || prevData.course || undefined,
       state: state || prevData.state || undefined,
-      dob: dob || prevData.dob || undefined,
       referralCode: referralCode.trim() || prevData.referralCode || undefined,
       whatsappOptIn,
+      utm_source,
+      utm_medium,
+      utm_campaign,
       joinedAt: prevData.joinedAt || new Date().toISOString(),
       ...(prevData.spinReward ? { spinReward: prevData.spinReward } : {}),
       ...(prevData.spinSkipped ? { spinSkipped: true } : {}),
     };
 
     try {
-      await fetch("/api/auth/register-details", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(studentPayload),
-      });
+      await Promise.all([
+        fetch("/api/auth/register-details", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...studentPayload, sendAdminEmail: true }),
+        }),
+        submitSignupLeadToCrm({
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          phone: fullPhone,
+          course,
+          state,
+        }),
+      ]);
     } catch {}
 
     localStorage.setItem("ecampus_student", JSON.stringify(studentPayload));
@@ -638,7 +664,28 @@ export default function SignupPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      State / Region
+                      Course Interested In <span className="text-[#DC2626] font-medium">*</span>
+                    </label>
+                    <select
+                      value={course}
+                      onChange={(e) => setCourse(e.target.value)}
+                      required
+                      className={`w-full h-11 px-3.5 rounded-2xl border border-slate-200 bg-white text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 shadow-xs cursor-pointer ${
+                        course ? "text-slate-900 font-medium" : "text-slate-400"
+                      }`}
+                    >
+                      <option value="">Select a course</option>
+                      {formCourseOptions.map((c) => (
+                        <option key={c.id} value={c.value} className="text-slate-900">
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Your State
                     </label>
                     <select
                       value={state}
@@ -652,26 +699,6 @@ export default function SignupPage() {
                         </option>
                       ))}
                     </select>
-                  </div>
-
-                  <div>
-                    <div className="mb-1 flex items-center justify-between">
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Date of Birth
-                      </label>
-                      <span className="text-[11px] font-normal text-slate-400">Optional</span>
-                    </div>
-                    <div className="relative flex h-11 w-full items-center rounded-2xl border border-slate-200 bg-white px-3.5 shadow-xs hover:border-slate-300 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-500/15">
-                      <Calendar className="mr-2 h-4 w-4 text-slate-400 shrink-0 pointer-events-none" />
-                      <input
-                        type="date"
-                        value={dob}
-                        onChange={(e) => setDob(e.target.value)}
-                        max={new Date().toISOString().split("T")[0]}
-                        min="1940-01-01"
-                        className="h-full w-full bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 cursor-pointer"
-                      />
-                    </div>
                   </div>
                 </div>
 

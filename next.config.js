@@ -39,6 +39,16 @@ const nextConfig = {
         destination: '/lms/:slug*',
         permanent: true,
       },
+      {
+        source: '/careers',
+        destination: '/jobs',
+        permanent: true,
+      },
+      {
+        source: '/careers/:slug*',
+        destination: '/jobs/:slug*',
+        permanent: true,
+      },
     ];
   },
   async headers() {

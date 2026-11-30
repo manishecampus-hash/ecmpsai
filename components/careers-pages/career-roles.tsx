@@ -28,34 +28,61 @@ const roleDetails: Record<string, { summary: string; skills: string[]; icon: typ
   },
 };
 
-export function CareerRoles({ roles }: { roles: readonly string[] }) {
+const ICON_MAP = {
+  Braces,
+  Code2,
+  Layers,
+  PanelsTopLeft,
+  Server,
+} as const;
+
+export type DynamicRoleItem =
+  | string
+  | {
+      title: string;
+      summary?: string;
+      skills?: readonly string[];
+      icon?: string;
+    };
+
+export function CareerRoles({
+  roles,
+  section,
+}: {
+  roles: readonly DynamicRoleItem[];
+  section?: { badge?: string; heading?: string; subtitle?: string };
+}) {
   return (
     <section className="relative overflow-hidden border-y border-slate-100 bg-white pb-10 pt-6 sm:pb-12 sm:pt-8">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-red-600">
-            <Code2 className="h-3 w-3" /> Career paths
+            <Code2 className="h-3 w-3" /> {section?.badge || "Career paths"}
           </span>
           <h2 className="mt-4 whitespace-nowrap text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
-            Explore software developer roles
+            {section?.heading || "Explore software developer roles"}
           </h2>
           <p className="mx-auto mt-3 max-w-none text-sm leading-6 text-slate-600 sm:text-base md:whitespace-nowrap">
-            See where full stack skills can take you, and the tools you will use in each role.
+            {section?.subtitle || "See where full stack skills can take you, and the tools you will use in each role."}
           </p>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {roles.map((role, index) => {
-            const details = roleDetails[role] ?? {
+          {roles.map((item, index) => {
+            const roleTitle = typeof item === "string" ? item : item.title;
+            const fallback = roleDetails[roleTitle] ?? {
               summary: "Apply software development skills to build and improve digital products.",
               skills: ["Programming", "Problem solving", "Teamwork"],
               icon: Code2,
             };
-            const Icon = details.icon;
+            const summary = (typeof item === "string" ? undefined : item.summary) || fallback.summary;
+            const skills = (typeof item === "string" ? undefined : item.skills) || fallback.skills;
+            const iconKey = typeof item === "string" ? undefined : item.icon;
+            const Icon = (iconKey && ICON_MAP[iconKey as keyof typeof ICON_MAP]) || fallback.icon;
 
             return (
               <article
-                key={role}
+                key={roleTitle}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-red-200 hover:shadow-lg"
               >
                 <div className="flex items-start gap-3">
@@ -66,12 +93,12 @@ export function CareerRoles({ roles }: { roles: readonly string[] }) {
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Role {String(index + 1).padStart(2, "0")}
                     </p>
-                    <h3 className="mt-0.5 text-base font-bold text-slate-900">{role}</h3>
+                    <h3 className="mt-0.5 text-base font-bold text-slate-900">{roleTitle}</h3>
                   </div>
                 </div>
-                <p className="mt-4 min-h-10 text-sm leading-5 text-slate-600">{details.summary}</p>
+                <p className="mt-4 min-h-10 text-sm leading-5 text-slate-600">{summary}</p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {details.skills.map((skill) => (
+                  {skills.map((skill) => (
                     <span
                       key={skill}
                       className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-600"

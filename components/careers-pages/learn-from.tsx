@@ -215,8 +215,21 @@ function CourseCard({ course, index }: { course: UniversityCourse; index: number
     </div>
   );
 }
-export function LearnFromSection() {
+export type DynamicUniversityCourse = UniversityCourse;
+
+export function LearnFromSection({
+  badge,
+  heading,
+  subtitle,
+  courses,
+}: {
+  badge?: string;
+  heading?: string;
+  subtitle?: string;
+  courses?: readonly UniversityCourse[];
+} = {}) {
   const programCarouselRef = useRef<HTMLDivElement>(null);
+  const activeCourses = courses && courses.length > 0 ? courses : universityCourses;
 
   return (
     <section className="relative w-full overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white pb-8 pt-8 sm:pb-10 sm:pt-10">
@@ -232,14 +245,14 @@ export function LearnFromSection() {
           <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1">
             <Sparkles className="h-3 w-3 text-red-600" />
             <span className="text-[10px] font-bold uppercase tracking-wider text-red-600">
-              University Programs
+              {badge || "University Programs"}
             </span>
           </div>
           <h2 className="mt-4 whitespace-nowrap text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
-            Degree Programs From Top Universities
+            {heading || "Degree Programs From Top Universities"}
           </h2>
           <p className="mx-auto mt-3 max-w-none text-sm leading-6 text-slate-600 sm:text-base md:whitespace-nowrap">
-            UGC-approved programs with industry-aligned curriculum and placement support
+            {subtitle || "UGC-approved programs with industry-aligned curriculum and placement support"}
           </p>
         </div>
 
@@ -264,8 +277,8 @@ export function LearnFromSection() {
             tabIndex={0}
             className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[8vw] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:items-stretch sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
           >
-            {universityCourses.map((course, index) => (
-              <div key={course.slug} className="w-[84vw] max-w-[360px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
+            {activeCourses.map((course, index) => (
+              <div key={course.slug || index} className="w-[84vw] max-w-[360px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink">
                 <CourseCard course={course} index={index} />
               </div>
             ))}

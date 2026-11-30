@@ -45,13 +45,43 @@ function upperLakh(range: string) {
   return Math.max(...nums);
 }
 
-export function CareerMentor() {
-  const { average, ranges } = softwareDeveloper.salary;
-  const top = Math.max(...ranges.map((r) => upperLakh(r.salary)));
+const MENTOR_ICONS: Record<string, LucideIcon> = {
+  Code2,
+  Cloud,
+  Briefcase,
+};
+
+export function CareerMentor({
+  salary,
+  mentor,
+}: {
+  salary?: {
+    average?: string;
+    ranges?: readonly { experience: string; salary: string; stageTitle?: string }[];
+  };
+  mentor?: {
+    badge?: string;
+    heading?: string;
+    subtitle?: string;
+    roleGroups?: readonly { id: string; title: string; icon?: string; roles: readonly string[] }[];
+  };
+} = {}) {
+  const average = salary?.average || softwareDeveloper.salary.average;
+  const ranges = salary?.ranges && salary.ranges.length > 0 ? salary.ranges : softwareDeveloper.salary.ranges;
+  const top = Math.max(...ranges.map((r) => upperLakh(r.salary)), 1);
   const topRange = ranges[ranges.length - 1];
-  const totalRoles = ROLE_GROUPS.reduce((n, g) => n + g.roles.length, 0);
-  const [activeGroup, setActiveGroup] = useState(ROLE_GROUPS[0].id);
-  const group = ROLE_GROUPS.find((g) => g.id === activeGroup) ?? ROLE_GROUPS[0];
+  const groups =
+    mentor?.roleGroups && mentor.roleGroups.length > 0
+      ? mentor.roleGroups.map((g) => ({
+          id: g.id,
+          title: g.title,
+          icon: MENTOR_ICONS[g.icon || "Code2"] ?? Code2,
+          roles: [...g.roles],
+        }))
+      : ROLE_GROUPS;
+  const totalRoles = groups.reduce((n, g) => n + g.roles.length, 0);
+  const [activeGroup, setActiveGroup] = useState(groups[0]?.id ?? "eng");
+  const group = groups.find((g) => g.id === activeGroup) ?? groups[0];
 
   const stats = [
     { icon: Wallet, label: "Average salary", value: average, note: "Across experience levels" },
@@ -61,7 +91,7 @@ export function CareerMentor() {
       value: topRange.salary,
       note: `With ${topRange.experience.toLowerCase()} of experience`,
     },
-    { icon: Briefcase, label: "Career roles", value: `${totalRoles}`, note: `Across ${ROLE_GROUPS.length} career tracks` },
+    { icon: Briefcase, label: "Career roles", value: `${totalRoles}`, note: `Across ${groups.length} career tracks` },
   ];
 
   return (
@@ -71,13 +101,13 @@ export function CareerMentor() {
         <div className="mx-auto mb-8 max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-            Career Outcomes
+            {mentor?.badge || "Career Outcomes"}
           </span>
           <h2 className="mt-4 whitespace-nowrap text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
-            Career growth &amp; earning potential
+            {mentor?.heading || "Career growth & earning potential"}
           </h2>
           <p className="mt-3 text-base leading-6 text-gray-500">
-            The roles our graduates step into once they&apos;ve done the work.
+            {mentor?.subtitle || "The roles our graduates step into once they've done the work."}
           </p>
         </div>
 
@@ -146,7 +176,9 @@ export function CareerMentor() {
               {ranges.map((r, i) => (
                 <div key={r.experience} className="text-center">
                   <p className="text-[10px] font-semibold text-slate-800 sm:text-xs">{r.experience}</p>
-                  <p className="mt-0.5 text-[10px] leading-4 text-slate-400">{STAGE_TITLES[i]}</p>
+                  <p className="mt-0.5 text-[10px] leading-4 text-slate-400">
+                    {("stageTitle" in r && r.stageTitle) || STAGE_TITLES[i] || ""}
+                  </p>
                 </div>
               ))}
             </div>
@@ -162,7 +194,7 @@ export function CareerMentor() {
             <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Explore roles by career track</p>
 
             <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
-              {ROLE_GROUPS.map((g) => {
+              {groups.map((g) => {
                 const active = g.id === group.id;
                 return (
                   <button

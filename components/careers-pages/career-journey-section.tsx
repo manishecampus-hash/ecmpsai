@@ -39,7 +39,33 @@ const steps = [
   },
 ];
 
-export function CareerJourneySection() {
+const JOURNEY_ICONS = {
+  UserPlus,
+  BookOpenCheck,
+  Hammer,
+  Briefcase,
+} as const;
+
+export function CareerJourneySection({
+  badge,
+  heading,
+  headingHighlight,
+  subtitle,
+  steps: dynamicSteps,
+}: {
+  badge?: string;
+  heading?: string;
+  headingHighlight?: string;
+  subtitle?: string;
+  steps?: readonly { icon?: string; number: string; title: string; description: string }[];
+} = {}) {
+  const activeSteps =
+    dynamicSteps && dynamicSteps.length > 0
+      ? dynamicSteps.map((s) => ({
+          ...s,
+          icon: JOURNEY_ICONS[(s.icon as keyof typeof JOURNEY_ICONS) || "Briefcase"] ?? Briefcase,
+        }))
+      : steps;
   return (
     <section className="relative w-full overflow-hidden bg-white !m-0 !p-0">
       <div
@@ -79,14 +105,14 @@ export function CareerJourneySection() {
               text-red-500
             "
           >
-            Career Journey
+            {badge || "Career Journey"}
           </div>
 
           <h2
             className="m-0 whitespace-nowrap text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl"
           >
-            From enrolling to{" "}
-            <span className="text-red-500">getting hired</span>
+            {heading || "From enrolling to"}{" "}
+            <span className="text-red-500">{headingHighlight || "getting hired"}</span>
           </h2>
 
           <p
@@ -102,8 +128,8 @@ export function CareerJourneySection() {
               sm:leading-6
             "
           >
-            Every eCampus learner moves through the same four milestones —
-            here&apos;s exactly what that path looks like.
+            {subtitle ||
+              "Every eCampus learner moves through the same four milestones — here's exactly what that path looks like."}
           </p>
         </div>
 
@@ -136,9 +162,9 @@ export function CareerJourneySection() {
               lg:gap-5
             "
           >
-            {steps.map((step, index) => {
+            {activeSteps.map((step, index) => {
               const Icon = step.icon;
-              const isLast = index === steps.length - 1;
+              const isLast = index === activeSteps.length - 1;
 
               return (
                 <div

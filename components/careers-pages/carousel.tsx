@@ -1,10 +1,20 @@
 import React from 'react';
 
-export const LogoCarousel = () => {
+export const LogoCarousel = ({
+  heading,
+  stripImage,
+  alt,
+}: {
+  heading?: string;
+  stripImage?: string;
+  alt?: string;
+} = {}) => {
+  const imgSrc = stripImage || "/career/logo-strip.png";
+  const imgAlt = alt || "Company logos";
   return (
     <div className="mx-auto mt-8 max-w-7xl px-4">
       <p className="mb-6 text-sm font-extrabold text-gray-500">
-        Our alumni work at top companies
+        {heading || "Our alumni work at top companies"}
       </p>
 
       <style>{`
@@ -52,12 +62,12 @@ export const LogoCarousel = () => {
         <div className="__carousel-container">
           {/* First set */}
           <div className="__logo-strip">
-            <img src="/career/logo-strip.png" alt="Company logos" />
+            <img src={imgSrc} alt={imgAlt} />
           </div>
 
           {/* Duplicate for seamless loop */}
           <div className="__logo-strip" aria-hidden>
-            <img src="/career/logo-strip.png" alt="" />
+            <img src={imgSrc} alt="" />
           </div>
         </div>
       </div>

@@ -45,7 +45,38 @@ const stats = [
   },
 ];
 
-export function CareerOutcomes() {
+const OUTCOME_ICONS = {
+  TrendingUp,
+  Users,
+  Building2,
+  Globe2,
+} as const;
+
+export function CareerOutcomes({
+  badge,
+  heading,
+  subtitle,
+  stats: dynamicStats,
+}: {
+  badge?: string;
+  heading?: string;
+  subtitle?: string;
+  stats?: readonly {
+    icon?: string;
+    value: number;
+    suffix: string;
+    decimals?: number;
+    label: string;
+    description: string;
+  }[];
+} = {}) {
+  const activeStats =
+    dynamicStats && dynamicStats.length > 0
+      ? dynamicStats.map((s) => ({
+          ...s,
+          icon: OUTCOME_ICONS[(s.icon as keyof typeof OUTCOME_ICONS) || "TrendingUp"] ?? TrendingUp,
+        }))
+      : stats;
   const statsRef = useRef<HTMLDivElement>(null);
   const [countProgress, setCountProgress] = useState(0);
 
@@ -107,21 +138,25 @@ export function CareerOutcomes() {
         {/* HEADING */}
         <div className="mx-auto max-w-[700px]">
           <p className="m-0 text-[9px] font-extrabold uppercase tracking-[1.2px] text-red-500">
-            Career Outcomes
+            {badge || "Career Outcomes"}
           </p>
 
           <h2
             className="m-0 mt-2 whitespace-nowrap text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl"
           >
-            Outcomes that{" "}
-            <span className="text-red-500">speak for themselves</span>
+            {heading || (
+              <>
+                Outcomes that <span className="text-red-500">speak for themselves</span>
+              </>
+            )}
           </h2>
+          {subtitle && <p className="mt-2 text-sm text-slate-600">{subtitle}</p>}
         </div>
 
         {/* STATS */}
         <div ref={statsRef} className="mx-auto mt-8 max-w-6xl border-y border-slate-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {stats.map((stat, index) => {
+            {activeStats.map((stat, index) => {
               const Icon = stat.icon;
 
               return (

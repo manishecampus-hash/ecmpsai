@@ -62,6 +62,21 @@ async function getLandingPages() {
   return [];
 }
 
+async function getJobRoles() {
+  const apiUrl = process.env.NEXT_PUBLIC_ECAMPUS_FRONTEND_API_URL || "http://localhost:5000";
+  try {
+    const res = await fetch(`${apiUrl}/job-roles`, {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.error("Error fetching job roles for sitemap:", err);
+  }
+  return [];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ecampusapp.com";
 
@@ -70,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}`, lastModified: new Date(), changeFrequency: "daily", priority: 1.0 },
     { url: `${baseUrl}/apply`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${baseUrl}/careers`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/jobs`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}/compare`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
     { url: `${baseUrl}/contact-us`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/discover`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
@@ -200,5 +215,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-  return [...staticRoutes, ...blogRoutes, ...universityRoutes, ...lmsRoutes, ...courseRoutes, ...landingPageRoutes];
+  // 6. Dynamic Job Role Routes
+  const dbJobRoles = await getJobRoles();
+  const jobRoleRoutes: MetadataRoute.Sitemap = dbJobRoles
+    .filter((role: any) => role.status === "active" && !role.seo?.noIndex)
+    .map((role: any) => {
+      const slug = (role.slug || "").replace(/^\/+|\/+$/g, "");
+      return {
+        url: `${baseUrl}/jobs/${slug}`,
+        lastModified: role.updatedAt ? new Date(role.updatedAt) : new Date(),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      };
+    });
+
+  return [...staticRoutes, ...blogRoutes, ...universityRoutes, ...lmsRoutes, ...courseRoutes, ...landingPageRoutes, ...jobRoleRoutes];
 }

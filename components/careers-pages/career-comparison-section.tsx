@@ -34,13 +34,24 @@ const rows = [
   },
 ];
 
-export function CareerComparisonSection() {
+export function CareerComparisonSection({
+  heading,
+  ecampusHeader,
+  otherHeader,
+  rows: dynamicRows,
+}: {
+  heading?: string;
+  ecampusHeader?: string;
+  otherHeader?: string;
+  rows?: readonly { label: string; us: string; them: string }[];
+} = {}) {
+  const activeRows = dynamicRows && dynamicRows.length > 0 ? dynamicRows : rows;
   return (
     <section className="bg-white py-8 md:py-10">
       <div className="container mx-auto px-4">
         {/* Heading */}
         <h2 className="whitespace-nowrap text-center text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
-          Upskill with the best programs in the world
+          {heading || "Upskill with the best programs in the world"}
         </h2>
 
         {/* Comparison Table */}
@@ -57,7 +68,7 @@ export function CareerComparisonSection() {
 
             <div className="rounded-t-2xl border-2 border-b-0 border-red-600 bg-red-50/60 px-6 pb-3 pt-7 text-center">
               <span className="text-xl font-bold text-red-600">
-                eCampus Programs
+                {ecampusHeader || "eCampus Programs"}
               </span>
             </div>
           </div>
@@ -65,12 +76,12 @@ export function CareerComparisonSection() {
           {/* Other Courses Header */}
           <div className="flex items-center justify-center px-6 py-3 md:pt-6">
             <span className="text-xl font-bold text-slate-900">
-              Other Courses
+              {otherHeader || "Other Courses"}
             </span>
           </div>
 
           {/* Rows */}
-          {rows.map((row, i) => (
+          {activeRows.map((row, i) => (
             <Fragment key={row.label}>
               {/* Label */}
               <div
@@ -84,7 +95,7 @@ export function CareerComparisonSection() {
               {/* eCampus Value */}
               <div
                 className={`flex items-start gap-2 border-x-2 border-red-600 bg-red-50/40 px-6 py-5 ${
-                  i === rows.length - 1 ? "rounded-b-2xl border-b-2" : ""
+                  i === activeRows.length - 1 ? "rounded-b-2xl border-b-2" : ""
                 }`}
               >
                 <ThumbsUp className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />

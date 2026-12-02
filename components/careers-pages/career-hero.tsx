@@ -34,7 +34,7 @@ type CareerHeroProps = {
     salary: string;
     duration: string;
     features?: readonly {
-      icon: FeatureIcon;
+      icon: string;
       title: string;
       description: string;
     }[];
@@ -192,7 +192,7 @@ export function CareerHero({ hero }: CareerHeroProps) {
             {hero.features && hero.features.length > 0 && (
               <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {hero.features.map((f) => {
-                  const Icon = FEATURE_ICONS[f.icon];
+                  const Icon = FEATURE_ICONS[f.icon as FeatureIcon] ?? Code2;
                   return (
                     <div
                       key={f.title}

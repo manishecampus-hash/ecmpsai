@@ -657,10 +657,11 @@ export function CarouselBanner({ banners }: { banners?: any[] }) {
           aspect-ratio: 512 / 288;
         }
 
-        /* From 1024px the desktop banner shows (1920 x 350) */
+        /* From 1024px the desktop banner shows — taller box, as before
+           (the 1920 x 350 image covers it, trimming a little at the sides) */
         @media (min-width: 1024px) {
           .cb-wrap {
-            aspect-ratio: 1920 / 350;
+            aspect-ratio: 16 / 3.5;
           }
         }
 

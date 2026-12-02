@@ -16,8 +16,6 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
-  ShieldCheck,
   ShieldAlert,
   GraduationCap,
   MapPin,
@@ -35,6 +33,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { courseOptions } from "@/data/course-options";
 import { indianStates } from "@/data/indian-states";
 import { AIAdvisorModal, type AdvisorAnswers } from "@/components/layout/ai-advisor-modal";
+import { OtpProgressButton } from "@/components/auth/otp-progress-button";
 import {
   fetchFormCourseOptions,
   getUtmParams,
@@ -631,41 +630,32 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="relative flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50 px-3 py-8 sm:px-4 sm:py-12">
       {/* Decorative ambient background glows */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-red-100/50 rounded-full blur-3xl opacity-70" />
       <div className="pointer-events-none absolute -bottom-40 right-10 w-[400px] h-[300px] bg-amber-100/40 rounded-full blur-3xl opacity-60" />
 
-      {/* Top Logo & Brand */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10 px-4">
-        <Link href="/" className="inline-block relative w-36 h-12 mb-3">
-          <Image
-            src="/image/logo.png"
-            alt="eCampus Logo"
-            fill
-            className="object-contain"
-            priority
-          />
-        </Link>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-semibold tracking-wide uppercase mb-2">
-          <Sparkles className="w-3.5 h-3.5" />
-          Student Portal
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Welcome back to eCampus
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Phone number is the primary login. Access your applications, degree pathways, and counselor chats.
-        </p>
-      </div>
+      {/* Login card — same look as the Login / Sign Up popup */}
+      <div className={`relative z-10 w-full ${step === "details" ? "max-w-[530px]" : "max-w-[480px] sm:max-w-[500px]"}`}>
+        <div className="overflow-hidden rounded-[28px] sm:rounded-[32px] border border-slate-100 bg-white shadow-[0_25px_70px_-24px_rgba(15,23,42,0.22)]">
+          {/* Top decorative gradient accent bar */}
+          <div className="h-2 w-full bg-gradient-to-r from-[#DC2626] via-[#EA580C] to-[#FB923C]" />
 
-      {/* Login Card */}
-      <div className="mt-7 sm:mx-auto sm:w-full sm:max-w-[450px] px-4 relative z-10">
-        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_20px_60px_rgba(0,0,0,0.08)] border border-slate-100">
-          {/* Top decorative gradient bar */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-500" />
+          <div className="px-6 py-6 sm:px-8 sm:py-8">
+            {/* Header: logo, and the title on the first screen (the profile step has its own heading) */}
+            {step !== "details" && !isSuccess && (
+              <div className="mb-5 flex flex-col items-center text-center">
+                <Link href="/" aria-label="eCampus home" className="relative block h-8 w-32 sm:h-9 sm:w-36">
+                  <Image src="/image/logo.png" alt="eCampus" fill className="object-contain" priority />
+                </Link>
+                {step === "auth" && (
+                  <h1 className="mt-3.5 text-[26px] font-bold tracking-tight text-[#0D1527] sm:text-[30px]">
+                    Welcome back to eCampus
+                  </h1>
+                )}
+              </div>
+            )}
 
-          <div className="p-7 sm:p-8">
             {isSuccess ? (
               <div className="py-8 flex flex-col items-center text-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 ring-8 ring-emerald-50/60 mb-4">
@@ -683,21 +673,21 @@ function LoginContent() {
                   <>
                     {/* Mode Selector Tabs (Mobile is Primary) */}
                     {!mobileOtpSent && !emailOtpSent && (
-                      <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl mb-6">
+                      <div className="grid grid-cols-2 p-1.5 sm:p-2 rounded-2xl bg-[#F0F4F8] mb-6">
                         <button
                           type="button"
                           onClick={() => {
                             setMode("mobile");
                             setError("");
                           }}
-                          className={`flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                          className={`flex h-12 items-center justify-center gap-2 rounded-xl sm:rounded-[14px] px-2.5 sm:px-3 text-xs sm:text-[13.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                             mode === "mobile"
-                              ? "bg-white text-slate-900 shadow-sm"
-                              : "text-slate-500 hover:text-slate-800"
+                              ? "bg-white text-[#0F172A] shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+                              : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          <Smartphone className="w-3.5 h-3.5 text-red-600" />
-                          <span>Mobile OTP (Primary)</span>
+                          <Smartphone className={`h-[18px] w-[18px] shrink-0 ${mode === "mobile" ? "text-[#DC2626]" : "text-slate-500"}`} />
+                          <span className="whitespace-nowrap">Mobile OTP<span className="hidden min-[400px]:inline"> (Primary)</span></span>
                         </button>
                         <button
                           type="button"
@@ -705,14 +695,14 @@ function LoginContent() {
                             setMode("email");
                             setError("");
                           }}
-                          className={`flex items-center justify-center gap-2 py-2.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                          className={`flex h-12 items-center justify-center gap-2 rounded-xl sm:rounded-[14px] px-2.5 sm:px-3 text-xs sm:text-[13.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                             mode === "email"
-                              ? "bg-white text-slate-900 shadow-sm"
-                              : "text-slate-500 hover:text-slate-800"
+                              ? "bg-white text-[#0F172A] shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+                              : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
-                          <Mail className="w-3.5 h-3.5" />
-                          Email
+                          <Mail className={`h-[18px] w-[18px] shrink-0 ${mode === "email" ? "text-[#DC2626]" : "text-slate-500"}`} />
+                          <span>Email</span>
                         </button>
                       </div>
                     )}
@@ -777,7 +767,7 @@ function LoginContent() {
                         {!mobileOtpSent ? (
                           <form onSubmit={handleSendMobileOtp} className="space-y-4">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                              <label className="mb-2 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                                 Registered Mobile Number
                               </label>
                               <div className="relative flex h-[54px] sm:h-[58px] items-center rounded-2xl border border-slate-300 bg-white shadow-2xs transition-all hover:border-slate-400 focus-within:border-[#818CF8] focus-within:ring-4 focus-within:ring-indigo-500/10 overflow-hidden">
@@ -826,7 +816,7 @@ function LoginContent() {
                             <Button
                               type="submit"
                               disabled={loading || phone.length !== 10}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                              className="group mt-1.5 flex h-[50px] sm:h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F87171] to-[#FB7185] hover:from-[#EF4444] hover:to-[#F43F5E] text-sm sm:text-base font-bold text-white shadow-[0_8px_20px_rgba(248,113,113,0.38)] hover:shadow-[0_10px_24px_rgba(248,113,113,0.48)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                             >
                               {loading ? (
                                 <>
@@ -862,36 +852,24 @@ function LoginContent() {
                                 }}
                                 autoFocus
                               >
-                                <InputOTPGroup className="gap-2">
+                                <InputOTPGroup className="gap-1.5 sm:gap-2">
                                   {[0, 1, 2, 3, 4, 5].map((idx) => (
                                     <InputOTPSlot
                                       key={idx}
                                       index={idx}
-                                      className="h-12 w-11 rounded-xl border border-slate-200 text-lg font-bold text-slate-900 shadow-xs focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                                      className={`h-11 w-9 min-[360px]:h-12 min-[360px]:w-10 sm:w-11 rounded-xl border text-lg font-bold text-slate-900 shadow-xs transition-colors duration-200 first:rounded-xl first:border last:rounded-xl ${idx < mobileOtp.length ? "border-red-300 bg-white" : "border-slate-200 bg-slate-50/60"}`}
                                     />
                                   ))}
                                 </InputOTPGroup>
                               </InputOTP>
                             </div>
 
-                            <Button
-                              type="button"
+                            <OtpProgressButton
+                              filled={mobileOtp.length}
+                              loading={loading && mobileOtp.length === 6}
+                              label="Verify & Log In"
                               onClick={() => handleVerifyMobileOtp()}
-                              disabled={loading || mobileOtp.length !== 6}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                            >
-                              {loading ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 animate-spin" />
-                                  Verifying…
-                                </>
-                              ) : (
-                                <>
-                                  Verify & Log In
-                                  <ArrowRight className="w-4 h-4" />
-                                </>
-                              )}
-                            </Button>
+                            />
 
                             <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                               <button
@@ -954,11 +932,11 @@ function LoginContent() {
                         {emailAuthType === "otp" && !emailOtpSent && (
                           <form onSubmit={handleSendEmailOtp} className="space-y-4">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                              <label className="mb-2 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                                 Registered Email Address
                               </label>
                               <div className="relative">
-                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 pointer-events-none" />
                                 <input
                                   type="email"
                                   placeholder="name@example.com"
@@ -966,7 +944,7 @@ function LoginContent() {
                                   onChange={(e) => setEmail(e.target.value)}
                                   autoFocus
                                   required
-                                  className="w-full h-11 pl-10 pr-4 rounded-2xl border border-slate-200 bg-white text-slate-900 text-sm placeholder:text-slate-400 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 shadow-xs transition-all"
+                                  className="w-full h-[54px] sm:h-[58px] pl-11 pr-4 rounded-2xl border border-slate-300 bg-white text-slate-900 text-[15px] sm:text-base font-medium placeholder:text-slate-400 placeholder:font-normal outline-none shadow-2xs transition-all hover:border-slate-400 focus:border-[#818CF8] focus:ring-4 focus:ring-indigo-500/10"
                                 />
                               </div>
                             </div>
@@ -974,7 +952,7 @@ function LoginContent() {
                             <Button
                               type="submit"
                               disabled={loading || !email.trim()}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                              className="group mt-1.5 flex h-[50px] sm:h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F87171] to-[#FB7185] hover:from-[#EF4444] hover:to-[#F43F5E] text-sm sm:text-base font-bold text-white shadow-[0_8px_20px_rgba(248,113,113,0.38)] hover:shadow-[0_10px_24px_rgba(248,113,113,0.48)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                             >
                               {loading ? (
                                 <>
@@ -1012,36 +990,24 @@ function LoginContent() {
                                 }}
                                 autoFocus
                               >
-                                <InputOTPGroup className="gap-2">
+                                <InputOTPGroup className="gap-1.5 sm:gap-2">
                                   {[0, 1, 2, 3, 4, 5].map((idx) => (
                                     <InputOTPSlot
                                       key={idx}
                                       index={idx}
-                                      className="h-12 w-11 rounded-xl border border-slate-200 text-lg font-bold text-slate-900 shadow-xs focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                                      className={`h-11 w-9 min-[360px]:h-12 min-[360px]:w-10 sm:w-11 rounded-xl border text-lg font-bold text-slate-900 shadow-xs transition-colors duration-200 first:rounded-xl first:border last:rounded-xl ${idx < emailOtp.length ? "border-red-300 bg-white" : "border-slate-200 bg-slate-50/60"}`}
                                     />
                                   ))}
                                 </InputOTPGroup>
                               </InputOTP>
                             </div>
 
-                            <Button
-                              type="button"
+                            <OtpProgressButton
+                              filled={emailOtp.length}
+                              loading={loading && emailOtp.length === 6}
+                              label="Verify & Continue"
                               onClick={() => handleVerifyEmailOtp()}
-                              disabled={loading || emailOtp.length !== 6}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                            >
-                              {loading ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 animate-spin" />
-                                  Verifying…
-                                </>
-                              ) : (
-                                <>
-                                  Verify & Continue
-                                  <ArrowRight className="w-4 h-4" />
-                                </>
-                              )}
-                            </Button>
+                            />
 
                             <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                               <button
@@ -1071,11 +1037,11 @@ function LoginContent() {
                         {emailAuthType === "password" && (
                           <form onSubmit={handlePasswordLogin} className="space-y-4">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                              <label className="mb-2 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                                 Email Address
                               </label>
                               <div className="relative">
-                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 pointer-events-none" />
                                 <input
                                   type="email"
                                   placeholder="name@example.com"
@@ -1083,29 +1049,29 @@ function LoginContent() {
                                   onChange={(e) => setEmail(e.target.value)}
                                   autoFocus
                                   required
-                                  className="w-full h-11 pl-10 pr-4 rounded-2xl border border-slate-200 bg-white text-slate-900 text-sm placeholder:text-slate-400 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 shadow-xs transition-all"
+                                  className="w-full h-[54px] sm:h-[58px] pl-11 pr-4 rounded-2xl border border-slate-300 bg-white text-slate-900 text-[15px] sm:text-base font-medium placeholder:text-slate-400 placeholder:font-normal outline-none shadow-2xs transition-all hover:border-slate-400 focus:border-[#818CF8] focus:ring-4 focus:ring-indigo-500/10"
                                 />
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                              <label className="mb-2 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                                 Password
                               </label>
                               <div className="relative">
-                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 pointer-events-none" />
                                 <input
                                   type={showPassword ? "text" : "password"}
                                   placeholder="••••••••"
                                   value={password}
                                   onChange={(e) => setPassword(e.target.value)}
                                   required
-                                  className="w-full h-11 pl-10 pr-11 rounded-2xl border border-slate-200 bg-white text-slate-900 text-sm placeholder:text-slate-400 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 shadow-xs transition-all"
+                                  className="w-full h-[54px] sm:h-[58px] pl-11 pr-11 rounded-2xl border border-slate-300 bg-white text-slate-900 text-[15px] sm:text-base font-medium placeholder:text-slate-400 placeholder:font-normal outline-none shadow-2xs transition-all hover:border-slate-400 focus:border-[#818CF8] focus:ring-4 focus:ring-indigo-500/10"
                                 />
                                 <button
                                   type="button"
                                   onClick={() => setShowPassword((prev) => !prev)}
-                                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                                 >
                                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
@@ -1115,7 +1081,7 @@ function LoginContent() {
                             <Button
                               type="submit"
                               disabled={loading || !email.trim() || !password}
-                              className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                              className="group mt-1.5 flex h-[50px] sm:h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F87171] to-[#FB7185] hover:from-[#EF4444] hover:to-[#F43F5E] text-sm sm:text-base font-bold text-white shadow-[0_8px_20px_rgba(248,113,113,0.38)] hover:shadow-[0_10px_24px_rgba(248,113,113,0.48)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                             >
                               {loading ? (
                                 <>
@@ -1175,7 +1141,7 @@ function LoginContent() {
                     {!verifyPhoneOtpSent ? (
                       <form onSubmit={handleSendVerifyPhoneOtp} className="space-y-4">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          <label className="mb-2 block text-xs sm:text-[13px] font-semibold text-[#1E293B]">
                             Enter Mobile Number
                           </label>
                           <div className="flex rounded-2xl border border-slate-200 bg-white shadow-xs focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-500/15 transition-all overflow-hidden">
@@ -1206,7 +1172,7 @@ function LoginContent() {
                         <Button
                           type="submit"
                           disabled={loading || verifyPhoneNumber.length !== 10}
-                          className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                          className="group mt-1.5 flex h-[50px] sm:h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F87171] to-[#FB7185] hover:from-[#EF4444] hover:to-[#F43F5E] text-sm sm:text-base font-bold text-white shadow-[0_8px_20px_rgba(248,113,113,0.38)] hover:shadow-[0_10px_24px_rgba(248,113,113,0.48)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
                         >
                           {loading ? (
                             <>
@@ -1238,36 +1204,24 @@ function LoginContent() {
                             }}
                             autoFocus
                           >
-                            <InputOTPGroup className="gap-2">
+                            <InputOTPGroup className="gap-1.5 sm:gap-2">
                               {[0, 1, 2, 3, 4, 5].map((idx) => (
                                 <InputOTPSlot
                                   key={idx}
                                   index={idx}
-                                  className="h-12 w-11 rounded-xl border border-slate-200 text-lg font-bold text-slate-900 shadow-xs focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                                  className={`h-11 w-9 min-[360px]:h-12 min-[360px]:w-10 sm:w-11 rounded-xl border text-lg font-bold text-slate-900 shadow-xs transition-colors duration-200 first:rounded-xl first:border last:rounded-xl ${idx < verifyPhoneOtp.length ? "border-red-300 bg-white" : "border-slate-200 bg-slate-50/60"}`}
                                 />
                               ))}
                             </InputOTPGroup>
                           </InputOTP>
                         </div>
 
-                        <Button
-                          type="button"
+                        <OtpProgressButton
+                          filled={verifyPhoneOtp.length}
+                          loading={loading && verifyPhoneOtp.length === 6}
+                          label="Verify & Continue"
                           onClick={() => handleVerifyPhoneCode()}
-                          disabled={loading || verifyPhoneOtp.length !== 6}
-                          className="w-full h-11 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-sm shadow-md shadow-red-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          {loading ? (
-                            <>
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                              Verifying…
-                            </>
-                          ) : (
-                            <>
-                              Verify & Continue
-                              <ArrowRight className="w-4 h-4" />
-                            </>
-                          )}
-                        </Button>
+                        />
 
                         <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                           <button
@@ -1301,24 +1255,9 @@ function LoginContent() {
                 {/* ══════════════════════════════════════════════════ */}
                 {step === "details" && (
                   <div className="flex flex-col">
-                    {/* Eyebrow badge */}
-                    <div className="flex justify-center">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1F2] px-3.5 py-1 text-xs font-bold text-[#E11D48] tracking-wide">
-                        <Sparkles className="h-3.5 w-3.5 text-[#E11D48] fill-[#E11D48]/25" />
-                        <span>Almost Done!</span>
-                      </div>
-                    </div>
-
-                    {/* Title */}
-                    <h2 className="mt-2 text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A] text-center">
-                      Complete Your Profile
+                    <h2 className="px-10 text-center text-[22px] sm:text-2xl font-bold tracking-tight text-[#0D1527]">
+                      Complete your profile
                     </h2>
-
-                    {/* Status Banner */}
-                    <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#065F46] shadow-2xs">
-                      <ShieldCheck className="h-4.5 w-4.5 text-[#059669] shrink-0" />
-                      <span>Mobile verified successfully!</span>
-                    </div>
 
                     {error && (
                       <div className="mt-3.5 flex items-start gap-2.5 rounded-xl p-3 text-xs bg-red-50 border border-red-200 text-red-700">
@@ -1327,7 +1266,7 @@ function LoginContent() {
                       </div>
                     )}
 
-                    <form onSubmit={handleDetailsSubmit} className="mt-4 flex flex-col gap-3.5 sm:gap-4">
+                    <form onSubmit={handleDetailsSubmit} className="mt-5 flex flex-col gap-3.5 sm:gap-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                         {/* Full Name */}
                         <div>

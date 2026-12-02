@@ -8,6 +8,8 @@ interface OtpProgressButtonProps {
   loading?: boolean;
   verified?: boolean;
   label?: string;
+  /** Without a form around it: run this instead of submitting */
+  onClick?: () => void;
 }
 
 /**
@@ -22,6 +24,7 @@ export function OtpProgressButton({
   loading = false,
   verified = false,
   label = "Verify & Proceed",
+  onClick,
 }: OtpProgressButtonProps) {
   const complete = filled >= length;
   const remaining = length - filled;
@@ -52,7 +55,8 @@ export function OtpProgressButton({
 
   return (
     <button
-      type="submit"
+      type={onClick ? "button" : "submit"}
+      onClick={onClick}
       disabled={!complete || loading || verified}
       aria-live="polite"
       className="group relative h-12 w-full overflow-hidden rounded-2xl bg-slate-100 text-sm font-semibold ring-1 ring-inset ring-slate-200 transition-transform active:scale-[0.99] disabled:cursor-default"

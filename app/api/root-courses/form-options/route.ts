@@ -15,7 +15,7 @@ async function ensureFormCoursesIndex() {
     const db = await getDb();
     await db
       .collection("root_courses")
-      .createIndex({ displayInForms: 1, status: 1, name: 1 });
+      .createIndex({ displayInForms: 1, status: 1, formOrder: 1, name: 1 });
     indexEnsured = true;
   } catch (err) {
     console.warn("root_courses form-options index warning:", err);
@@ -31,10 +31,16 @@ export async function GET() {
       .collection("root_courses")
       .find(
         { displayInForms: true, status: "active" },
-        { projection: { _id: 1, name: 1, formVisibilityText: 1 } }
+        { projection: { _id: 1, name: 1, formVisibilityText: 1, formOrder: 1 } }
       )
-      .sort({ name: 1 })
       .toArray();
+
+    docs.sort((a: any, b: any) => {
+      const orderA = typeof a.formOrder === "number" ? a.formOrder : Number.MAX_SAFE_INTEGER;
+      const orderB = typeof b.formOrder === "number" ? b.formOrder : Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
 
     const seen = new Set<string>();
     const courses: FormCourseOption[] = [];

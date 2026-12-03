@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileText, Sparkles, Star, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, CheckCircle2, FileText, Sparkles, Star, X } from "lucide-react";
 import UniImage from "@/components/ui/uniImage";
 import AppliedBadge from "./applied-badge";
 import { useAgent } from "./agent/agent-shell";
@@ -62,7 +62,7 @@ export default function Recommendations({ student: propStudent }: Recommendation
         try {
           const saved = localStorage.getItem("ecampus_student");
           if (saved) activeStudent = JSON.parse(saved);
-        } catch {}
+        } catch { }
       }
 
       // Build query string params from student's answers
@@ -119,7 +119,7 @@ export default function Recommendations({ student: propStudent }: Recommendation
             return;
           }
         }
-      } catch {}
+      } catch { }
       setResumeScan(null);
     };
 
@@ -133,7 +133,7 @@ export default function Recommendations({ student: propStudent }: Recommendation
   const clearResumeFilter = () => {
     try {
       localStorage.removeItem("ecampus_resume_analysis");
-    } catch {}
+    } catch { }
     setResumeScan(null);
   };
 
@@ -170,7 +170,7 @@ export default function Recommendations({ student: propStudent }: Recommendation
       try {
         const saved = localStorage.getItem("ecampus_student");
         if (saved) latestStudent = JSON.parse(saved);
-      } catch {}
+      } catch { }
       fetchRecommendations(latestStudent);
     };
 
@@ -282,6 +282,12 @@ export default function Recommendations({ student: propStudent }: Recommendation
                     {rec.rating}{" "}
                     <span className="text-gray-400">({rec.reviews})</span>
                   </span>
+                  {rec.ecampusAssured && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                      <BadgeCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      eCampus Assured
+                    </span>
+                  )}
                   {rec.eligibilityStatus && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                       <CheckCircle2 className="h-3 w-3" />
@@ -291,6 +297,14 @@ export default function Recommendations({ student: propStudent }: Recommendation
                 </div>
 
                 {/* Course name (2 lines max on phones), with the annual fee beside it on phones */}
+                {rec.ecampusAssured && (
+                  <div className="mb-1 sm:hidden">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                      <BadgeCheck className="h-3 w-3 text-emerald-600" />
+                      eCampus Assured
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-baseline justify-between gap-3 sm:block">
                   <p
                     title={rec.title}
@@ -361,10 +375,10 @@ export default function Recommendations({ student: propStudent }: Recommendation
           href={
             resumeScan?.analysis?.recommendedDegrees?.length
               ? `/dashboard/matcher?degrees=${encodeURIComponent(
-                  resumeScan.analysis.recommendedDegrees.join(",")
-                )}&qualification=${encodeURIComponent(
-                  resumeScan.analysis.highestQualification || ""
-                )}`
+                resumeScan.analysis.recommendedDegrees.join(",")
+              )}&qualification=${encodeURIComponent(
+                resumeScan.analysis.highestQualification || ""
+              )}`
               : "/dashboard/matcher"
           }
           className="group inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-6 py-2.5 text-sm font-bold text-red-700 transition-colors duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white"

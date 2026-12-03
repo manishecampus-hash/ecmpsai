@@ -34,6 +34,7 @@ export interface UniversityCourseListing {
   tags: string[];
   slug?: string;
   eligibility?: string;
+  ecampusAssured?: boolean;
 }
 
 export function extractDynamicTags(
@@ -531,7 +532,9 @@ export async function getRecommendationsForStudent(
             fee: formatIndianRupees(annualFeeNum),
             duration: `${durationYears} Years`,
             slug: doc.slug,
+            ecampusAssured: Boolean(uni.ecampusAssured),
           },
+          ecampusAssured: Boolean(uni.ecampusAssured),
           tier,
           totalFee: courseTotalFee,
           matchScore: score,
@@ -545,6 +548,9 @@ export async function getRecommendationsForStudent(
       // 2. Within each tier, order is descending by fee!
       // 3. Tie-breaker: match score descending, then rating descending
       items.sort((a, b) => {
+        if (Boolean(b.ecampusAssured) !== Boolean(a.ecampusAssured)) {
+          return b.ecampusAssured ? 1 : -1;
+        }
         if (budget && a.tier !== b.tier) {
           return a.tier - b.tier;
         }
@@ -768,6 +774,7 @@ export async function getUniversityListings(params: {
         tags: dynamicTags,
         slug: doc.slug,
         eligibility: (doc.eligibility || "").trim(),
+        ecampusAssured: Boolean(uni.ecampusAssured),
       };
     });
 
@@ -777,6 +784,9 @@ export async function getUniversityListings(params: {
     // 2. Within each tier, order is DESCENDING by fee!
     // 3. If fees are equal, sort by matchScore descending, then rating.
     listings.sort((a, b) => {
+      if (Boolean(b.ecampusAssured) !== Boolean(a.ecampusAssured)) {
+        return b.ecampusAssured ? 1 : -1;
+      }
       if (params.budget && (a.tier ?? 1) !== (b.tier ?? 1)) {
         return (a.tier ?? 1) - (b.tier ?? 1);
       }

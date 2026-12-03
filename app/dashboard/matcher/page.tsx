@@ -37,8 +37,8 @@ import {
   GraduationCap,
   Layers,
   IndianRupee,
-  ShieldCheck,
   Award,
+  BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -73,6 +73,7 @@ interface UniversityListing {
   tags?: string[];
   slug?: string;
   eligibility?: string;
+  ecampusAssured?: boolean;
 }
 
 const UNIVERSITIES: UniversityListing[] = [
@@ -1181,6 +1182,9 @@ export default function AIDegreeMatcherPage() {
         case "popular":
           return b.reviews - a.reviews;
         default: {
+          if (Boolean(b.ecampusAssured) !== Boolean(a.ecampusAssured)) {
+            return b.ecampusAssured ? 1 : -1;
+          }
           if (budget) {
             const getTier = (u: UniversityListing) => {
               if (typeof u.tier === "number") return u.tier;
@@ -1457,20 +1461,6 @@ export default function AIDegreeMatcherPage() {
               </button>
             );
           })}
-        </div>
-      </FilterSection>
-
-      <FilterSection title="Accreditations" icon={ShieldCheck} selected={accreditations.length} defaultOpen={false}>
-        <div className="-mx-2">
-          {ACCREDITATIONS.map((a) => (
-            <OptionRow
-              key={a.id}
-              label={a.label}
-              count={facets.accreditation[a.id]}
-              checked={accreditations.includes(a.id)}
-              onChange={() => setAccreditations((p) => toggleInArray(p, a.id))}
-            />
-          ))}
         </div>
       </FilterSection>
 
@@ -1867,9 +1857,23 @@ export default function AIDegreeMatcherPage() {
                                 ({(u.reviews / 1000).toFixed(1).replace(".0", "")}k reviews)
                               </span>
                             </span>
+                            {u.ecampusAssured && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                <BadgeCheck className="h-3.5 w-3.5 text-emerald-600" />
+                                eCampus Assured
+                              </span>
+                            )}
                           </div>
 
                           {/* Course name — on phones with "Annual Fee ₹…" on the same line */}
+                          {u.ecampusAssured && (
+                            <div className="mb-1 sm:hidden">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                                <BadgeCheck className="h-3 w-3 text-emerald-600" />
+                                eCampus Assured
+                              </span>
+                            </div>
+                          )}
                           <div className="flex items-baseline justify-between gap-3 sm:block">
                             <p className="min-w-0 flex-1 pt-0.5 text-[15px] font-bold leading-snug text-gray-900 sm:mt-1.5 sm:pt-0 sm:text-lg sm:font-semibold">
                               {u.program}

@@ -5,19 +5,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, Scale, CheckCircle, BookOpen, Sparkles } from "lucide-react";
 
+// Shared with the mobile sidebar (navbar.tsx) so both menus list the same destinations
+export const BOTTOM_NAV_LINKS = [
+  { href: "/discover", label: "Discover", icon: Search },
+  { href: "/compare", label: "Compare", icon: Scale },
+  { href: "/universities", label: "Universities", icon: CheckCircle },
+  { href: "/lms", label: "LMS", icon: BookOpen },
+];
+
+export const BOTTOM_NAV_AI_LINK = { href: "/ai", label: "AI Call", icon: Sparkles };
+
 export default function BottomNav() {
   const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
 
-  const bottomNavLinks = [
-    { href: "/discover", label: "Discover", icon: Search },
-    { href: "/compare", label: "Compare", icon: Scale },
-    { href: "/universities", label: "Universities", icon: CheckCircle },
-    { href: "/lms", label: "LMS", icon: BookOpen },
-  ];
-
-  const aiLink = { href: "/ai", label: "AI Call", icon: Sparkles };
+  const bottomNavLinks = BOTTOM_NAV_LINKS;
+  const aiLink = BOTTOM_NAV_AI_LINK;
 
   const isActive = (href: string) => pathname === href;
 

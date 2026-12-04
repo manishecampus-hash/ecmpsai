@@ -584,7 +584,7 @@
 
 "use client";
 
-import { useState, useEffect, useRef, type ComponentType } from "react";
+import { useState, useEffect, useMemo, useRef, type ComponentType } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -611,10 +611,23 @@ import {
   Globe,
   Laptop,
   ArrowRight,
+  Compass,
+  Sparkles,
+  Wrench,
+  Newspaper,
+  Info,
+  CalendarDays,
+  Gift,
+  HelpCircle,
+  Home,
+  Link2,
+  ExternalLink,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AnimatedDrawer from "@/components/AnimatedDrawer";
-import BottomNav from "../BottomNav";
+// import BottomNav from "../BottomNav"; // bottom bar disabled for now (see render below)
+import { BOTTOM_NAV_LINKS, BOTTOM_NAV_AI_LINK } from "../BottomNav";
 import { performLogout } from "@/components/auth/auth-context";
 
 // The auth modal is dynamically imported so initial bundle remains lightweight.
@@ -644,8 +657,114 @@ function LucideByName({ name, className }: { name: string; className?: string })
 
 type Student = {
   name?: string;
-  email: string;
+  email?: string;
+  phone?: string;
 };
+
+// A header menu item as it comes from the admin panel (/menus/header), normalised
+type HeaderNavLink = {
+  id?: string;
+  label: string;
+  href: string;
+  target?: string;
+  icon?: string;
+  children?: HeaderNavLink[];
+};
+
+const EXTERNAL_HREF = /^(https?:|mailto:|tel:)/i;
+
+// "/Compare/?x=1#y" -> "/compare"; used to compare menu hrefs with the current path
+function normalizePath(href: string) {
+  const path = (href || "").split(/[?#]/)[0].toLowerCase().replace(/\/+$/, "");
+  return path === "" ? "/" : path;
+}
+
+function isExternalLink(link: { href: string; target?: string }) {
+  return link.target === "_blank" || EXTERNAL_HREF.test(link.href);
+}
+
+function isPathActive(href: string, pathname: string) {
+  if (!href || href === "#" || href.startsWith("#") || EXTERNAL_HREF.test(href)) return false;
+  const base = normalizePath(href);
+  const current = normalizePath(pathname || "/");
+  if (base === "/") return current === "/";
+  return current === base || current.startsWith(`${base}/`);
+}
+
+// Header items from the admin panel carry no icon today, so each one is matched by its URL and
+// label. Order matters: the first pattern that matches wins ("AI Compare" -> Scale, not Sparkles).
+const NAV_ICON_RULES: Array<[RegExp, LucideIcon]> = [
+  [/compare/, Scale],
+  [/discover|explore/, Search],
+  [/universit|college|institute/, Building2],
+  [/\blms\b|learn|classroom/, BookOpen],
+  [/tool/, Wrench],
+  [/contact|support/, Phone],
+  [/job|career|placement/, Briefcase],
+  [/program|course|degree|\bmba\b|\bbba\b|\bmca\b|\bbca\b/, GraduationCap],
+  [/certif/, Award],
+  [/blog|news|article/, Newspaper],
+  [/event|webinar/, CalendarDays],
+  [/invite|refer|earn/, Gift],
+  [/faq|help/, HelpCircle],
+  [/about/, Info],
+  [/\bai\b|assistant|chat/, Sparkles],
+  [/^\/ |\bhome\b/, Home],
+];
+
+function resolveNavIcon(link: { href: string; label: string }): LucideIcon {
+  const haystack = `${normalizePath(link.href)} ${(link.label || "").toLowerCase()}`;
+  for (const [pattern, Icon] of NAV_ICON_RULES) {
+    if (pattern.test(haystack)) return Icon;
+  }
+  return EXTERNAL_HREF.test(link.href) ? ExternalLink : Compass;
+}
+
+// Admin-set icon (Lucide name or image URL) wins; otherwise the matched one
+function NavItemIcon({ link, className }: { link: HeaderNavLink; className?: string }) {
+  if (link.icon) return <CategoryIcon icon={link.icon} className={className} />;
+  const Icon = resolveNavIcon(link);
+  return <Icon className={className} strokeWidth={1.8} />;
+}
+
+// next/link for in-app routes; a plain anchor for external URLs or links the admin set to open in a new tab
+function MenuLink({
+  link,
+  className,
+  onClick,
+  children,
+  ariaCurrent,
+}: {
+  link: HeaderNavLink;
+  className?: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+  ariaCurrent?: boolean;
+}) {
+  if (isExternalLink(link)) {
+    return (
+      <a
+        href={link.href}
+        target={link.target || "_self"}
+        rel={link.target === "_blank" ? "noopener noreferrer" : undefined}
+        onClick={onClick}
+        className={className}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link
+      href={link.href}
+      onClick={onClick}
+      className={className}
+      aria-current={ariaCurrent ? "page" : undefined}
+    >
+      {children}
+    </Link>
+  );
+}
 
 function CategoryIcon({ icon, className }: { icon: any; className?: string }) {
   if (!icon) return <BookOpen className={className} />;
@@ -840,32 +959,154 @@ function ProgramDropdown({
   );
 }
 
-// Mobile menu: Programs is a direct button (not inside this drawer anymore)
+// Mobile sidebar: every header link from the admin panel (plus the bottom-bar destinations), with
+// icons, styled like the dashboard sidebar. Profile / logout live in the header, not here.
+function DrawerItem({
+  link,
+  pathname,
+  onNavigate,
+  depth = 0,
+}: {
+  link: HeaderNavLink;
+  pathname: string;
+  onNavigate: () => void;
+  depth?: number;
+}) {
+  const children = (link.children || []).filter((c) => c && c.label);
+  const hasChildren = children.length > 0;
+  const childActive = hasChildren && children.some((c) => isPathActive(c.href, pathname));
+  const selfActive = isPathActive(link.href, pathname);
+  const [expanded, setExpanded] = useState(childActive);
+  const external = isExternalLink(link);
+  const active = selfActive || childActive;
+  // A parent with a real URL keeps it: the label navigates and the chevron opens the group
+  const parentNavigates = hasChildren && link.href && link.href !== "#" && link.href !== "/";
+
+  const rowClass = `group relative flex w-full items-center gap-3 rounded-xl py-2 text-left text-sm font-medium transition-colors ${
+    depth > 0 ? "pl-2 pr-3" : "px-3"
+  } ${
+    active
+      ? "bg-red-50 text-red-600"
+      : "text-gray-700 hover:bg-gray-50 hover:text-gray-900 active:bg-gray-100"
+  }`;
+
+  const content = (
+    <>
+      {active && depth === 0 && (
+        <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-red-600" />
+      )}
+      <span
+        className={`flex flex-shrink-0 items-center justify-center rounded-lg border transition-colors ${
+          depth > 0 ? "h-7 w-7" : "h-9 w-9"
+        } ${
+          active
+            ? "border-red-100 bg-white text-red-600"
+            : "border-gray-100 bg-gray-50 text-gray-600 group-hover:border-gray-200 group-hover:text-gray-900"
+        }`}
+      >
+        <NavItemIcon link={link} className={depth > 0 ? "h-4 w-4" : "h-[18px] w-[18px]"} />
+      </span>
+      <span className="min-w-0 flex-1 truncate">{link.label}</span>
+      {external && !hasChildren && (
+        <ExternalLink className="h-3.5 w-3.5 flex-shrink-0 text-gray-300" aria-label="Opens in a new tab" />
+      )}
+    </>
+  );
+
+  const chevron = (
+    <ChevronDown
+      className={`h-4 w-4 flex-shrink-0 transition-transform duration-200 ${
+        expanded ? "rotate-180" : ""
+      } ${active ? "text-red-400" : "text-gray-400"}`}
+    />
+  );
+
+  return (
+    <li>
+      {!hasChildren ? (
+        <MenuLink link={link} onClick={onNavigate} className={rowClass} ariaCurrent={selfActive}>
+          {content}
+        </MenuLink>
+      ) : parentNavigates ? (
+        <div className={`${rowClass} !p-0`}>
+          <MenuLink
+            link={link}
+            onClick={onNavigate}
+            className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-3"
+            ariaCurrent={selfActive}
+          >
+            {content}
+          </MenuLink>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? "Collapse" : "Expand"} ${link.label}`}
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
+          >
+            {chevron}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          className={rowClass}
+        >
+          {content}
+          {chevron}
+        </button>
+      )}
+
+      {hasChildren && (
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.ul
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="ml-[29px] space-y-0.5 overflow-hidden border-l border-gray-100 pl-2"
+            >
+              <li className="h-1" aria-hidden />
+              {children.map((child, i) => (
+                <DrawerItem
+                  key={child.id || `${child.href}-${i}`}
+                  link={child}
+                  pathname={pathname}
+                  onNavigate={onNavigate}
+                  depth={depth + 1}
+                />
+              ))}
+              <li className="h-1" aria-hidden />
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      )}
+    </li>
+  );
+}
+
 function MobileDrawer({
   open,
   onClose,
-  student,
-  displayName,
-  onLogout,
   pathname,
   navLinks,
+  hasPrograms,
+  onOpenPrograms,
+  isLoggedIn,
+  onSignup,
 }: {
   open: boolean;
   onClose: () => void;
-  student: any;
-  displayName: string | undefined;
-  onLogout: () => void;
   pathname: string;
-  navLinks: any[];
+  navLinks: HeaderNavLink[];
+  hasPrograms: boolean;
+  onOpenPrograms: () => void;
+  isLoggedIn: boolean;
+  onSignup: () => void;
 }) {
-  const isActive = (href: string) => {
-    const basePath = href.split("?")[0];
-    return pathname === basePath || pathname.startsWith(basePath);
-  };
-  const mobileLinkIcons: Record<string, React.ElementType> = {
-    "/universities": Building2,
-    "/contact-us": Phone,
-  };
   // Prevent body scroll when drawer is open
   useEffect(() => {
     if (open) {
@@ -878,78 +1119,79 @@ function MobileDrawer({
     };
   }, [open]);
 
-  return (
-    <AnimatedDrawer
-      open={open}
-      onClose={onClose}
-      width="w-[85vw] max-w-[340px]"
-    >
-      <div className="px-4 pt-4 pb-6 space-y-1.5">
-        {/* Navigation section */}
-        {navLinks
-          .filter(
-            (link) =>
-              !["/discover", "/compare", "/apply", "/lms", "/study"].includes(
-                link.href,
-              ),
-          )
-          .map((link) => {
-            const Icon = mobileLinkIcons[link.href];
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-full text-[15px] font-medium transition-colors ${
-                  isActive(link.href)
-                    ? "bg-gray-100 text-gray-900"
-                    : "text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                {Icon && (
-                  <Icon
-                    size={18}
-                    strokeWidth={1.8}
-                    className="text-gray-500 flex-shrink-0"
-                  />
-                )}
-                {link.label}
-              </Link>
-            );
-          })}
+  // Admin links first (in admin order), then any bottom-bar destination the admin menu doesn't
+  // already cover, so the sidebar always holds every link the mobile menus offer.
+  const items = useMemo(() => {
+    const valid = navLinks.filter((l) => l && l.label && l.href);
+    const seen = new Set(valid.map((l) => normalizePath(l.href)));
+    const extras: HeaderNavLink[] = [];
+    for (const l of [...BOTTOM_NAV_LINKS, BOTTOM_NAV_AI_LINK]) {
+      const key = normalizePath(l.href);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      extras.push({ label: l.label, href: l.href, target: "_self" });
+    }
+    return [...valid, ...extras];
+  }, [navLinks]);
 
-        {/* Auth section — signed-in only; Sign Up lives in the header bar on phones too */}
-        {student && (
-        <div className="mt-4 border-t border-gray-200 pt-4">
-            <>
-              <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-gray-200 bg-gray-50 mb-2">
-                <UserCircle className="w-4 h-4 text-indigo-600" />
-                <span className="text-sm font-semibold text-gray-900">
-                  Hi, {displayName}
+  return (
+    <AnimatedDrawer open={open} onClose={onClose} width="w-[86vw] max-w-[320px]">
+      <div className="flex min-h-full flex-col">
+        <nav aria-label="Main menu" className="flex-1 px-3 pb-4 pt-4">
+          {hasPrograms && (
+            <button
+              type="button"
+              onClick={onOpenPrograms}
+              className="group mb-4 flex w-full items-center gap-3 rounded-2xl border border-red-100 bg-gradient-to-r from-red-50 via-rose-50/70 to-white px-3 py-2.5 text-left transition-colors hover:border-red-200 active:scale-[0.99]"
+            >
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-white text-red-600 shadow-sm ring-1 ring-red-100">
+                <GraduationCap className="h-[18px] w-[18px]" strokeWidth={1.8} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-red-700">Programs</span>
+                <span className="block truncate text-[11px] font-medium text-red-500/80">
+                  Explore all courses
                 </span>
-              </div>
-              <Link href="/dashboard" onClick={onClose}>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-gray-700"
-                >
-                  <UserCircle className="w-4 h-4 mr-2" />
-                  Profile
-                </Button>
-              </Link>
-              <Button
+              </span>
+              <ChevronRight className="h-4 w-4 flex-shrink-0 text-red-400 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          )}
+
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">
+            Menu
+          </p>
+          <ul className="space-y-0.5">
+            {items.map((link, i) => (
+              <DrawerItem
+                key={link.id || `${link.href}-${i}`}
+                link={link}
+                pathname={pathname}
+                onNavigate={onClose}
+              />
+            ))}
+          </ul>
+        </nav>
+
+        {!isLoggedIn && (
+          <div className="border-t border-gray-100 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+              <p className="text-sm font-semibold text-gray-900">Get personalised guidance</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-gray-500">
+                Create a free account to save programs and track applications.
+              </p>
+              <button
+                type="button"
                 onClick={() => {
-                  onLogout();
                   onClose();
+                  onSignup();
                 }}
-                variant="ghost"
-                className="w-full justify-start text-red-600 hover:text-red-700"
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-red-600 via-[#ee2c3c] to-rose-600 py-2 text-xs font-bold text-white shadow-[0_4px_14px_rgba(238,44,60,0.3)] transition-transform active:scale-[0.98]"
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                Logout
-              </Button>
-            </>
-        </div>
+                Sign Up
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </AnimatedDrawer>
@@ -1000,7 +1242,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [isLandingPage]);
 
-  const [headerNavLinks, setHeaderNavLinks] = useState<any[]>(DEFAULT_HEADER_NAV_LINKS);
+  const [headerNavLinks, setHeaderNavLinks] = useState<HeaderNavLink[]>(DEFAULT_HEADER_NAV_LINKS);
   const [programsMenu, setProgramsMenu] = useState<any[]>([]);
   const [activeCat, setActiveCat] = useState<string>("");
 
@@ -1029,11 +1271,21 @@ export function Navbar() {
       })
       .then((data) => {
         if (data && data.items && data.items.length > 0) {
-          const links = data.items.map((item: any) => ({
-            label: item.label,
+          const byOrder = (a: any, b: any) => (a?.order ?? 0) - (b?.order ?? 0);
+          const toLink = (item: any): HeaderNavLink => ({
+            id: item.id,
+            label: String(item.label).trim(),
             href: normalizeUrl(item.url),
-            target: item.target
-          }));
+            target: item.target || "_self",
+            icon: typeof item.icon === "string" && item.icon.trim() ? item.icon.trim() : undefined,
+            children: Array.isArray(item.children)
+              ? [...item.children].filter((c: any) => c && c.label).sort(byOrder).map(toLink)
+              : [],
+          });
+          const links = [...data.items]
+            .filter((item: any) => item && item.label && String(item.label).trim())
+            .sort(byOrder)
+            .map(toLink);
           setHeaderNavLinks(links);
         } else {
           setHeaderNavLinks([]);
@@ -1188,18 +1440,17 @@ export function Navbar() {
     await handleLogout();
   };
 
-  const isActive = (href: string) => {
-    const basePath = href.split("?")[0];
-    return pathname === basePath || pathname.startsWith(basePath);
-  };
-
   const displayName =
-    student?.name?.split(" ")[0] ?? student?.email?.split("@")[0];
+    student?.name?.trim().split(" ")[0] ||
+    student?.email?.split("@")[0] ||
+    "there";
+  const studentContact = student?.email || student?.phone || "";
 
   const toggle = (menu: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setActiveMenu(activeMenu === menu ? null : menu);
     setMobileOpen(false);
+    setProfileMenuOpen(false);
   };
 
   const closeAll = () => {
@@ -1207,8 +1458,14 @@ export function Navbar() {
     setMobileOpen(false);
   };
 
-  // Bottom nav links - first 4 items only
-  const bottomNavLinks = headerNavLinks.slice(0, 4);
+  // Close the sidebar whenever the route changes (back/forward, programmatic navigation)
+  useEffect(() => {
+    setMobileOpen(false);
+    setProfileMenuOpen(false);
+  }, [pathname]);
+
+  // Mouse users get the hover menu; on touch the avatar toggles it
+  const lastPointerType = useRef<string>("mouse");
 
   return (
     <>
@@ -1241,8 +1498,13 @@ export function Navbar() {
             <div className="flex items-center gap-1 sm:gap-2">
               <button
                 className={`${isLandingPage ? "hidden" : "md:hidden"} p-2 text-gray-800 relative w-10 h-10 flex items-center justify-center`}
-                onClick={() => setMobileOpen((prev) => !prev)}
-                aria-label="Toggle menu"
+                onClick={() => {
+                  setActiveMenu(null);
+                  setProfileMenuOpen(false);
+                  setMobileOpen((prev) => !prev);
+                }}
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileOpen}
               >
                 <div className="flex flex-col gap-[6px] w-6">
                   {/* Line 1 */}
@@ -1314,19 +1576,20 @@ export function Navbar() {
                 </button>
               )}
 
-              {headerNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
+              {headerNavLinks.map((link, i) => (
+                <MenuLink
+                  key={link.id || `${link.href}-${i}`}
+                  link={link}
                   onClick={closeAll}
+                  ariaCurrent={isPathActive(link.href, pathname)}
                   className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${
-                    isActive(link.href)
+                    isPathActive(link.href, pathname)
                       ? "bg-gray-100 text-gray-900"
                       : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
                   }`}
                 >
                   {link.label}
-                </Link>
+                </MenuLink>
               ))}
             </nav>
 
@@ -1346,16 +1609,18 @@ export function Navbar() {
                   <span className="whitespace-nowrap tabular-nums">93559 07564</span>
                 </a>
               )}
-              {/* Desktop auth */}
+              {/* Account menu — "Hi, name" pill on desktop, avatar on phones (far right) */}
               {student ? (
                 <div
                   ref={profileMenuRef}
-                  className="relative hidden sm:block"
-                  onMouseEnter={() => {
+                  className={`relative ${isLandingPage ? "hidden sm:block" : "block max-sm:order-last"}`}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse") return;
                     if (profileCloseTimer.current) clearTimeout(profileCloseTimer.current);
                     setProfileMenuOpen(true);
                   }}
-                  onMouseLeave={() => {
+                  onPointerLeave={(e) => {
+                    if (e.pointerType !== "mouse") return;
                     // Stays open while the pointer is over the menu; closes 1s after it leaves
                     if (profileCloseTimer.current) clearTimeout(profileCloseTimer.current);
                     profileCloseTimer.current = setTimeout(() => setProfileMenuOpen(false), 1000);
@@ -1363,40 +1628,87 @@ export function Navbar() {
                 >
                   <button
                     type="button"
-                    onClick={() => setProfileMenuOpen(true)}
-                    className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 transition-colors hover:bg-gray-100"
+                    onPointerDown={(e) => {
+                      lastPointerType.current = e.pointerType;
+                    }}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setActiveMenu(null);
+                      setProfileMenuOpen((prev) =>
+                        lastPointerType.current === "mouse" ? true : !prev,
+                      );
+                    }}
+                    aria-haspopup="menu"
+                    aria-expanded={profileMenuOpen}
+                    aria-label={`Account menu for ${displayName}`}
+                    className={`flex items-center gap-2 rounded-full border transition-all p-0.5 sm:px-3 sm:py-1.5 ${
+                      profileMenuOpen
+                        ? "border-gray-300 bg-gray-100 ring-2 ring-gray-100 sm:ring-0 sm:border-gray-200"
+                        : "border-gray-200 bg-gray-50 hover:bg-gray-100"
+                    }`}
                   >
-                    <UserCircle className="w-4 h-4 text-indigo-600" />
-                    <span className="text-sm font-semibold text-gray-900">
+                    {/* Phones: same user icon as the desktop pill */}
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white sm:hidden">
+                      <UserCircle className="h-5 w-5 text-indigo-600" strokeWidth={1.9} />
+                    </span>
+                    {/* sm+: original pill */}
+                    <UserCircle className="hidden w-4 h-4 text-indigo-600 sm:block" />
+                    <span className="hidden text-sm font-semibold text-gray-900 sm:inline">
                       Hi, {displayName}
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-gray-400 transition-transform ${
+                      className={`hidden w-3.5 h-3.5 text-gray-400 transition-transform sm:block ${
                         profileMenuOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
 
-                  {profileMenuOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg z-50">
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="flex items-center gap-2 px-3.5 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  <AnimatePresence>
+                    {profileMenuOpen && (
+                      <motion.div
+                        role="menu"
+                        initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-2xl border border-gray-100 bg-white py-1.5 shadow-xl shadow-gray-900/10 sm:mt-1 sm:w-44 sm:rounded-xl sm:shadow-lg"
                       >
-                        <UserCircle className="w-4 h-4 text-gray-400" />
-                        Profile
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={requestLogout}
-                        className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        Logout
-                      </button>
-                    </div>
-                  )}
+                        {/* Identity — phones only (desktop already shows it in the pill) */}
+                        <div className="mx-1.5 mb-1 flex items-center gap-3 rounded-xl bg-gray-50 px-3 py-2.5 sm:hidden">
+                          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-indigo-100 bg-white">
+                            <UserCircle className="h-6 w-6 text-indigo-600" strokeWidth={1.8} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-gray-900">
+                              Hi, {displayName}
+                            </p>
+                            {studentContact && (
+                              <p className="truncate text-xs text-gray-500">{studentContact}</p>
+                            )}
+                          </div>
+                        </div>
+                        <Link
+                          href="/dashboard"
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="mx-1.5 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:mx-0 sm:gap-2 sm:rounded-none sm:px-3.5 sm:py-2 sm:font-normal"
+                        >
+                          <UserCircle className="w-4 h-4 text-gray-400" />
+                          Profile
+                        </Link>
+                        <div className="mx-3 my-1 h-px bg-gray-100 sm:hidden" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={requestLogout}
+                          className="mx-1.5 flex w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 sm:mx-0 sm:w-full sm:gap-2 sm:rounded-none sm:px-3.5 sm:py-2 sm:font-normal"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          Logout
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               ) : (
                 // Sign Up sits in the header on phones too (same as desktop). Landing pages keep
@@ -1465,15 +1777,21 @@ export function Navbar() {
       <MobileDrawer
         open={mobileOpen}
         onClose={closeAll}
-        student={student}
-        displayName={displayName}
-        onLogout={requestLogout}
         pathname={pathname}
         navLinks={headerNavLinks}
+        hasPrograms={programsMenu.length > 0}
+        onOpenPrograms={() => {
+          setMobileOpen(false);
+          setProfileMenuOpen(false);
+          setActiveMenu("program");
+        }}
+        isLoggedIn={Boolean(student)}
+        onSignup={() => setShowSignupModal(true)}
       />
 
-      {/* Bottom Navigation Bar - Modern Design */}
-      <BottomNav />
+      {/* Bottom Navigation Bar — turned off for now; its links live in the mobile sidebar.
+          To bring it back, uncomment the line below and the default import at the top. */}
+      {/* <BottomNav /> */}
 
       {/* Unified Signup / Login Modal */}
       {signupRequested && (

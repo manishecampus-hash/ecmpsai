@@ -126,6 +126,47 @@ function AiChatBody({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showJump, setShowJump] = useState(false);
 
+  // ── Phones (/search only): an app-like screen. The document is locked so touch scrolling and the
+  // on-screen keyboard can't drag the whole page up, and the chat's height follows the *visible*
+  // viewport so the composer stays right above the keyboard. Desktop and the dashboard are untouched.
+  useEffect(() => {
+    if (embedded) return;
+    const root = document.documentElement;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const vv = window.visualViewport;
+    let frame = 0;
+
+    const apply = () => {
+      if (!mq.matches) {
+        root.classList.remove("chat-screen-lock");
+        root.style.removeProperty("--chat-vh");
+        return;
+      }
+      root.classList.add("chat-screen-lock");
+      root.style.setProperty("--chat-vh", `${Math.round(vv?.height ?? window.innerHeight)}px`);
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    };
+
+    apply();
+    vv?.addEventListener("resize", schedule);
+    vv?.addEventListener("scroll", schedule);
+    window.addEventListener("resize", schedule);
+    mq.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      vv?.removeEventListener("resize", schedule);
+      vv?.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      mq.removeEventListener("change", schedule);
+      root.classList.remove("chat-screen-lock");
+      root.style.removeProperty("--chat-vh");
+    };
+  }, [embedded]);
+
   // ── Load the sidebar preference and the signed-in student ──
   useEffect(() => {
     try {
@@ -250,7 +291,9 @@ function AiChatBody({
         initial={backHref ? { x: "100%", opacity: 0.4 } : false}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`flex overflow-hidden bg-white ${embedded ? "h-full min-h-0 flex-1" : "h-[calc(100dvh-4rem)]"}`}
+        className={`flex overflow-hidden bg-white ${
+          embedded ? "h-full min-h-0 flex-1" : "h-[calc(var(--chat-vh,100dvh)-4rem)] md:h-[calc(100dvh-4rem)]"
+        }`}
       >
         {/* Docked sidebar — tablets and up */}
         <motion.aside
@@ -338,7 +381,7 @@ function AiChatBody({
           </header>
 
           {hasMessages && active ? (
-            <div ref={scrollRef} onScroll={onScroll} className="order-1 min-h-0 flex-1 overflow-y-auto">
+            <div ref={scrollRef} onScroll={onScroll} className="order-1 min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <div className="mx-auto w-full max-w-3xl space-y-8 px-4 pb-10 pt-2 sm:px-6">
                 {active.messages.map((m, i) =>
                   m.role === "user" ? (
@@ -381,7 +424,14 @@ function AiChatBody({
                 </motion.h2>
                 <p className="mt-2 text-sm text-[#5d5d5d]">{subtitle}</p>
               </div>
-              <div className="order-3 mx-auto mt-6 grid w-full max-w-3xl grid-cols-1 gap-2 px-4 sm:grid-cols-2 sm:px-6 md:order-5 md:mt-4">
+              <div
+                className={`mx-auto grid w-full max-w-3xl grid-cols-1 gap-2 px-4 sm:grid-cols-2 sm:px-6 ${
+                  embedded
+                    ? "order-3 mt-6 md:order-5 md:mt-4"
+                    : // Below the centred composer; dropped on short screens (keyboard open) so nothing gets cramped
+                      "order-5 mt-4 [@media(max-height:620px)]:max-md:hidden"
+                }`}
+              >
                 {suggestions.map(({ icon: Icon, text }, i) => (
                   <motion.button
                     key={text}
@@ -397,7 +447,7 @@ function AiChatBody({
                   </motion.button>
                 ))}
               </div>
-              <div className="order-4 flex-1 md:order-6" />
+              <div className={`flex-1 ${embedded ? "order-4 md:order-6" : "order-6"}`} />
             </>
           )}
 
@@ -405,8 +455,10 @@ function AiChatBody({
           <div
             className={`relative flex-shrink-0 px-3 pt-2 sm:px-6 ${
               hasMessages
-                ? `order-2 ${embedded ? "pb-[88px]" : "pb-3"} md:pb-3`
-                : `order-5 ${embedded ? "pb-[88px]" : "pb-4"} md:order-4 md:mt-8 md:pb-0`
+                ? `order-2 ${embedded ? "pb-[88px]" : "pb-[max(0.75rem,env(safe-area-inset-bottom))]"} md:pb-3`
+                : embedded
+                  ? "order-5 pb-[88px] md:order-4 md:mt-8 md:pb-0"
+                  : "order-4 mt-6 pb-0 md:mt-8"
             }`}
           >
             <AnimatePresence>
@@ -456,8 +508,9 @@ function AiChatBody({
       </div>
 
       {/* Footer sits right under the full-height chat — scroll past the conversation to reach it */}
+      {/* Phones get an app-like full-screen chat, so the footer is desktop/tablet only */}
       {!embedded && (
-        <div className="relative z-10 [&>footer]:mt-0">
+        <div className="relative z-10 hidden md:block [&>footer]:mt-0">
           <Footer />
         </div>
       )}

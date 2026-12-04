@@ -13,7 +13,6 @@ import {
   Clock,
   Users,
   Handshake,
-  CheckCircle2,
   ArrowRight,
   GraduationCap,
 } from "lucide-react";
@@ -101,6 +100,97 @@ function useEdgeVisibility(
 
   return { startRef, endRef, canLeft: !atStart, canRight: !atEnd };
 }
+// Phone carousel for the horizontal program list: which card is showing, a way to move to a card,
+// and a gentle autoplay that runs only on phones, only while the list is on screen, never with
+// reduced motion, and holds for a while after the visitor touches it. Only the list scrolls
+// (horizontally); the page never moves.
+const AUTOPLAY_MS = 3800;
+const TOUCH_HOLD_MS = 8000;
+
+function useMobileCarousel(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  count: number,
+) {
+  const [index, setIndex] = useState(0);
+  const holdUntil = useRef(0);
+
+  const cards = useCallback(
+    () => Array.from(containerRef.current?.querySelectorAll<HTMLElement>(":scope > article") ?? []),
+    [containerRef],
+  );
+
+  const goTo = useCallback(
+    (i: number) => {
+      const el = containerRef.current;
+      const list = cards();
+      if (!el || list.length === 0) return;
+      const target = list[Math.max(0, Math.min(i, list.length - 1))];
+      el.scrollTo({ left: target.offsetLeft - list[0].offsetLeft, behavior: "smooth" });
+    },
+    [containerRef, cards],
+  );
+
+  const hold = useCallback(() => {
+    holdUntil.current = Date.now() + TOUCH_HOLD_MS;
+  }, []);
+
+  // Track the card in view
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    let frame = 0;
+    const measure = () => {
+      const list = cards();
+      if (list.length < 2) return setIndex(0);
+      const step = list[1].offsetLeft - list[0].offsetLeft;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      const i = atEnd ? list.length - 1 : Math.round(el.scrollLeft / step);
+      setIndex(Math.max(0, Math.min(i, list.length - 1)));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", onScroll);
+    };
+  }, [containerRef, cards, count]);
+
+  // Autoplay (phones only)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || count < 2) return;
+    const phone = window.matchMedia("(max-width: 639px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    el.addEventListener("pointerdown", hold, { passive: true });
+    el.addEventListener("touchstart", hold, { passive: true });
+
+    const id = setInterval(() => {
+      if (!phone.matches || reduced.matches || !visible || document.hidden || Date.now() < holdUntil.current) return;
+      const list = cards();
+      if (list.length < 2) return;
+      const step = list[1].offsetLeft - list[0].offsetLeft;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      el.scrollTo({ left: atEnd ? 0 : (Math.round(el.scrollLeft / step) + 1) * step, behavior: "smooth" });
+    }, AUTOPLAY_MS);
+
+    return () => {
+      clearInterval(id);
+      io.disconnect();
+      el.removeEventListener("pointerdown", hold);
+      el.removeEventListener("touchstart", hold);
+    };
+  }, [containerRef, cards, count, hold]);
+
+  return { index, goTo, hold };
+}
+
 const preventFocusScroll = (e: React.SyntheticEvent) => {
   e.preventDefault();
 };
@@ -161,48 +251,157 @@ export interface ProgramsSectionProps {
   programData?: ProgramDataProps;
 }
 
+// Mode chip colours: known modes get fixed colours, anything else the admin types gets a neutral blue
 const getModeBadgeProps = (rawMode?: string) => {
-  const mode = (rawMode || "Online").trim();
+  const mode = (rawMode || "Online").trim() || "Online";
   const normalized = mode.toLowerCase();
+  const label = mode.charAt(0).toUpperCase() + mode.slice(1);
 
   if (normalized === "online") {
-    return {
-      label: "🟢 Online",
-      bg: "#dcfce7",
-      color: "#16a34a",
-      border: "1px solid #bbf7d0",
-    };
+    return { label, chip: "bg-emerald-50 text-emerald-700 ring-emerald-200/70", dot: "bg-emerald-500" };
   }
   if (normalized === "offline") {
-    return {
-      label: "🟡 Offline",
-      bg: "#fef3c7",
-      color: "#b45309",
-      border: "1px solid #fde68a",
-    };
+    return { label, chip: "bg-amber-50 text-amber-700 ring-amber-200/70", dot: "bg-amber-500" };
   }
   if (normalized === "hybrid") {
-    return {
-      label: "🟣 Hybrid",
-      bg: "#e0e7ff",
-      color: "#3730a3",
-      border: "1px solid #c7d2fe",
-    };
+    return { label, chip: "bg-indigo-50 text-indigo-700 ring-indigo-200/70", dot: "bg-indigo-500" };
   }
-
-  const displayLabel = mode.charAt(0).toUpperCase() + mode.slice(1);
-  return {
-    label: `📍 ${displayLabel}`,
-    bg: "#e0f2fe",
-    color: "#0284c7",
-    border: "1px solid #bae6fd",
-  };
+  return { label, chip: "bg-sky-50 text-sky-700 ring-sky-200/70", dot: "bg-sky-500" };
 };
+
+interface CardProgram {
+  id: string | number;
+  title: string;
+  image: string;
+  learners: string;
+  duration: string;
+  slug: string;
+  isFree: boolean;
+  mode: string;
+  brochureUrl: string;
+}
+
+// Compact, equal-height program card. Every value comes from the admin panel, so each field is optional:
+// a missing image shows a placeholder, a missing duration/learners simply drops out of the meta row.
+const ProgramCard = React.memo(function ProgramCard({
+  program,
+  onBrochure,
+}: {
+  program: CardProgram;
+  onBrochure: (program: CardProgram) => void;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const badge = getModeBadgeProps(program.mode);
+  const hasLink = Boolean(program.slug && program.slug !== "#");
+  const showImage = Boolean(program.image) && !imageFailed;
+
+  const media = (
+    <>
+      {showImage ? (
+        <img
+          src={program.image}
+          alt={program.title}
+          loading="lazy"
+          decoding="async"
+          onError={() => setImageFailed(true)}
+          className="h-full w-full object-cover transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.04]"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-slate-50">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm ring-1 ring-slate-200">
+            <GraduationCap className="h-6 w-6" strokeWidth={1.6} />
+          </span>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <article className="group flex w-[calc(100vw-88px)] max-w-[320px] flex-none snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-[box-shadow,border-color,transform] duration-200 sm:w-[268px] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-slate-300 [@media(hover:hover)]:hover:shadow-[0_12px_28px_-14px_rgba(15,23,42,0.28)]">
+      {hasLink ? (
+        <a href={program.slug} tabIndex={-1} aria-hidden className="block h-[168px] flex-shrink-0 overflow-hidden bg-slate-100 sm:h-[150px]">
+          {media}
+        </a>
+      ) : (
+        <div className="h-[168px] flex-shrink-0 overflow-hidden bg-slate-100 sm:h-[150px]">{media}</div>
+      )}
+
+      <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-3">
+        {/* Title — always two lines tall so every card lines up */}
+        <h3
+          title={program.title}
+          className="line-clamp-2 min-h-[40px] text-[14px] font-bold leading-5 text-slate-900"
+        >
+          {hasLink ? (
+            <a href={program.slug} className="transition-colors hover:text-[#e11d2e]">
+              {program.title}
+            </a>
+          ) : (
+            program.title
+          )}
+        </h3>
+
+        {/* Meta: mode on the left, duration (and learners, when set) on the right */}
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span
+            className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${badge.chip}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
+            {badge.label}
+          </span>
+          <div className="flex min-w-0 items-center gap-3 text-xs text-slate-600">
+            {program.learners && (
+              <span className="flex min-w-0 items-center gap-1">
+                <Users className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" strokeWidth={1.8} />
+                <span className="truncate">{program.learners}</span>
+              </span>
+            )}
+            {program.duration && (
+              <span className="flex min-w-0 items-center gap-1">
+                <Clock className="h-3.5 w-3.5 flex-shrink-0 text-slate-400" strokeWidth={1.8} />
+                <span className="truncate font-medium">{program.duration}</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-auto flex gap-2 pt-3">
+          {hasLink ? (
+            <a
+              href={program.slug}
+              className="flex h-9 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50"
+            >
+              View Program
+            </a>
+          ) : null}
+          {program.isFree ? (
+            hasLink ? (
+              <a
+                href={program.slug}
+                className="flex h-9 flex-1 items-center justify-center rounded-lg bg-[#ff3b4f] px-2 text-xs font-bold text-white transition-colors hover:bg-[#e02035]"
+              >
+                Enroll Now
+              </a>
+            ) : null
+          ) : (
+            <button
+              type="button"
+              onClick={() => onBrochure(program)}
+              className="flex h-9 flex-1 items-center justify-center rounded-lg bg-[#ff3b4f] px-2 text-xs font-bold text-white transition-colors hover:bg-[#e02035]"
+            >
+              Get Brochure
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+});
 
 export default function ProgramsSection({ programData }: ProgramsSectionProps = {}) {
   const [activeTab, setActiveTab] = useState("all");
   const [activeMode, setActiveMode] = useState("all");
-  const [activeCardId, setActiveCardId] = useState<string | number | null>(null);
   const [showBrochureForm, setShowBrochureForm] = useState(false);
   const [showApplicationForm, setShowApplicationForm] = useState(false);
   /** Programme whose "Get Brochure" was clicked — sets the popup title and course list */
@@ -211,11 +410,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
   const carouselRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const carouselWrapRef = useRef<HTMLDivElement>(null);
-  const lastTapRef = useRef<{ id: string | number | null; time: number }>({
-    id: null,
-    time: 0,
-  });
-
   const validCategoryIds = useMemo(() => {
     if (
       !programData?.categories ||
@@ -353,20 +547,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
     return counts;
   }, [allPrograms, isProgramCategorized]);
 
-  // Touch/mobile: single tap on the image opens the overlay,
-  // double tap (within 350ms) on it closes it again.
-  const handleImageTap = (id: string | number) => {
-    const now = Date.now();
-    const last = lastTapRef.current;
-    if (last.id === id && now - last.time < 350) {
-      setActiveCardId(null);
-      lastTapRef.current = { id: null, time: 0 };
-      return;
-    }
-    lastTapRef.current = { id, time: now };
-    setActiveCardId((prev) => (prev === id ? prev : id));
-  };
-
   const dynamicModeTabs = useMemo(() => {
     const standardModes = ["Online", "Offline", "Hybrid"];
     const foundModes = new Set<string>();
@@ -425,6 +605,29 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
     [allPrograms, activeTab, activeMode, isProgramCategorized],
   );
 
+  // Signed-out visitors sign up first; otherwise open the brochure (http/https links only) and the lead form
+  const openBrochure = useCallback((program: CardProgram) => {
+    let isAuth = false;
+    try {
+      const raw = localStorage.getItem("ecampus_student");
+      if (raw) {
+        const u = JSON.parse(raw);
+        isAuth = Boolean(u && (u.id || u.phone || u.email));
+      }
+    } catch {}
+
+    if (!isAuth) {
+      window.dispatchEvent(new CustomEvent("open-signup"));
+      return;
+    }
+
+    if (program.brochureUrl && /^https?:\/\//i.test(program.brochureUrl)) {
+      window.open(program.brochureUrl, "_blank", "noopener,noreferrer");
+    }
+    setBrochureProgram(program.title || "");
+    setShowBrochureForm(true);
+  }, []);
+
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
     setTimeout(() => {
@@ -450,6 +653,13 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
     canRight: carRight,
   } = useEdgeVisibility(carouselRef);
   const { canLeft: tabLeft, canRight: tabRight } = useScrollState(tabsRef);
+  const {
+    index: slide,
+    goTo: goToSlide,
+    hold: holdAutoplay,
+  } = useMobileCarousel(carouselRef, filteredPrograms.length);
+  const slideTotal = filteredPrograms.length;
+  const pad2 = (n: number) => String(n).padStart(2, "0");
 
   const scrollCarousel = (dir: number) => {
     if (carouselRef.current) {
@@ -464,7 +674,7 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
   };
 
   return (
-    <section className="w-full bg-white pt-3 pb-13 lg:pb-5">
+    <section className="w-full bg-white">
       <style>{`
         .__ps::-webkit-scrollbar { display: none; }
 
@@ -590,235 +800,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
           box-shadow: 0 2px 8px rgba(255, 59, 79, 0.32);
         }
 
-        /* ---- __imgWrap ---- */
-        .__imgWrap {
-          position: relative;
-          height: 160px;
-          overflow: hidden;
-          // background: #f1f5f9;
-          flex-shrink: 0;
-          z-index: 1;
-        }
-        .__imgWrap img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition: transform 0.5s ease;
-        }
-
-        .__card {
-          cursor: pointer;
-        }
-        .__cardOverlay {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(160deg, #ff3b4f 0%, #e02035 55%, #c41e3a 100%);
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          padding: 16px;
-          opacity: 0;
-          transform: translateY(100%);
-          transition: opacity 0.35s ease, transform 0.35s ease;
-          pointer-events: none;
-          z-index: 30;
-        }
-        .__overlayDeadline {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          background: rgba(255,255,255,0.1);
-          border: 1px solid rgba(255,255,255,0.18);
-          color: #ffd166;
-          font-size: 10px;
-          font-weight: 700;
-          padding: 4px 9px;
-          border-radius: 20px;
-          margin: 0 0 10px;
-          width: fit-content;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-        .__overlayTitle {
-          margin: 0 0 8px;
-          font-size: 14px;
-          font-weight: 700;
-          color: #ffffff;
-          line-height: 1.4;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.3s ease 0.02s, transform 0.3s ease 0.02s;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .__overlayText {
-          color: #ffffff !important;
-          font-size: 11px;
-          line-height: 1.5;
-          margin: 0 0 10px;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.3s ease 0.05s, transform 0.3s ease 0.05s;
-          display: -webkit-box;
-          -webkit-line-clamp: 4;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .__overlayText,
-        .__overlayText *,
-        .__overlayText p,
-        .__overlayText span,
-        .__overlayText div,
-        .__overlayText li,
-        .__overlayText ul,
-        .__overlayText ol,
-        .__overlayText strong,
-        .__overlayText em,
-        .__overlayText h1,
-        .__overlayText h2,
-        .__overlayText h3,
-        .__overlayText h4,
-        .__overlayText h5,
-        .__overlayText h6,
-        .__overlayText a,
-        .__overlayText b,
-        .__overlayText i,
-        .__overlayText u,
-        .__overlayText font,
-        .__overlayText td,
-        .__overlayText th {
-          color: #ffffff !important;
-        }
-        .__overlayInfoRow {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          margin-bottom: 10px;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.3s ease 0.1s, transform 0.3s ease 0.1s;
-        }
-        .__overlayInfoItem {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .__overlayIconCircle {
-          width: 22px;
-          height: 22px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.12);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .__overlayLabel {
-          font-size: 9.5px;
-          color: #ffc4ce;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.3px;
-          margin: 0;
-        }
-        .__overlayValue {
-          font-size: 12px;
-          color: #ffffff;
-          font-weight: 700;
-          margin: 0;
-        }
-        .__overlayList {
-          list-style: none;
-          margin: 0 0 12px;
-          padding: 0;
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
-        }
-        .__overlayList li {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          font-size: 10.5px;
-          font-weight: 600;
-          color: #f8fafc;
-        }
-        .__overlayBtn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          background: #ffffff;
-          color: #ff3b4f;
-          font-size: 12px;
-          font-weight: 700;
-          padding: 8px 14px;
-          border-radius: 8px;
-          text-decoration: none;
-          width: fit-content;
-          opacity: 0;
-          transform: translateY(6px);
-          transition: opacity 0.3s ease 0.2s, transform 0.3s ease 0.2s, background 0.2s;
-        }
-        .__overlayBtn:hover {
-          background: #fef1f3;
-        }
-        /* Overlay itself stays pointer-events:none always (base rule
-           above) so the mouse never actually leaves .__imgWrap while
-           it's visually covered — this is what stops the hover
-           flicker loop. The one interactive element inside it, the
-           "Know More" button, opts back in explicitly. */
-        .__overlayBtn {
-          pointer-events: auto;
-        }
-
-        /* ---- DESKTOP / real mouse only: pure CSS hover on the image.
-           Wrapped in (hover: hover) and (pointer: fine) so touch
-           devices never see this rule at all — that mismatch is what
-           was causing the overlay to get "stuck" and randomly
-           flicker open/closed on mobile after a tap. ---- */
-        @media (hover: hover) and (pointer: fine) {
-          .__imgWrap:hover img {
-            transform: scale(1.08);
-          }
-          .__imgWrap:hover ~ .__cardOverlay {
-            opacity: 1;
-            transform: translateY(0);
-          }
-          .__imgWrap:hover ~ .__cardOverlay .__overlayDeadline,
-          .__imgWrap:hover ~ .__cardOverlay .__overlayTitle,
-          .__imgWrap:hover ~ .__cardOverlay .__overlayText,
-          .__imgWrap:hover ~ .__cardOverlay .__overlayInfoRow,
-          .__imgWrap:hover ~ .__cardOverlay .__overlayList,
-          .__imgWrap:hover ~ .__cardOverlay .__overlayBtn {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        /* ---- MOBILE / touch: overlay is driven entirely by JS state
-           (single tap on image = open, double tap = close) through
-           this class, never through :hover. ---- */
-        .__cardOverlayActive {
-          opacity: 1 !important;
-          transform: translateY(0) !important;
-        }
-        .__cardOverlayActive .__overlayDeadline,
-        .__cardOverlayActive .__overlayTitle,
-        .__cardOverlayActive .__overlayText,
-        .__cardOverlayActive .__overlayInfoRow,
-        .__cardOverlayActive .__overlayList,
-        .__cardOverlayActive .__overlayBtn {
-          opacity: 1 !important;
-          transform: translateY(0) !important;
-        }
       `}</style>
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-16">
@@ -990,6 +971,8 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
               scrollSnapType: "x mandatory",
               padding: "4px 0 12px 0",
               alignItems: "stretch",
+              // offsetLeft of the cards is measured from here (phone carousel)
+              position: "relative",
             }}
           >
             <div
@@ -1013,332 +996,7 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
               </div>
             ) : (
               filteredPrograms.map((program) => (
-                <article
-                  key={program.id}
-                  className="__card"
-                  style={{
-                    flex: "0 0 270px",
-                    scrollSnapAlign: "start",
-                    borderRadius: "12px",
-                    border: "1px solid #e2e8f0",
-                    background: "#ffffff",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    // transition: "box-shadow 0.25s, transform 0.25s",
-                    boxShadow: "0 2px 12px rgba(0,0,0,0.08)",
-                    position: "relative",
-                    cursor: "pointer",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow =
-                      "0 8px 32px rgba(0,0,0,0.14)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow =
-                      "0 2px 12px rgba(0,0,0,0.08)";
-                  }}
-                >
-                  {/* Image */}
-                  <div
-                    className="__imgWrap"
-                    onClick={() => handleImageTap(program.id)}
-                  >
-                    {program.image ? (
-                      <img
-                        src={program.image}
-                        alt={program.title}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                          const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                          if (fallback) fallback.style.display = "flex";
-                        }}
-                      />
-                    ) : null}
-                    <div
-                      className="__imgFallback"
-                      style={{
-                        display: program.image ? "none" : "flex",
-                        width: "100%",
-                        height: "100%",
-                        backgroundColor: "#cbd5e1",
-                        color: "#0f172a",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: "16px",
-                        textAlign: "center",
-                        fontWeight: 700,
-                        fontSize: "13px",
-                        lineHeight: "1.4",
-                        userSelect: "none",
-                      }}
-                    >
-                      <span className="line-clamp-3">{program.title}</span>
-                    </div>
-                    {/* <div
-                      style={{
-                        position: "absolute",
-                        top: "12px",
-                        left: "0",
-                        background: "#ff3b4f",
-                        padding: "3px 10px 3px 12px",
-                        fontSize: "10px",
-                        fontWeight: 700,
-                        color: "#fff",
-                        borderRadius: "0 4px 4px 0",
-                        boxShadow: "0 2px 6px rgba(255,59,79,0.3)",
-                        zIndex: 2,
-                      }}
-                    >
-                      {program.ribbon}
-                    </div> */}
-                    {/* Mode Badge */}
-                    {(() => {
-                      const badge = getModeBadgeProps(program.mode);
-                      return (
-                        <div
-                          style={{
-                            position: "absolute",
-                            top: "12px",
-                            right: "10px",
-                            background: badge.bg,
-                            padding: "3px 8px",
-                            fontSize: "10px",
-                            fontWeight: 700,
-                            color: badge.color,
-                            borderRadius: "20px",
-                            border: badge.border,
-                            zIndex: 2,
-                          }}
-                        >
-                          {badge.label}
-                        </div>
-                      );
-                    })()}
-                  </div>
-
-                  {/* Body */}
-                  <div
-                    style={{
-                      padding: "14px 14px 0",
-                      display: "flex",
-                      flexDirection: "column",
-                      flex: 1,
-                    }}
-                  >
-                    <p
-                      style={{
-                        margin: "0 0 12px",
-                        fontSize: "14px",
-                        fontWeight: 700,
-                        color: "#0f172a",
-                        lineHeight: "1.45",
-                        display: "-webkit-box",
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: "vertical",
-                        overflow: "hidden",
-                      }}
-                    >
-                      {program.title}
-                    </p>
-
-                    {/* Learners & Duration - Side by Side (AMNE SAMNE) */}
-                    {(program.learners || program.duration) && (
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "20px",
-                          marginBottom: "14px",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                        }}
-                      >
-                        {program.learners ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              fontSize: "12px",
-                              color: "#475569",
-                            }}
-                          >
-                            <Users size={13} color="#64748b" strokeWidth={1.8} />
-                            <span>{program.learners}</span>
-                          </div>
-                        ) : null}
-                        {program.duration ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              fontSize: "12px",
-                              color: "#475569",
-                              marginLeft: program.learners ? "0" : "auto",
-                            }}
-                          >
-                            <Clock size={13} color="#64748b" strokeWidth={1.8} />
-                            <span>{program.duration}</span>
-                          </div>
-                        ) : null}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* CTA Buttons */}
-                  <div
-                    style={{
-                      padding: "12px 14px 14px",
-                      display: "flex",
-                      gap: "10px",
-                      borderTop: "1px solid #f1f5f9",
-                    }}
-                  >
-                    <a
-                      href={program.slug}
-                      style={{
-                        flex: 1,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        borderRadius: "6px",
-                        border: "1.5px solid #cbd5e1",
-                        background: "#fff",
-                        padding: "8px 10px",
-                        fontSize: "12px",
-                        fontWeight: 700,
-                        color: "#0f172a",
-                        cursor: "pointer",
-                        whiteSpace: "nowrap",
-                        textDecoration: "none",
-                      }}
-                    >
-                      View Program
-                    </a>
-                    {program.isFree ? (
-  <a
-    href={program.slug}
-    className="flex-1 flex items-center justify-center rounded-[6px] bg-[#ff3b4f] border-[1.5px] border-[#ff3b4f] px-[10px] py-2 text-xs font-bold text-white no-underline whitespace-nowrap transition-colors hover:bg-[#e02035] hover:border-[#e02035]"
-  >
-    Enroll Now
-  </a>
-) : (
-  <button
-    type="button"
-    onClick={() => {
-      let isAuth = false;
-      try {
-        const raw = localStorage.getItem("ecampus_student");
-        if (raw) {
-          const u = JSON.parse(raw);
-          isAuth = Boolean(u && (u.id || u.phone || u.email));
-        }
-      } catch {}
-
-      if (!isAuth) {
-        window.dispatchEvent(new CustomEvent("open-signup"));
-        return;
-      }
-
-      if (program.brochureUrl) {
-        window.open(program.brochureUrl, "_blank");
-      }
-      setBrochureProgram(program.title || "");
-      setShowBrochureForm(true);
-    }}
-    className="flex-1 flex items-center justify-center rounded-[6px] bg-[#ff3b4f] border-[1.5px] border-[#ff3b4f] px-[10px] py-2 text-xs font-bold text-white whitespace-nowrap transition-colors hover:bg-[#e02035] hover:border-[#e02035] cursor-pointer"
-  >
-    Get Brochure
-  </button>
-)}
-                  </div>
-
-                  {/* Full-card overlay - RED THEME with icon rows.
-                      Desktop: reveals on real mouse hover of the image
-                      (see the (hover:hover) media query above).
-                      Mobile/touch: controlled by activeCardId state -
-                      single tap on image opens, double tap closes. */}
-                  <div
-                    className={`__cardOverlay ${
-                      activeCardId === program.id ? "__cardOverlayActive" : ""
-                    }`}
-                  >
-                    {program.deadline ? (
-                      <span className="__overlayDeadline">
-                        <Clock size={10} color="#ffd166" />
-                        {program.deadline}
-                      </span>
-                    ) : null}
-
-                    {/* Title */}
-                    <p className="__overlayTitle">{program.title}</p>
-
-                    {/* 1. Short Description */}
-                    {(program.shortDescription || program.description) ? (
-                      <p className="__overlayText" style={{ fontSize: "11px", color: "#fdd0d7", marginBottom: "8px", lineHeight: "1.4" }}>
-                        {program.shortDescription || program.description}
-                      </p>
-                    ) : null}
-
-                    {/* 2. Duration & Number of Students */}
-                    {(program.learners || program.duration) && (
-                      <div className="__overlayInfoRow">
-                        {program.learners ? (
-                          <div className="__overlayInfoItem">
-                            <div className="__overlayIconCircle">
-                              <Users size={12} color="#ffc4ce" />
-                            </div>
-                            <div>
-                              <p className="__overlayLabel">Students</p>
-                              <p className="__overlayValue">{program.learners}</p>
-                            </div>
-                          </div>
-                        ) : null}
-                        {program.duration ? (
-                          <div className="__overlayInfoItem">
-                            <div className="__overlayIconCircle">
-                              <Clock size={12} color="#ffc4ce" />
-                            </div>
-                            <div>
-                              <p className="__overlayLabel">Duration</p>
-                              <p className="__overlayValue">{program.duration}</p>
-                            </div>
-                          </div>
-                        ) : null}
-                      </div>
-                    )}
-
-                    {/* Highlights */}
-                    {program.highlights && program.highlights.length > 0 && (
-                      <ul className="__overlayList">
-                        {program.highlights.slice(0, 3).map((h, i) => (
-                          <li key={i}>
-                            <CheckCircle2 size={11} color="#4ade80" />
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {/* 3. Detailed Overview / Content (Legacy Fallback) */}
-                    {program.details && program.details !== (program.shortDescription || program.description) ? (
-                      <div className="__overlayText mt-1 text-[11px] text-white" style={{ color: "#ffffff" }}>
-                        {typeof program.details === "string" &&
-                        program.details.includes("<") ? (
-                          <div
-                            dangerouslySetInnerHTML={{
-                              __html: program.details.replace(/color\s*:\s*[^;"]+;?/gi, "color: #ffffff;"),
-                            }}
-                          />
-                        ) : (
-                          <p>{program.details}</p>
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                </article>
+                <ProgramCard key={program.id} program={program} onBrochure={openBrochure} />
               ))
             )}
             <div
@@ -1359,6 +1017,66 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
               <ChevronRight className="w-6 h-6" />
             </button>
           )} */}
+
+          {/* Phone carousel controls: position, progress and prev / next */}
+          {slideTotal > 1 && (
+            <div className="mt-1 flex items-center gap-3 sm:hidden">
+              <span className="w-[58px] flex-shrink-0 text-xs font-semibold tabular-nums text-slate-400" aria-live="polite">
+                <span className="text-slate-900">{pad2(slide + 1)}</span> / {pad2(slideTotal)}
+              </span>
+              {slideTotal <= 6 ? (
+                <div className="flex flex-1 items-center justify-center gap-1.5">
+                  {filteredPrograms.map((p, i) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-label={`Go to program ${i + 1}`}
+                      onClick={() => {
+                        holdAutoplay();
+                        goToSlide(i);
+                      }}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        i === slide ? "w-5 bg-[#ff3b4f]" : "w-1.5 bg-slate-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="relative h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full bg-[#ff3b4f] transition-[width] duration-300 ease-out"
+                    style={{ width: `${((slide + 1) / slideTotal) * 100}%` }}
+                  />
+                </div>
+              )}
+              <div className="flex flex-shrink-0 gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous program"
+                  disabled={slide === 0}
+                  onClick={() => {
+                    holdAutoplay();
+                    goToSlide(slide - 1);
+                  }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition active:scale-95 disabled:opacity-40 disabled:shadow-none"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={2.4} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next program"
+                  disabled={slide >= slideTotal - 1}
+                  onClick={() => {
+                    holdAutoplay();
+                    goToSlide(slide + 1);
+                  }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-white shadow-sm transition active:scale-95 disabled:opacity-40"
+                >
+                  <ChevronRight className="h-4 w-4" strokeWidth={2.4} />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
       <BrochureModal

@@ -3,6 +3,7 @@ import { cache } from "react";
 import HeroSearch from "@/components/home/hero-search";
 import { PopularCoursesSection } from "@/components/home/goal-cards";
 import CareerExplorer from "@/components/home/career-explorer";
+import AiJobReadinessBanner from "@/components/home/ai-job-readiness-banner";
 import ProgramsSection from "@/components/home/online-courses";
 import { Footer } from "@/components/layout/footer";
 import FAQ from "@/components/home/faq";
@@ -126,6 +127,7 @@ export default async function HomePage() {
       <HeroSearch />
       <PopularCoursesSection courses={trendingCourses} />
       <CareerExplorer jobRoles={jobRoles} title={jobRoleTitle} />
+      <AiJobReadinessBanner />
       <ProgramsSection programData={data?.program} />
       <StudentStoriesSection />
       <MediaMarquee articles={data?.media} />

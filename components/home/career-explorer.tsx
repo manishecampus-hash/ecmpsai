@@ -214,7 +214,7 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
   if (!current) return null;
 
   return (
-    <section ref={sectionRef} className="relative z-10 w-full overflow-hidden py-10 sm:py-14">
+    <section ref={sectionRef} className="relative z-10 w-full overflow-hidden pb-4 sm:pb-5">
       {/* Soft brand wash behind the explorer */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/3 h-2/3 bg-gradient-to-b from-transparent via-red-50/50 to-transparent" />
 

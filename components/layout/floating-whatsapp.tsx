@@ -50,12 +50,16 @@ export function FloatingWhatsApp({
       ? "bottom-4 md:bottom-6"
       : hasCourseBar
         ? "bottom-[88px] md:bottom-6"
-        : "bottom-20 md:bottom-6";
+        // Was "bottom-20 md:bottom-6" to clear the mobile bottom nav — restore if that bar comes back
+        : "bottom-5 md:bottom-6";
 
   return (
     <div
       data-floating-whatsapp
-      className={`fixed ${bottomPositionClass} right-3 sm:right-6 z-50 flex items-center gap-3 font-sans select-none pointer-events-auto transition-all duration-300 ease-out`}
+      className={`fixed ${bottomPositionClass} ${
+        // The phone AI chat is full screen — the button would sit on top of the message box
+        pathname === "/search" ? "max-md:hidden" : ""
+      } right-3 sm:right-6 z-50 flex items-center gap-3 font-sans select-none pointer-events-auto transition-all duration-300 ease-out`}
     >
       {/* Main WhatsApp Floating Button */}
       <a

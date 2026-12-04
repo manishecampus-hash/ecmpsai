@@ -416,7 +416,7 @@ export function StudentStoriesSection({ stories = STUDENT_STORIES }: { stories?:
   if (stories.length === 0) return null;
 
   return (
-    <section className="relative w-full overflow-hidden py-10 sm:py-14">
+    <section className="relative w-full overflow-hidden pb-10 sm:pb-14">
       {/* Soft brand-tinted backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white via-red-50/50 to-white" />
       <div className="pointer-events-none absolute left-1/2 top-24 h-72 w-[70%] -translate-x-1/2 rounded-full bg-rose-200/30 blur-3xl" />

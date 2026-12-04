@@ -52,6 +52,17 @@ const countryCodes = [
 
 type SignupStep = "identifier" | "otp" | "details";
 
+// Where to go after sign-up: a same-site path from ?returnUrl= (e.g. the home page's
+// "AI career readiness" CTA sends /dashboard/agent), else the dashboard. Read at redirect time
+// from window.location so the page doesn't need a Suspense boundary for useSearchParams.
+function getReturnUrl() {
+  try {
+    const value = new URLSearchParams(window.location.search).get("returnUrl");
+    if (value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\")) return value;
+  } catch {}
+  return "/dashboard";
+}
+
 export default function SignupPage() {
   const router = useRouter();
 
@@ -96,7 +107,7 @@ export default function SignupPage() {
       if (saved) {
         const student = JSON.parse(saved);
         if (student && (student.id || student.phone || student.email)) {
-          router.replace("/dashboard");
+          router.replace(getReturnUrl());
         }
       }
     } catch {}
@@ -189,7 +200,7 @@ export default function SignupPage() {
       if ((data.isExistingUser || data.hasProfileDetails) && data.hasProfileDetails && data.hasAdvisorProfile && data.student) {
         localStorage.setItem("ecampus_student", JSON.stringify(data.student));
         window.dispatchEvent(new Event("ecampus-auth-change"));
-        router.push("/dashboard");
+        router.push(getReturnUrl());
         return;
       }
 
@@ -313,7 +324,7 @@ export default function SignupPage() {
     }
 
     setShowAdvisor(false);
-    router.push("/dashboard");
+    router.push(getReturnUrl());
   };
 
   if (showAdvisor) {

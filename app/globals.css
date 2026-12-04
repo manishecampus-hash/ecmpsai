@@ -457,3 +457,13 @@ footer span.text-white {
   margin-bottom: 0 !important;
 }
 
+
+/* /search on phones: the AI chat is a full-screen app view, so the document itself never scrolls
+   (stops touch scrolling and the on-screen keyboard from dragging the whole page up).
+   The class is added and removed by app/search/components/ai-chat.tsx. */
+html.chat-screen-lock,
+html.chat-screen-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+}

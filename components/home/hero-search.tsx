@@ -6,15 +6,12 @@ import {
   ArrowRight,
   ArrowUp,
   Bot,
-  Briefcase,
   BriefcaseBusiness,
   GraduationCap,
-  Landmark,
   Search,
   Sparkles,
   Zap,
 } from "lucide-react";
-
 
 const suggestionChips = [
   { label: "Career Switch", icon: BriefcaseBusiness, color: "#5b21b6" },
@@ -30,7 +27,9 @@ const placeholders = [
   "I'm confused about my career",
 ];
 
-
+const featureCardBase =
+  "flex-1 rounded-2xl border p-4 text-left transition-colors duration-200";
+const featureIconBase = "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl";
 
 export default function HeroSearch() {
   const [query, setQuery] = useState("");
@@ -67,27 +66,31 @@ export default function HeroSearch() {
   };
 
   return (
-    <section className="relative w-full flex flex-col items-center justify-start lg:pt-0 bg-white px-4 overflow-hidden">
-      <div className="relative z-10 w-full max-w-2xl flex flex-col items-center text-center mt-1 sm:mt-2">
+    <section className="relative flex w-full flex-col items-center justify-start bg-white px-4 pb-1">
+      <div className="relative mt-1 flex w-full max-w-2xl flex-col items-center text-center sm:mt-2">
         {/* Heading */}
-        <div className="mb-3 sm:mb-4 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/60 bg-slate-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900">
+        <div className="mb-4 text-center sm:mb-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-100 bg-red-50/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900">
             <Sparkles className="h-3.5 w-3.5 text-red-500" />
             AI Overview
           </span>
 
-          <h1 className="mt-1.5 whitespace-nowrap text-[22px] font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl">
+          <h1 className="mt-2 whitespace-nowrap text-[22px] font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl">
             Explore. Learn.{" "}
             <span className="text-red-500">Advance.</span>
           </h1>
         </div>
 
-        {/* Single Input Box */}
-        <form
-          onSubmit={handleSearch}
-          className="w-[92%] sm:w-full max-w-2xl mx-auto mb-3 sm:mb-3.5"
-        >
-          <div className="flex items-center h-10 md:h-11 px-4 md:px-5 rounded-full bg-white border border-gray-300 w-full shadow-2xs hover:border-gray-400 focus-within:border-gray-500 transition-colors">
+        {/* Search box */}
+        <form onSubmit={handleSearch} className="mx-auto mb-3.5 w-[92%] max-w-2xl sm:mb-4 sm:w-full">
+          <div
+            className={`flex h-11 w-full items-center gap-1 rounded-full border bg-white pl-4 pr-1.5 transition-[border-color,box-shadow] duration-200 md:h-[52px] md:pl-5 ${
+              focused
+                ? "border-red-400 shadow-[0_0_0_4px_rgba(239,68,68,0.10)]"
+                : "border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:border-slate-400"
+            }`}
+          >
+            <Search className={`h-4 w-4 shrink-0 ${focused ? "text-red-500" : "text-slate-400"}`} />
             <input
               type="text"
               value={query}
@@ -95,7 +98,7 @@ export default function HeroSearch() {
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               placeholder={placeholders[placeholderIndex]}
-              className="flex-1 h-full bg-transparent border-none outline-none focus:ring-0 px-2 text-sm md:text-base text-gray-800 placeholder:text-gray-400"
+              className="h-full flex-1 border-none bg-transparent px-2 text-sm text-gray-800 outline-none placeholder:text-gray-400 focus:ring-0 md:text-base"
               style={{
                 backgroundColor: "transparent",
                 boxShadow: "none",
@@ -105,21 +108,22 @@ export default function HeroSearch() {
             <button
               type="submit"
               disabled={!query.trim()}
-              className="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white disabled:opacity-30 hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Search"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white transition-colors duration-200 hover:bg-red-600 disabled:cursor-default disabled:bg-slate-900 disabled:opacity-30 md:h-10 md:w-10"
             >
-              <ArrowUp size={15} />
+              <ArrowUp size={16} />
             </button>
           </div>
         </form>
-
 
         {/* Suggestion Chips */}
         <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
           {suggestionChips.map(({ label, icon: Icon, color }) => (
             <button
               key={label}
+              type="button"
               onClick={() => search(label)}
-              className="h-7.5 px-4 rounded-full border border-gray-200 bg-white flex items-center gap-1.5 text-[10px] font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 transition-all cursor-pointer shadow-2xs"
+              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-[11px] font-semibold text-slate-600 transition-colors duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
             >
               <Icon size={13} style={{ color }} />
               <span>{label}</span>
@@ -128,17 +132,23 @@ export default function HeroSearch() {
         </div>
 
         {/* Two Feature Cards */}
-        <div className="flex flex-col sm:flex-row justify-center w-full mt-5 sm:mt-6 px-2 sm:px-4 gap-3 sm:gap-4">
+        <div className="mt-5 flex w-full flex-col justify-center gap-3 px-2 sm:mt-6 sm:flex-row sm:gap-4 sm:px-4">
           {/* Card 1 */}
-          <Link href="/discover" className="block flex-1 no-underline">
-            <div className="bg-[#FFF5F5] hover:bg-[#ffebee] border border-red-100/60 px-4 py-3 rounded-2xl text-left min-h-[84px] transition-colors">
-              <div className="flex items-center gap-2 text-black">
-                <Search size={17} />
-                <h3 className="font-semibold text-sm">Discover</h3>
+          <Link
+            href="/discover"
+            className={`${featureCardBase} border-slate-200 bg-white no-underline shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:border-red-200 hover:bg-red-50/40`}
+          >
+            <div className="flex items-center gap-3">
+              <span className={`${featureIconBase} bg-red-50 text-red-500 ring-1 ring-inset ring-red-100`}>
+                <Search size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-slate-900">Discover</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
+                  Get fast and accurate answers from the most trusted sources.
+                </p>
               </div>
-              <p className="text-gray-700 text-xs mt-1">
-                Get fast and accurate answers from the most trusted sources.
-              </p>
+              <ArrowRight size={16} className="shrink-0 text-slate-400" />
             </div>
           </Link>
 
@@ -146,21 +156,20 @@ export default function HeroSearch() {
           <button
             type="button"
             onClick={openAgent}
-            className="group bg-[#111827] hover:bg-[#0b1220] px-4 py-3 rounded-2xl text-left flex-1 min-h-[84px] border border-slate-800 transition-colors"
+            className={`${featureCardBase} border-slate-900 bg-slate-900 hover:bg-slate-800`}
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white">
-                <Bot size={17} />
-                <h3 className="font-semibold text-sm text-white">Your AI Admission Agent</h3>
+            <div className="flex items-center gap-3">
+              <span className={`${featureIconBase} bg-white/10 text-white ring-1 ring-inset ring-white/15`}>
+                <Bot size={18} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-white">Your AI Admission Agent</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-gray-300">
+                  Shortlists programs, compares fees and tracks your applications for you.
+                </p>
               </div>
-
-              
+              <ArrowRight size={16} className="shrink-0 text-gray-400" />
             </div>
-
-            <p className="flex items-center justify-between gap-2 text-gray-300 text-xs mt-1">
-              <span>Shortlists programs, compares fees and tracks your applications for you.</span>
-              <ArrowRight size={14} className="shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
-            </p>
           </button>
         </div>
       </div>

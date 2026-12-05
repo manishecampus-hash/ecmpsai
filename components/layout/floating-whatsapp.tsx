@@ -57,8 +57,9 @@ export function FloatingWhatsApp({
     <div
       data-floating-whatsapp
       className={`fixed ${bottomPositionClass} ${
-        // The phone AI chat is full screen — the button would sit on top of the message box
-        pathname === "/search" ? "max-md:hidden" : ""
+        // The phone AI chat is full screen — the button would sit on top of the message box.
+        // The AI call page (/ai-call) is a fixed-size call screen — the button would cover its controls.
+        pathname === "/search" ? "max-md:hidden" : pathname === "/ai-call" ? "hidden" : ""
       } right-3 sm:right-6 z-50 flex items-center gap-3 font-sans select-none pointer-events-auto transition-all duration-300 ease-out`}
     >
       {/* Main WhatsApp Floating Button */}

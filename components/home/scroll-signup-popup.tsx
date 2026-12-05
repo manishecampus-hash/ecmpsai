@@ -18,8 +18,9 @@ const SEEN_KEY = "ecampus_scroll_signup_seen";
 const DELAY_MS = 20000;
 /** Re-check interval while another popup is open */
 const RETRY_MS = 2000;
-/** Auth pages — the visitor is already signing up / logging in, so no nudge here */
-const HIDDEN_PATHS = ["/login", "/signup", "/verify-phone"];
+/** Auth pages — the visitor is already signing up / logging in, so no nudge here.
+ *  /ai-call — a popup would interrupt a live voice call. */
+const HIDDEN_PATHS = ["/login", "/signup", "/verify-phone", "/ai-call"];
 
 const POINTS = [
   "Free 1:1 guidance from Program Experts",

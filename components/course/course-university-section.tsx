@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { SignupModal } from "@/components/layout/signup-modal";
 import {
   ArrowRight,
+  Ban,
   Check,
   ChevronDown,
   ChevronUp,
@@ -147,6 +148,8 @@ export default function CourseUniversitySection({
     return mappedUniversities.slice(0, visibleCount);
   }, [mappedUniversities, visibleCount]);
 
+  /** With a single university there is nothing to compare it against */
+  const canCompare = mappedUniversities.length > 1;
   const hasMore = visibleCount < mappedUniversities.length;
   const canCollapse = visibleCount > INITIAL_VISIBLE_COUNT;
 
@@ -316,6 +319,7 @@ export default function CourseUniversitySection({
                       )}
 
                       {/* Checkbox */}
+                      {canCompare && (
                       <label
                         className={`flex h-4.5 w-4.5 cursor-pointer items-center justify-center rounded-md border transition-all duration-200 shadow-xs ${
                           isSelected
@@ -332,6 +336,7 @@ export default function CourseUniversitySection({
                         />
                         <Check className={`h-3 w-3 transition-opacity ${isSelected ? "opacity-100" : "opacity-0"}`} strokeWidth={3} />
                       </label>
+                      )}
                     </div>
                   </div>
 
@@ -365,23 +370,30 @@ export default function CourseUniversitySection({
                   </div>
 
                   {/* CTA button */}
-                  <div className="mt-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleSelect(key)}
-                      className={`w-full inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition-all duration-200 active:scale-98 shadow-2xs ${
-                        isSelected
-                          ? "border-[#ea384c] bg-[#ea384c] text-white shadow-sm shadow-red-500/20"
-                          : "border-[#ea384c] bg-white text-[#ea384c] hover:bg-[#ea384c] hover:text-white"
-                      }`}
-                    >
-                      {isSelected ? (
-                        <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-                      ) : (
-                        <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                      )}
-                      <span>{isSelected ? "Added to AI Compare" : "AI Compare"}</span>
-                    </button>
+                  <div className="mt-3 flex justify-center">
+                    {canCompare ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleSelect(key)}
+                        className={`w-3/4 inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold transition-all duration-200 active:scale-98 shadow-2xs ${
+                          isSelected
+                            ? "border-[#ea384c] bg-[#ea384c] text-white shadow-sm shadow-red-500/20"
+                            : "border-[#ea384c] bg-white text-[#ea384c] hover:bg-[#ea384c] hover:text-white"
+                        }`}
+                      >
+                        {isSelected ? (
+                          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+                        )}
+                        <span>{isSelected ? "Added to AI Compare" : "AI Compare"}</span>
+                      </button>
+                    ) : (
+                      <span className="w-3/4 inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-bold text-slate-400">
+                        <Ban className="h-3.5 w-3.5 stroke-[2.5]" />
+                        <span>No Comparison</span>
+                      </span>
+                    )}
                   </div>
                 </div>
               </article>

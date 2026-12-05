@@ -13,7 +13,7 @@ export const BOTTOM_NAV_LINKS = [
   { href: "/lms", label: "LMS", icon: BookOpen },
 ];
 
-export const BOTTOM_NAV_AI_LINK = { href: "/ai", label: "AI Call", icon: Sparkles };
+export const BOTTOM_NAV_AI_LINK = { href: "/ai-call", label: "AI Call", icon: Sparkles };
 
 export default function BottomNav() {
   const pathname = usePathname();

@@ -12,94 +12,14 @@ import {
   ChevronRight,
   Clock,
   Users,
-  Handshake,
   ArrowRight,
+  Download,
   GraduationCap,
 } from "lucide-react";
-import { ApplyNowModal, BrochureModal } from "@/components/form/apply-now-modal";
+import { BrochureModal } from "@/components/form/apply-now-modal";
 import { getFormCourses } from "@/data/form-courses";
 import HighlightedText from "@/components/universities/HighlightedText";
 
-
-
-
-
-function useScrollState(
-  ref: React.RefObject<HTMLDivElement | null>,
-  deps: React.DependencyList = [],
-) {
-  const [canLeft, setCanLeft] = useState(false);
-  const [canRight, setCanRight] = useState(false);
-
-  const update = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    setCanLeft(el.scrollLeft > 4);
-    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }, [ref]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      el.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [ref, update]);
-
-  useEffect(() => {
-    const raf1 = requestAnimationFrame(() => {
-      requestAnimationFrame(update);
-    });
-    return () => cancelAnimationFrame(raf1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [update, ...deps]);
-
-  return { canLeft, canRight };
-}
-
-// More reliable than scrollLeft/scrollWidth math (which can get stuck
-// "always true" due to padding/subpixel rounding). Places a 1px sentinel
-// at the very start and very end of the scrollable content and uses
-// IntersectionObserver to detect whether each one is actually visible
-// inside the scroll container right now. Automatically re-checks when
-// the container's content changes size (tab/mode switch) because
-// IntersectionObserver keeps watching, it isn't a one-shot measurement.
-function useEdgeVisibility(
-  containerRef: React.RefObject<HTMLDivElement | null>,
-) {
-  const startRef = useRef<HTMLDivElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(true);
-
-  useEffect(() => {
-    const root = containerRef.current;
-    const startEl = startRef.current;
-    const endEl = endRef.current;
-    if (!root || !startEl || !endEl) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.target === startEl) setAtStart(entry.isIntersecting);
-          if (entry.target === endEl) setAtEnd(entry.isIntersecting);
-        });
-      },
-      { root, threshold: 0 },
-    );
-
-    observer.observe(startEl);
-    observer.observe(endEl);
-
-    return () => observer.disconnect();
-  }, [containerRef]);
-
-  return { startRef, endRef, canLeft: !atStart, canRight: !atEnd };
-}
 // Phone carousel for the horizontal program list: which card is showing, a way to move to a card,
 // and a gentle autoplay that runs only on phones, only while the list is on screen, never with
 // reduced motion, and holds for a while after the visitor touches it. Only the list scrolls
@@ -195,20 +115,18 @@ const preventFocusScroll = (e: React.SyntheticEvent) => {
   e.preventDefault();
 };
 
-const tabArrowStyle = (visible: boolean): React.CSSProperties => ({
-  background: "transparent",
-  border: "none",
-  padding: 0,
-  cursor: visible ? "pointer" : "",
-  color: "#ff3b4f",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  opacity: visible ? 1 : 0,
-  pointerEvents: visible ? "auto" : "none",
-  transition: "opacity 0.2s",
-  flexShrink: 0,
-});
+// Card buttons: shared shape + a light sweep that crosses the button on hover
+const cardBtnBase =
+  "relative flex h-9 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2 text-xs font-bold transition-all duration-300 active:scale-[0.97]";
+const cardBtnPrimary = `${cardBtnBase} group/cta bg-[#ff3b4f] text-white shadow-[0_4px_12px_-6px_rgba(255,59,79,0.7)] hover:bg-[#e02035] hover:shadow-[0_8px_20px_-6px_rgba(255,59,79,0.75)]`;
+const cardBtnOutline = `${cardBtnBase} group/vp border border-slate-300 bg-white text-slate-900 hover:border-[#ff3b4f] hover:bg-[#fff5f6] hover:text-[#e11d2e]`;
+
+const ButtonShine = () => (
+  <span
+    aria-hidden
+    className="pointer-events-none absolute inset-y-0 -left-full w-1/2 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/40 to-transparent transition-[left] duration-700 ease-out group-hover/cta:left-[150%]"
+  />
+);
 
 interface ProgramCategory {
   id: string;
@@ -326,12 +244,9 @@ const ProgramCard = React.memo(function ProgramCard({
         <div className="h-[168px] flex-shrink-0 overflow-hidden bg-slate-100 sm:h-[150px]">{media}</div>
       )}
 
-      <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-3">
-        {/* Title — always two lines tall so every card lines up */}
-        <h3
-          title={program.title}
-          className="line-clamp-2 min-h-[40px] text-[14px] font-bold leading-5 text-slate-900"
-        >
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
+        {/* Title — one line; anything longer ends in "…" (full title on hover) */}
+        <h3 title={program.title} className="truncate text-[14px] font-bold leading-5 text-slate-900">
           {hasLink ? (
             <a href={program.slug} className="transition-colors hover:text-[#e11d2e]">
               {program.title}
@@ -342,7 +257,7 @@ const ProgramCard = React.memo(function ProgramCard({
         </h3>
 
         {/* Meta: mode on the left, duration (and learners, when set) on the right */}
-        <div className="mt-2.5 flex items-center justify-between gap-2">
+        <div className="mt-2 flex items-center justify-between gap-2">
           <span
             className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${badge.chip}`}
           >
@@ -366,31 +281,25 @@ const ProgramCard = React.memo(function ProgramCard({
         </div>
 
         {/* Actions */}
-        <div className="mt-auto flex gap-2 pt-3">
-          {hasLink ? (
-            <a
-              href={program.slug}
-              className="flex h-9 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50"
-            >
+        <div className="mt-auto flex gap-2 pt-2.5">
+          {hasLink && (
+            <a href={program.slug} className={cardBtnOutline}>
               View Program
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/vp:translate-x-1" strokeWidth={2.4} />
             </a>
-          ) : null}
+          )}
           {program.isFree ? (
-            hasLink ? (
-              <a
-                href={program.slug}
-                className="flex h-9 flex-1 items-center justify-center rounded-lg bg-[#ff3b4f] px-2 text-xs font-bold text-white transition-colors hover:bg-[#e02035]"
-              >
-                Enroll Now
+            hasLink && (
+              <a href={program.slug} className={cardBtnPrimary}>
+                <ButtonShine />
+                <span className="relative">Enroll Now</span>
               </a>
-            ) : null
+            )
           ) : (
-            <button
-              type="button"
-              onClick={() => onBrochure(program)}
-              className="flex h-9 flex-1 items-center justify-center rounded-lg bg-[#ff3b4f] px-2 text-xs font-bold text-white transition-colors hover:bg-[#e02035]"
-            >
-              Get Brochure
+            <button type="button" onClick={() => onBrochure(program)} className={cardBtnPrimary}>
+              <ButtonShine />
+              <Download className="relative h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-y-0.5" strokeWidth={2.4} />
+              <span className="relative">Get Brochure</span>
             </button>
           )}
         </div>
@@ -403,13 +312,11 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
   const [activeTab, setActiveTab] = useState("all");
   const [activeMode, setActiveMode] = useState("all");
   const [showBrochureForm, setShowBrochureForm] = useState(false);
-  const [showApplicationForm, setShowApplicationForm] = useState(false);
   /** Programme whose "Get Brochure" was clicked — sets the popup title and course list */
   const [brochureProgram, setBrochureProgram] = useState<string>("");
 
   const carouselRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const carouselWrapRef = useRef<HTMLDivElement>(null);
   const validCategoryIds = useMemo(() => {
     if (
       !programData?.categories ||
@@ -647,13 +554,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
   };
 
   const {
-    startRef: carStartRef,
-    endRef: carEndRef,
-    canLeft: carLeft,
-    canRight: carRight,
-  } = useEdgeVisibility(carouselRef);
-  const { canLeft: tabLeft, canRight: tabRight } = useScrollState(tabsRef);
-  const {
     index: slide,
     goTo: goToSlide,
     hold: holdAutoplay,
@@ -661,40 +561,12 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
   const slideTotal = filteredPrograms.length;
   const pad2 = (n: number) => String(n).padStart(2, "0");
 
-  const scrollCarousel = (dir: number) => {
-    if (carouselRef.current) {
-      carouselRef.current.scrollBy({ left: dir * 290, behavior: "smooth" });
-    }
-  };
-
-  const scrollTabs = (dir: number) => {
-    if (tabsRef.current) {
-      tabsRef.current.scrollBy({ left: dir * 200, behavior: "smooth" });
-    }
-  };
-
   return (
     <section className="w-full bg-white">
       <style>{`
         .__ps::-webkit-scrollbar { display: none; }
 
-
-
-        /* Tab arrows are removed everywhere (mobile + desktop). They were
-           the source of the tap-jitter/drag feel on mobile, and the tabs
-           strip fits fine within its own horizontal scroll without them. */
-        .__tabArrow { display: none !important; }
-
         @media (max-width: 640px) { .__modeToggle { display: none !important; } }
-
-        /* On mobile, center the carousel arrows on the image area (160px
-           tall) instead of the whole card, so they sit a bit higher than
-           the full-card vertical center. */
-        @media (max-width: 640px) {
-          .__carArrowBtn {
-            top: 80px !important;
-          }
-        }
 
         /* ---- Tab label: reserve bold-text width so switching
            font-weight on the active tab does not resize the row and
@@ -832,24 +704,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
             flexWrap: "wrap",
           }}
         >
-          {/* <button
-            type="button"
-            className="__tabArrow"
-            onPointerDown={preventFocusScroll}
-            onClick={() => scrollTabs(-1)}
-            style={{
-              ...tabArrowStyle(tabLeft),
-              width: 20,
-              height: 20,
-              minWidth: 20,
-              padding: 0,
-              marginRight: "6px",
-            }}
-            aria-label="Scroll tabs left"
-          >
-            <ChevronLeft size={16} />
-          </button> */}
-
           <div
             ref={tabsRef}
             className="__ps"
@@ -945,21 +799,7 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
         </div>
 
         {/* Carousel Row */}
-        <div ref={carouselWrapRef} style={{ position: "relative" }}>
-          {/* ❌ REMOVED: White gradient overlays on left and right */}
-
-          {/* {carLeft && (
-            <button
-              type="button"
-              aria-label="Scroll carousel left"
-              onMouseDown={preventFocusScroll}
-              onClick={() => scrollCarousel(-1)}
-              className="__carArrowBtn absolute left-0 top-1/2 z-40 -translate-y-1/2 flex h-28 w-6 items-center justify-center rounded-[10px] bg-[#444444] text-white hover:bg-[#333] transition-colors shadow-lg"
-            >
-              <ChevronLeft className="w-6 h-6" />
-            </button>
-          )} */}
-
+        <div style={{ position: "relative" }}>
           <div
             ref={carouselRef}
             className="__ps"
@@ -975,11 +815,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
               position: "relative",
             }}
           >
-            <div
-              ref={carStartRef}
-              aria-hidden="true"
-              style={{ width: 1, flexShrink: 0, alignSelf: "stretch" }}
-            />
             {filteredPrograms.length === 0 ? (
               <div
                 style={{
@@ -999,24 +834,7 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
                 <ProgramCard key={program.id} program={program} onBrochure={openBrochure} />
               ))
             )}
-            <div
-              ref={carEndRef}
-              aria-hidden="true"
-              style={{ width: 1, flexShrink: 0, alignSelf: "stretch" }}
-            />
           </div>
-
-          {/* {carRight && (
-            <button
-              type="button"
-              aria-label="Scroll carousel right"
-              onMouseDown={preventFocusScroll}
-              onClick={() => scrollCarousel(1)}
-              className="__carArrowBtn absolute right-0 top-1/2 z-40 -translate-y-1/2 flex h-28 w-6 items-center justify-center rounded-[10px] bg-[#444444] text-white hover:bg-[#333] transition-colors shadow-lg"
-            >
-              <ChevronRight className="w-6 h-6" />
-            </button>
-          )} */}
 
           {/* Phone carousel controls: position, progress and prev / next */}
           {slideTotal > 1 && (
@@ -1085,7 +903,6 @@ export default function ProgramsSection({ programData }: ProgramsSectionProps = 
         programName={brochureProgram || undefined}
         courses={getFormCourses(brochureProgram)}
       />
-      <ApplyNowModal isOpen={showApplicationForm} onClose={() => setShowApplicationForm(false)} />
     </section>
   );
 }

@@ -36,8 +36,8 @@ const Banner = () => {
             <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-slate-700 font-medium">
               <div className="flex items-center gap-1">
                 <Phone size={14} className="text-red-500 shrink-0" />
-                <a href="tel:18001216201" className="hover:text-red-500 transition">
-                  1800-121-6201 (Toll Free)
+                <a href="tel:18001231570" className="hover:text-red-500 transition">
+                  1800-123-1570 (Toll Free)
                 </a>
               </div>
               <span className="hidden sm:inline text-slate-400">•</span>
@@ -60,7 +60,7 @@ const Banner = () => {
             {/* Action Buttons */}
             <div className="mt-6 sm:mt-7 flex flex-col gap-2 sm:gap-4 sm:flex-row">
               <a
-                href="tel:18001216201"
+                href="tel:18001231570"
                 className="inline-flex h-9 sm:h-11 items-center gap-2 justify-center rounded-[13px] bg-[#f83d46] px-3 sm:px-6 text-xs sm:text-sm font-bold text-white shadow-[0_10px_18px_rgba(248,61,70,0.28)] transition hover:bg-[#ef343d] active:scale-[0.99] whitespace-nowrap"
               >
                 <Phone size={14} className="sm:size-[19px] shrink-0" />

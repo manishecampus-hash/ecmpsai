@@ -54,15 +54,15 @@ export default function ContactCards() {
                 <div>
                   <span className="text-[10px] uppercase tracking-wider text-slate-500 font-medium block mb-1">Toll Free</span>
                   <a
-                    href="tel:18001216201"
+                    href="tel:118001231570"
                     className="text-lg sm:text-xl font-bold text-gray-900 hover:text-red-600 transition-colors"
                   >
-                    1800-121-6201
+                    1800-123-1570
                   </a>
                 </div>
 
                 <button
-                  onClick={() => handleCopy("1800-121-6201", "phone")}
+                  onClick={() => handleCopy("1800-123-1570", "phone")}
                   className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-white transition-all"
                 >
                   {copiedField === "phone" ? (
@@ -75,7 +75,7 @@ export default function ContactCards() {
             </div>
 
             <a
-              href="tel:18001216201"
+              href="tel:1800-123-1570"
               className="w-full inline-flex items-center gap-2 justify-center py-3 px-4 rounded-[13px] bg-red-600 text-white font-bold text-xs sm:text-sm hover:bg-red-700 transition-all"
             >
               <Phone className="w-4 h-4" />

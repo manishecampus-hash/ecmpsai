@@ -129,7 +129,7 @@ export function SpinWheelSvg({
               x={labelPos.x}
               y={labelPos.y}
               fill={isPrimary ? SPIN_WHEEL_COLORS.primaryText : SPIN_WHEEL_COLORS.accentText}
-              fontSize={13}
+              fontSize={14}
               fontWeight={700}
               textAnchor="middle"
               dominantBaseline="middle"

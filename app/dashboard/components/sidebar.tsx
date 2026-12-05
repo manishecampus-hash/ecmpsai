@@ -16,15 +16,18 @@ import {
   Scale,
   ShieldCheck,
   Gift,
+  Users,
   IndianRupee,
   UserCircle,
   Settings,
   X,
   ChevronsLeft,
+  ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 
-type NavItem = { id: string; label: string; icon: LucideIcon; href: string; live?: boolean };
+type SubItem = { id: string; label: string; icon: LucideIcon; href: string };
+type NavItem = { id: string; label: string; icon: LucideIcon; href: string; live?: boolean; children?: SubItem[] };
 
 // My Chat lives inside the eCampus Agent now (Chat mode), so it has no item of its own
 const navItems: NavItem[] = [
@@ -34,7 +37,14 @@ const navItems: NavItem[] = [
   { id: "applications", label: "My Applications", icon: ClipboardList, href: "/dashboard/applications" },
   { id: "downloads", label: "My Downloads", icon: FolderDown, href: "/dashboard/downloads" },
   { id: "profile", label: "Profile", icon: UserCircle, href: "/dashboard/profile" },
-  { id: "invite", label: "Invite & Earn", icon: Gift, href: "/dashboard/invite-earn" },
+  {
+    id: "invite",
+    label: "Invite & Earn",
+    icon: Gift,
+    href: "/dashboard/invite-earn",
+    // Hidden until Invite & Earn is clicked (stays open while on either page)
+    children: [{ id: "referrals", label: "Your Referrals", icon: Users, href: "/dashboard/referrals" }],
+  },
   { id: "emi", label: "EMI Calculator", icon: IndianRupee, href: "/dashboard/education-loan-emi-calculator" },
   { id: "settings", label: "Settings", icon: Settings, href: "/dashboard/settings" },
 ];
@@ -95,6 +105,8 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
   const pathname = usePathname();
   // "eCampus Agent" opens the agent beside the dashboard (work mode) rather than going to a page
   const agent = useAgent();
+  // Sub-menus the student opened or closed by hand; otherwise a group is open while one of its pages is showing
+  const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
 
   // Labels fade out quickly when collapsing and fade back in once there's room
   const labelMotion = {
@@ -168,10 +180,15 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
           const Icon = item.icon;
           const opensAgent = item.id === "agent" && agent;
           const active = opensAgent ? agent.open : item.href ? pathname === item.href || (item.id === "applications" && pathname.startsWith("/dashboard/applications/")) : false;
+          const childActive = item.children?.some((c) => pathname === c.href) ?? false;
+          const isGroup = Boolean(item.children?.length);
+          const open = isGroup && (groupOpen[item.id] ?? (active || childActive));
           const className = `relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-[17px] py-2.5 text-left text-sm font-medium transition-colors ${
             active
               ? "bg-red-50 text-red-600"
-              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              : childActive
+                ? "text-gray-900 hover:bg-gray-50"
+                : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
           }`;
 
           const content = (
@@ -213,6 +230,15 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
                   className="h-2 w-2 flex-shrink-0 rounded-full bg-green-500"
                 />
               )}
+              {isGroup && (
+                <motion.span initial={false} {...labelMotion} className="flex flex-shrink-0">
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                </motion.span>
+              )}
             </>
           );
 
@@ -235,6 +261,13 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
                 ) : item.href ? (
                   <Link
                     href={item.href}
+                    onClick={
+                      isGroup
+                        ? // Opens the sub-menu; clicking again while on the page folds it away
+                          () => setGroupOpen((g) => ({ ...g, [item.id]: pathname === item.href ? !open : true }))
+                        : undefined
+                    }
+                    aria-expanded={isGroup ? open : undefined}
                     aria-label={collapsed ? item.label : undefined}
                     className={className}
                   >
@@ -251,6 +284,47 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
                 )}
                 {collapsed && <CollapsedTooltip label={item.label} />}
               </div>
+
+              {/* Sub-menu */}
+              <AnimatePresence initial={false}>
+                {open && item.children && (
+                  <motion.div
+                    key={`${item.id}-sub`}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className={collapsed ? "" : "overflow-hidden"}
+                  >
+                    <div className={collapsed ? "space-y-1 pt-1" : "ml-[26px] space-y-0.5 border-l border-gray-100 py-1 pl-3"}>
+                      {item.children.map((child) => {
+                        const ChildIcon = child.icon;
+                        const childOn = pathname === child.href;
+                        return (
+                          <div key={child.id} className="group/item relative">
+                            <Link
+                              href={child.href}
+                              onClick={onNavigate}
+                              aria-current={childOn ? "page" : undefined}
+                              aria-label={collapsed ? child.label : undefined}
+                              className={`relative flex w-full items-center gap-2.5 overflow-hidden rounded-lg text-[13px] font-medium transition-colors ${
+                                collapsed ? "justify-center rounded-xl px-[17px] py-2.5" : "px-3 py-2"
+                              } ${childOn ? "bg-red-50 text-red-600" : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"}`}
+                            >
+                              {childOn && !collapsed && (
+                                <span className="absolute -left-[13px] top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-red-600" />
+                              )}
+                              <ChildIcon className="h-4 w-4 flex-shrink-0" strokeWidth={1.8} aria-hidden />
+                              {!collapsed && <span className="truncate whitespace-nowrap">{child.label}</span>}
+                            </Link>
+                            {collapsed && <CollapsedTooltip label={child.label} />}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </Fragment>
           );
         })}

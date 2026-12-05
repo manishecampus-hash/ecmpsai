@@ -2,18 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight, CalendarDays, CheckCircle2, Compass, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowUpRight, Compass, GraduationCap } from "lucide-react";
 import Sidebar from "../components/sidebar";
 import Topbar from "../components/topbar";
-import UniImage from "@/components/ui/uniImage";
 import type { StudentProfile } from "../types";
 import { APPLIED_EVENT, readApplied, type AppliedProgram } from "../components/applications/applied-store";
+import ApplicationsTable from "../components/applications/applications-table";
 
 // My Applications: everything applied to with "1-Click Apply" (directly or by the agent's AI Apply).
-// Green border = applied; red border = couldn't apply / already applied.
+// Shown as a table (search, status filter, sorting, pagination); failed attempts are shown in red.
 // Frontend only for now: read from applied-store until the backend is connected.
-
-const formatDate = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export default function ApplicationsPage() {
   const [student, setStudent] = useState<StudentProfile>({});
@@ -49,11 +47,7 @@ export default function ApplicationsPage() {
 
           {applied &&
             (applied.length > 0 ? (
-              <ul aria-label="Your applications" className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-                {applied.map((a) => (
-                  <ApplicationCard key={a.id} application={a} />
-                ))}
-              </ul>
+              <ApplicationsTable applications={applied} />
             ) : (
               <div className="flex flex-col items-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-14 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
@@ -97,44 +91,5 @@ function PageHeading({ count }: { count: number }) {
         <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </Link>
     </div>
-  );
-}
-
-function ApplicationCard({ application: a }: { application: AppliedProgram }) {
-  const ok = a.status === "applied";
-  return (
-    <li
-      className={`group flex flex-col overflow-hidden rounded-xl border-2 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-safe:animate-fade-in ${
-        ok ? "border-emerald-400/70 hover:shadow-emerald-100/80" : "border-red-400/70 hover:shadow-red-100/80"
-      }`}
-    >
-      <div className="relative h-20 bg-gray-100 sm:h-24">
-        {a.image && <UniImage src={a.image} alt={a.university} className="object-cover transition-transform duration-300 group-hover:scale-[1.04]" />}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-        <span
-          className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shadow-sm ${
-            ok ? "bg-emerald-600 text-white" : "bg-red-600 text-white"
-          }`}
-        >
-          {ok ? <CheckCircle2 className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
-          {ok ? "Applied" : a.note ?? "Couldn't apply"}
-        </span>
-        {a.viaAI && (
-          <span title="Applied by AI Apply" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-md bg-white/95 text-gray-700 shadow-sm">
-            <Sparkles className="h-3 w-3" />
-          </span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-3">
-        <p className="truncate text-[10.5px] font-bold uppercase tracking-wide text-gray-500">{a.university}</p>
-        <p title={a.program} className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug text-gray-900">
-          {a.program}
-        </p>
-        <p className="mt-auto flex items-center gap-1 pt-2 text-[11px] text-gray-400">
-          <CalendarDays className="h-3 w-3" />
-          {formatDate(a.appliedAt)}
-        </p>
-      </div>
-    </li>
   );
 }

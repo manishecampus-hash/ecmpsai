@@ -10,6 +10,7 @@ import EarnersChart from "@/components/invite-and-earn/earners-chart";
 import HeroNetwork from "@/components/invite-and-earn/hero-network";
 import HowItWorks from "@/components/invite-and-earn/how-it-works";
 import ProgramRewards, { REFER_HREF } from "@/components/invite-and-earn/program-rewards";
+import SharePageButton from "@/components/invite-and-earn/share-page-button";
 import { MAX_REFERRAL_REWARD, REFERRAL_UNIVERSITIES, TOP_EARNERS, formatINR } from "@/data/referral-programs";
 
 const MAX = formatINR(MAX_REFERRAL_REWARD);
@@ -211,7 +212,11 @@ export default function InviteAndEarnPage() {
         {/* 3. University & program-wise rewards */}
         <section id="program-rewards" aria-labelledby="rewards-heading" className="scroll-mt-20 border-y border-gray-100 bg-gray-50 py-20 lg:py-24">
           <div className={CONTAINER}>
-            <div data-reveal className={`${REVEAL_UP} flex flex-col items-center gap-4 text-center`}>
+            <div data-reveal className={`${REVEAL_UP} relative flex flex-col items-center gap-4 text-center`}>
+              {/* Share this page — top right on large screens, under the intro on smaller ones */}
+              <div className="order-last lg:absolute lg:right-0 lg:top-0 lg:order-none">
+                <SharePageButton />
+              </div>
               <div className="max-w-2xl">
                 <Eyebrow>Rewards</Eyebrow>
                 <h2 id="rewards-heading" className={`mt-3 ${H2}`}>

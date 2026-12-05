@@ -12,15 +12,14 @@ import {
   UserCircle,
   Settings,
   LogOut,
-  Gift,
-  Copy,
   Check,
   type LucideIcon,
 } from "lucide-react";
 import { performLogout } from "@/components/auth/auth-context";
 import type { StudentProfile } from "../types";
-import type { SpinWheelReward } from "./spin-wheel/data";
+import { rewardAmount, type SpinWheelReward } from "./spin-wheel/data";
 import InviteEarnButton from "./invite-earn/invite-earn-button";
+import WalletChip from "./wallet-chip";
 
 type DashboardNotification = {
   icon: LucideIcon;
@@ -46,14 +45,15 @@ export default function Topbar({
   // Button shown just before "Need Help?"; defaults to the Invite & Earn offer
   action?: React.ReactNode;
 }) {
-  // Pages that don't track the spin themselves still show the saved reward
-  const wonReward = wonRewardProp ?? student.spinReward ?? null;
+  // Pages that don't track the spin themselves show the saved reward. The overview passes its own value
+  // (null until the student claims), so a fresh win lands in the wallet only when it's claimed.
+  const wonReward = wonRewardProp !== undefined ? wonRewardProp : (student.spinReward ?? null);
+  const walletAmount = rewardAmount(wonReward);
   const displayName = student.name?.trim() || "Rahul Kumar";
   const initial = displayName.charAt(0).toUpperCase();
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [rewardCopied, setRewardCopied] = useState(false);
   const [rewardLandPulse, setRewardLandPulse] = useState(0);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
@@ -61,19 +61,8 @@ export default function Topbar({
   const notificationsCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unreadCount = notifications.filter((n) => n.unread).length;
 
-  const handleCopyReward = async () => {
-    if (!wonReward) return;
-    try {
-      await navigator.clipboard.writeText(wonReward.couponCode);
-      setRewardCopied(true);
-      setTimeout(() => setRewardCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable — nothing more to do here.
-    }
-  };
-
-  // The spin wheel's "claim" animation flies a badge here and pings this
-  // event on arrival, so the pill gives a little landing pulse.
+  // The spin wheel's "claim" animation flies the reward card into the wallet and pings this
+  // event on arrival, so the wallet gives a little landing pulse.
   useEffect(() => {
     const handleLanded = () => setRewardLandPulse((n) => n + 1);
     window.addEventListener("reward-pill-landed", handleLanded);
@@ -176,49 +165,21 @@ export default function Topbar({
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* Scholarship reward — shows here once the user has spun the wheel */}
-        {wonReward && (
-          <motion.div
-            key={rewardLandPulse}
-            data-reward-target
-            initial={{ scale: 1, boxShadow: "0 0 0 0 rgba(220,38,38,0)" }}
-            animate={{
-              scale: [1, 1.08, 1],
-              boxShadow: [
-                "0 0 0 0 rgba(220,38,38,0)",
-                "0 0 0 6px rgba(220,38,38,0.22)",
-                "0 0 0 0 rgba(220,38,38,0)",
-              ],
-            }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="hidden min-w-0 max-w-xl flex-1 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-2 sm:flex"
-          >
-            <Gift className="h-4 w-4 flex-shrink-0 text-red-500" />
-            <span className="min-w-0 flex-1 truncate text-sm text-gray-700">
-              <span className="font-semibold text-gray-900">You won {wonReward.label}!</span>{" "}
-              Code:{" "}
-              <span className="font-mono font-semibold text-red-600">
-                {wonReward.couponCode}
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={handleCopyReward}
-              aria-label="Copy coupon code"
-              className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-200/70 hover:text-gray-700"
-            >
-              {rewardCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            </button>
-          </motion.div>
-        )}
 
         <div className="ml-auto flex flex-shrink-0 items-center gap-2 sm:gap-3">
+          {/* Wallet: the scholarship amount won on the spin wheel. "Claim Reward" flies into it. */}
+          <WalletChip
+            amount={walletAmount}
+            landed={rewardLandPulse}
+            title={walletAmount && wonReward ? `Scholarship wallet · Coupon ${wonReward.couponCode}` : "Scholarship wallet"}
+          />
+
           {action ?? <InviteEarnButton />}
           {/* Toll-free helpline — dials on phones, opens the default calling app on desktop */}
           <a
-            href="tel:18001216201"
-            title="Call us at 1800 121 6201 (toll-free)"
-            aria-label="Need help? Call 1800 121 6201"
+            href="tel:1800-123-1570"
+            title="Call us at 1800 123 1570 (toll-free)"
+            aria-label="Need help? Call 1800 123 1570"
             className="group inline-flex h-9 items-center gap-2 rounded-xl border border-red-500 bg-white px-2.5 text-sm font-semibold text-gray-900 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow-md hover:shadow-red-500/10 active:scale-[0.97] sm:px-3.5"
           >
             <Phone className="h-4 w-4 text-red-600 transition-transform group-hover:-rotate-12" fill="currentColor" strokeWidth={1.5} />

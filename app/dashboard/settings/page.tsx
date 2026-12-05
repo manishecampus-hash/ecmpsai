@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
   Gift,
   LifeBuoy,
+  Landmark,
   LogOut,
   Loader2,
   Copy,
@@ -31,8 +32,14 @@ import {
   X,
 } from "lucide-react";
 import { performLogout } from "@/components/auth/auth-context";
+import BankDetailsCard from "../components/invite-earn/bank-details-card";
+import {
+  readBankDetails,
+  saveBankDetails,
+  type BankDetails,
+} from "../components/invite-earn/referral-store";
 
-type TabId = "notifications" | "security" | "preferences" | "rewards" | "support";
+type TabId = "notifications" | "security" | "preferences" | "rewards" | "support" | "bank";
 
 const TABS: { id: TabId; label: string; icon: typeof Bell }[] = [
   { id: "notifications", label: "Notifications", icon: Bell },
@@ -40,7 +47,10 @@ const TABS: { id: TabId; label: string; icon: typeof Bell }[] = [
   { id: "preferences", label: "Preferences", icon: SlidersHorizontal },
   { id: "rewards", label: "Rewards", icon: Gift },
   { id: "support", label: "Help & Support", icon: LifeBuoy },
+  { id: "bank", label: "Your Bank Details", icon: Landmark },
 ];
+
+const isTabId = (v: string | null): v is TabId => TABS.some((t) => t.id === v);
 
 type NotificationPrefs = {
   scholarshipAlerts: boolean;
@@ -139,13 +149,25 @@ export default function SettingsPage() {
   const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_PREFS);
   const [referralCopied, setReferralCopied] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [bank, setBank] = useState<BankDetails | null>(null);
+  const [bankLoaded, setBankLoaded] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("ecampus_student");
     if (saved) setStudent(JSON.parse(saved));
     const savedPrefs = localStorage.getItem("ecampus_notification_prefs");
     if (savedPrefs) setPrefs(JSON.parse(savedPrefs));
+    setBank(readBankDetails());
+    setBankLoaded(true);
+    // Deep link to a tab, e.g. /dashboard/settings?tab=bank
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (isTabId(tab)) setActiveTab(tab);
   }, []);
+
+  const updateBank = (details: BankDetails) => {
+    setBank(details);
+    saveBankDetails(details);
+  };
 
   const referralCode = student.referralCode || "ECAMP-RAHUL26";
 
@@ -552,11 +574,11 @@ export default function SettingsPage() {
                         support@ecampusapp.com
                       </a>
                       <a
-                        href="tel:+911800123456"
+                        href="tel:+9118001231570"
                         className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
                       >
                         <Phone className="h-4 w-4" />
-                        1800-123-456
+                        1800-123-1570
                       </a>
                     </div>
                   </SectionCard>
@@ -566,6 +588,13 @@ export default function SettingsPage() {
                   </motion.p>
                 </div>
               </div>
+            )}
+
+            {/* Payout account for Invite & Earn rewards */}
+            {activeTab === "bank" && bankLoaded && (
+              <motion.div variants={staggerItem}>
+                <BankDetailsCard saved={bank} onSave={updateBank} />
+              </motion.div>
             )}
           </motion.div>
           </AnimatePresence>

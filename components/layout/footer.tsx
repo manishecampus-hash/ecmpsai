@@ -513,14 +513,14 @@ export function Footer({ flush = false }: { flush?: boolean } = {}) {
         )}
 
         <div className="flex flex-wrap items-center justify-center gap-3 md:ml-auto md:justify-end">
-          <a href="tel:18001216201" className={contactPillClass}>
+          <a href="tel:18001231570" className={contactPillClass}>
             <span className={`${iconChipClass} h-8 w-8 rounded-full`}>
               <Phone className="h-3.5 w-3.5" />
             </span>
             <span className="whitespace-nowrap text-[12.5px] font-semibold uppercase tracking-wider text-slate-400">
               Toll Free:
             </span>
-            <span className="whitespace-nowrap text-[14px] font-extrabold text-white">1800-121-6201</span>
+            <span className="whitespace-nowrap text-[14px] font-extrabold text-white">1800-123-1570</span>
           </a>
 
           <a

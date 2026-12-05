@@ -9,13 +9,13 @@ import { ApplyNowModal } from "@/components/form/apply-now-modal";
 /**
  * Site-wide sign-up nudge (mounted in the root layout; never on /dashboard).
  * Opens only once per browser (remembered in localStorage, so not again on refresh / new tabs) —
- * after 20 seconds on a page or when the visitor tries to leave (exit intent), whichever comes first.
+ * after 1 minute on a page or when the visitor tries to leave (exit intent), whichever comes first.
  * Not shown to signed-in users, and it waits while another popup is open.
  * "Sign Up Free" opens the site's existing signup modal; "Talk to a Program Expert" opens the lead form.
  */
 
 const SEEN_KEY = "ecampus_scroll_signup_seen";
-const DELAY_MS = 20000;
+const DELAY_MS = 60_000; // 1 minute
 /** Re-check interval while another popup is open */
 const RETRY_MS = 2000;
 /** Auth pages — the visitor is already signing up / logging in, so no nudge here.

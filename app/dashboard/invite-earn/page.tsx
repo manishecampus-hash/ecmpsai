@@ -6,21 +6,12 @@ import { ChevronDown, GraduationCap, HeartHandshake, ShieldCheck, Star } from "l
 import Sidebar from "../components/sidebar";
 import Topbar from "../components/topbar";
 import { EASE_OUT, fadeUp } from "../components/motion";
-import BankDetailsCard from "../components/invite-earn/bank-details-card";
 import ReferFriendCard from "../components/invite-earn/refer-friend-card";
-import ReferralStatusCard from "../components/invite-earn/referral-status-card";
 import InviteHero from "../components/invite-earn/invite-hero";
 import HowItWorks from "../components/invite-earn/how-it-works";
 import InviteOfferModal from "../components/invite-earn/invite-offer-modal";
 import { InviteGiftButton, REFER_INTENT_KEY } from "../components/invite-earn/invite-earn-button";
-import {
-  readBankDetails,
-  readReferrals,
-  saveBankDetails,
-  saveReferrals,
-  type BankDetails,
-  type Referral,
-} from "../components/invite-earn/referral-store";
+import { readReferrals, saveReferrals, type Referral } from "../components/invite-earn/referral-store";
 import type { StudentProfile } from "../types";
 
 const WHY_REFER = [
@@ -33,16 +24,16 @@ const WHY_REFER = [
 const FAQS = [
   {
     q: "When will I receive my reward?",
-    a: "Once the university confirms your friend's admission, the reward is transferred to the bank account you saved on this page.",
+    a: "Once your friend takes admission and the university confirms it, the reward is transferred to the bank account saved in Settings → Your Bank Details.",
   },
   { q: "Is there a limit on referrals?", a: "No. You can refer as many friends as you like and earn for every successful enrolment." },
   {
     q: "How do I track a referral?",
-    a: "Open any friend under “Your Invited Friends” to see each step, from the counselor call to your payout.",
+    a: "Tap “Show friends” on the referral form (or open Your Referrals in the sidebar) to see each friend's progress, from the counselor call to your payout.",
   },
   {
-    q: "Can I change my bank details later?",
-    a: "Bank details are locked once saved to keep your payouts secure. Contact support if you need to update them.",
+    q: "Where do I add my bank details?",
+    a: "Go to Settings → Your Bank Details. Details are locked once saved to keep your payouts secure; contact support if you need to update them.",
   },
 ];
 
@@ -85,21 +76,6 @@ const reveal = (delay = 0) =>
     transition: { duration: 0.45, delay, ease: EASE_OUT },
   }) as const;
 
-// The progress panel sits beside the list from xl up and below it on smaller screens
-function useIsWide() {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1280px)");
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return wide;
-}
-
-const PANEL_EASE = [0.22, 1, 0.36, 1] as const;
-
 // Set once the offer popup has opened by itself, so it doesn't open again on later visits
 const OFFER_SEEN_KEY = "ecampus_invite_offer_seen";
 
@@ -107,13 +83,9 @@ export default function InviteEarnPage() {
   const [student, setStudent] = useState<StudentProfile>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [referrals, setReferrals] = useState<Referral[]>([]);
-  const [bank, setBank] = useState<BankDetails | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const referFormRef = useRef<HTMLDivElement>(null);
-  const statusRef = useRef<HTMLDivElement>(null);
-  const wide = useIsWide();
   // The offer popup opens by itself on the first visit, and any time from the top bar button
   const [offerOpen, setOfferOpen] = useState(false);
 
@@ -121,12 +93,12 @@ export default function InviteEarnPage() {
     const saved = localStorage.getItem("ecampus_student");
     if (saved) setStudent(JSON.parse(saved));
     setReferrals(readReferrals());
-    setBank(readBankDetails());
     setLoaded(true);
     // Arriving from the popup's "Refer a friend" on another page: skip the popup and go to the form
-    let fromRefer = false;
+    // (also when a "Refer a friend" link points straight at the form, e.g. from Your Referrals)
+    let fromRefer = window.location.hash === "#refer-form";
     try {
-      fromRefer = sessionStorage.getItem(REFER_INTENT_KEY) === "1";
+      fromRefer = fromRefer || sessionStorage.getItem(REFER_INTENT_KEY) === "1";
     } catch {
       // Storage unavailable — show the popup as usual.
     }
@@ -162,16 +134,6 @@ export default function InviteEarnPage() {
 
   // Same code the Settings → Rewards tab shows
   const referralCode = student.referralCode || "ECAMP-RAHUL26";
-  // Progress is shown only after the student opens a friend's card
-  const selected = referrals.find((r) => r.id === selectedId) ?? null;
-
-  // On smaller screens the panel opens below the list, so bring it into view
-  useEffect(() => {
-    if (!selectedId || wide) return;
-    const t = window.setTimeout(() => statusRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
-    return () => window.clearTimeout(t);
-  }, [selectedId, wide]);
-
   const addReferral = (draft: Pick<Referral, "name" | "phone" | "email" | "state" | "courses">) => {
     const referral: Referral = {
       ...draft,
@@ -182,11 +144,6 @@ export default function InviteEarnPage() {
     const next = [referral, ...referrals];
     setReferrals(next);
     saveReferrals(next);
-  };
-
-  const updateBank = (details: BankDetails) => {
-    setBank(details);
-    saveBankDetails(details);
   };
 
   return (
@@ -207,38 +164,15 @@ export default function InviteEarnPage() {
                 <>
                   <InviteHero referrals={referrals} referralCode={referralCode} />
 
-                  <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:gap-0">
-                    {/* Main action first (invite / track friends), payout details below it */}
-                    <motion.div {...fadeUp(0.05)} className="min-w-0 flex-1 space-y-4">
-                      <div ref={referFormRef} className="scroll-mt-4">
-                        <ReferFriendCard referrals={referrals} selectedId={selected?.id ?? null} onSelect={setSelectedId} onSubmit={addReferral} />
-                      </div>
-                      <BankDetailsCard saved={bank} onSave={updateBank} />
-                    </motion.div>
+                  {/* How it works sits right under the hero, before the form */}
+                  <HowItWorks />
 
-                    {/* Opens when a friend's card is clicked: slides in from the right on wide screens, rises in below the list otherwise */}
-                    <AnimatePresence initial={false}>
-                      {selected && (
-                        <motion.div
-                          key="referral-status"
-                          ref={statusRef}
-                          initial={wide ? { width: 0, opacity: 0, x: 48 } : { opacity: 0, y: 28, scale: 0.97 }}
-                          animate={wide ? { width: 440, opacity: 1, x: 0 } : { opacity: 1, y: 0, scale: 1 }}
-                          exit={wide ? { width: 0, opacity: 0, x: 48 } : { opacity: 0, y: 20, scale: 0.97 }}
-                          transition={{ duration: 0.5, ease: PANEL_EASE }}
-                          className="min-w-0 flex-shrink-0 scroll-mt-4 overflow-hidden xl:sticky xl:top-0"
-                        >
-                          <div className="pb-1 xl:w-[440px] xl:pl-5">
-                            <ReferralStatusCard selected={selected} onClose={() => setSelectedId(null)} />
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  {/* Friends already invited (and their progress) are on Your Referrals, via "Show friends" */}
+                  <motion.div {...fadeUp(0.05)} id="refer-form" ref={referFormRef} className="scroll-mt-4">
+                    <ReferFriendCard referrals={referrals} onSubmit={addReferral} />
+                  </motion.div>
                 </>
               )}
-
-              <HowItWorks />
 
               {/* Why refer + FAQ */}
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

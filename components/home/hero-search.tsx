@@ -28,8 +28,8 @@ const placeholders = [
 ];
 
 const featureCardBase =
-  "flex-1 rounded-2xl border p-4 text-left transition-colors duration-200";
-const featureIconBase = "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl";
+  "flex-1 rounded-2xl border px-4 py-2.5 text-left transition-colors duration-200";
+const featureIconBase = "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl";
 
 export default function HeroSearch() {
   const [query, setQuery] = useState("");
@@ -69,22 +69,22 @@ export default function HeroSearch() {
     <section className="relative flex w-full flex-col items-center justify-start bg-white px-4 pb-1">
       <div className="relative mt-1 flex w-full max-w-2xl flex-col items-center text-center sm:mt-2">
         {/* Heading */}
-        <div className="mb-4 text-center sm:mb-5">
+        <div className="mb-3.5 text-center sm:mb-4">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-100 bg-red-50/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900">
             <Sparkles className="h-3.5 w-3.5 text-red-500" />
             AI Overview
           </span>
 
-          <h1 className="mt-2 whitespace-nowrap text-[22px] font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl">
+          <h1 className="mt-1.5 whitespace-nowrap text-[22px] font-bold tracking-tight text-gray-900 sm:text-3xl md:text-[34px]">
             Explore. Learn.{" "}
             <span className="text-red-500">Advance.</span>
           </h1>
         </div>
 
         {/* Search box */}
-        <form onSubmit={handleSearch} className="mx-auto mb-3.5 w-[92%] max-w-2xl sm:mb-4 sm:w-full">
+        <form onSubmit={handleSearch} className="mx-auto mb-3 w-[92%] max-w-2xl sm:w-full">
           <div
-            className={`flex h-11 w-full items-center gap-1 rounded-full border bg-white pl-4 pr-1.5 transition-[border-color,box-shadow] duration-200 md:h-[52px] md:pl-5 ${
+            className={`flex h-11 w-full items-center gap-1 rounded-full border bg-white pl-4 pr-1.5 transition-[border-color,box-shadow] duration-200 md:h-12 md:pl-5 ${
               focused
                 ? "border-red-400 shadow-[0_0_0_4px_rgba(239,68,68,0.10)]"
                 : "border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.06)] hover:border-slate-400"
@@ -132,7 +132,7 @@ export default function HeroSearch() {
         </div>
 
         {/* Two Feature Cards */}
-        <div className="mt-5 flex w-full flex-col justify-center gap-3 px-2 sm:mt-6 sm:flex-row sm:gap-4 sm:px-4">
+        <div className="mt-4 flex w-full flex-col justify-center gap-3 px-2 sm:flex-row sm:gap-4 sm:px-4">
           {/* Card 1 */}
           <Link
             href="/discover"
@@ -140,11 +140,11 @@ export default function HeroSearch() {
           >
             <div className="flex items-center gap-3">
               <span className={`${featureIconBase} bg-red-50 text-red-500 ring-1 ring-inset ring-red-100`}>
-                <Search size={18} />
+                <Search size={16} />
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm font-bold text-slate-900">Discover</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
+                <p className="mt-0.5 text-xs leading-snug text-gray-600">
                   Get fast and accurate answers from the most trusted sources.
                 </p>
               </div>
@@ -160,11 +160,11 @@ export default function HeroSearch() {
           >
             <div className="flex items-center gap-3">
               <span className={`${featureIconBase} bg-white/10 text-white ring-1 ring-inset ring-white/15`}>
-                <Bot size={18} />
+                <Bot size={16} />
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm font-bold text-white">Your AI Admission Agent</h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-gray-300">
+                <p className="mt-0.5 text-xs leading-snug text-gray-300">
                   Shortlists programs, compares fees and tracks your applications for you.
                 </p>
               </div>

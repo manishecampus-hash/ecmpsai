@@ -121,7 +121,8 @@ export default async function HomePage() {
 
   return (
     <main className="home-sections">
-      <div className="mt-1 mb-1">
+      {/* Pulled a little closer to the AI Overview below, so its feature cards fit on the first screen */}
+      <div className="mt-1 -mb-2 md:-mb-4">
         <CarouselBanner banners={banners} />
       </div>
       <HeroSearch />

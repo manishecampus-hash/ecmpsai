@@ -99,7 +99,7 @@ export default function SpinWheelModal({
   const wonReward = rewardIndex !== null ? SPIN_WHEEL_REWARDS[rewardIndex] : null;
 
   // "Claim Reward" does the normal copy, then the whole card shrinks and
-  // flies up toward the reward pill in the topbar before closing — instead
+  // flies up into the wallet in the topbar before closing — instead
   // of just fading the dialog out in place. Runs as three chained stages
   // (dip -> rise -> swoop) so the path curves rather than moving in a
   // straight line, and so each stage's timing is exact and reliable.
@@ -314,6 +314,7 @@ export default function SpinWheelModal({
                   >
                     <Gift className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" /> Claim Reward
                   </button>
+                  <p className="mt-2.5 text-xs text-gray-400">The amount is added to your wallet at the top.</p>
                 </motion.div>
               )}
             </motion.div>

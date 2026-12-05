@@ -181,11 +181,11 @@ export default function EmiGuide() {
             Talk to an eCampus advisor about EMI, loan and scholarship options for your program — it&apos;s free.
           </p>
           <a
-            href="tel:18001216201"
+            href="tel:18001231570"
             className="relative mt-5 flex items-center justify-center gap-2 rounded-xl bg-red-600 py-3 text-sm font-semibold text-white shadow-lg shadow-red-600/20 transition hover:bg-red-700 active:scale-[0.99]"
           >
             <Phone className="h-4 w-4" aria-hidden />
-            Call 1800 121 6201
+            Call 1800-123-1570
           </a>
         </aside>
       </section>

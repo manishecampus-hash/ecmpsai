@@ -28,9 +28,10 @@ export const DASHBOARD_ROUTES: [string, string][] = [
   ["/dashboard/receipts", "Payment Receipts — seat block payments"],
   ["/dashboard/downloads", "My Downloads — brochures, receipts, forms, offer letters, documents to submit"],
   ["/dashboard/profile", "Profile — the student's details"],
-  ["/dashboard/invite-earn", "Invite & Earn — refer friends, rewards, payout bank account"],
+  ["/dashboard/invite-earn", "Invite & Earn — referral code and the refer-a-friend form"],
+  ["/dashboard/referrals", "Your Referrals — invited friends and each referral's progress"],
   ["/dashboard/education-loan-emi-calculator", "EMI Calculator — loan amount, interest rate and tenure fields"],
-  ["/dashboard/settings", "Settings"],
+  ["/dashboard/settings", "Settings — notifications, security, rewards, help, and Your Bank Details (payout account)"],
 ];
 export const isDashboardRoute = (route: string) => DASHBOARD_ROUTES.some(([r]) => r === route);
 

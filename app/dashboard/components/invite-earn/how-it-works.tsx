@@ -6,11 +6,12 @@ import { Check, GraduationCap, PhoneCall, Send, Wallet } from "lucide-react";
 import { MAX_REFERRAL_REWARD, formatINR } from "@/data/referral-programs";
 import { EASE_OUT } from "../motion";
 
-const STEPS = [
-  { icon: Send, title: "Share your code", text: "Send your code or link to a friend." },
+// `alt` is a second way to do the same step, shown after a "/" in the heading at the same size
+const STEPS: { icon: typeof Send; title: string; alt?: string; text: string }[] = [
+  { icon: Send, title: "Share code", alt: "Fill form", text: "Either way, your friend is linked to you." },
   { icon: PhoneCall, title: "Counselor connects", text: "Our counselor calls within 24 hours." },
   { icon: GraduationCap, title: "Friend enrols", text: "University confirms their admission." },
-  { icon: Wallet, title: "You get paid", text: "Reward lands in your bank account." },
+  { icon: Wallet, title: "You get paid", text: "When your friend takes admission, you earn your reward." },
 ];
 
 const LAST = STEPS.length - 1;
@@ -147,7 +148,7 @@ export default function HowItWorks() {
           />
         </div>
 
-        {STEPS.map(({ icon: Icon, title, text }, i) => {
+        {STEPS.map(({ icon: Icon, title, alt, text }, i) => {
           const done = i < active;
           const current = i === active;
           return (
@@ -202,8 +203,17 @@ export default function HowItWorks() {
               </motion.span>
 
               <div className="min-w-0 flex-1 lg:mt-3 lg:w-full lg:pr-3">
-                <p className={`text-sm font-semibold transition-colors duration-300 ${current ? "text-gray-900" : "text-gray-700"}`}>{title}</p>
-                <p title={text} className="mt-0.5 truncate text-[12.5px] text-gray-500 lg:text-xs">
+                <p className={`text-sm font-semibold transition-colors duration-300 ${current ? "text-gray-900" : "text-gray-700"}`}>
+                  {title}
+                  {alt && (
+                    <>
+                      <span aria-hidden className="mx-1.5 font-bold text-red-600">/</span>
+                      <span className="sr-only"> or </span>
+                      {alt}
+                    </>
+                  )}
+                </p>
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-gray-500 lg:text-xs">
                   {text}
                 </p>
               </div>

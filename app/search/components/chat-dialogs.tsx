@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, X } from "lucide-react";
 
+// Rendered into <body>, so a parent with a transform (e.g. a reveal-on-scroll section) can't trap the fixed
+// backdrop inside itself — the dialog always covers the whole screen and sits in the middle of it.
 function Dialog({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -12,7 +18,9 @@ function Dialog({ open, onClose, children }: { open: boolean; onClose: () => voi
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -37,7 +45,8 @@ function Dialog({ open, onClose, children }: { open: boolean; onClose: () => voi
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -62,7 +71,18 @@ const SHARE_TARGETS = [
   },
 ];
 
-export function ShareDialog({ url, onClose }: { url: string | null; onClose: () => void }) {
+export function ShareDialog({
+  url,
+  onClose,
+  title = "Share this answer",
+  autoClose = false,
+}: {
+  url: string | null;
+  onClose: () => void;
+  title?: string;
+  /** Close by itself once a platform is picked, or shortly after the link is copied */
+  autoClose?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     if (!url) return;
@@ -70,6 +90,7 @@ export function ShareDialog({ url, onClose }: { url: string | null; onClose: () 
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      if (autoClose) setTimeout(onClose, 900);
     } catch {
       // Clipboard unavailable — the link is still visible to copy by hand.
     }
@@ -78,7 +99,7 @@ export function ShareDialog({ url, onClose }: { url: string | null; onClose: () 
   return (
     <Dialog open={Boolean(url)} onClose={onClose}>
       <div className="mb-5 flex items-center justify-between">
-        <span className="text-[15px] font-semibold text-[#0d0d0d]">Share this answer</span>
+        <span className="text-[15px] font-semibold text-[#0d0d0d]">{title}</span>
         <button type="button" onClick={onClose} aria-label="Close" className="text-[#5d5d5d] hover:text-[#0d0d0d]">
           <X className="h-4 w-4" />
         </button>
@@ -90,6 +111,7 @@ export function ShareDialog({ url, onClose }: { url: string | null; onClose: () 
             href={url ? t.href(url) : "#"}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={autoClose ? onClose : undefined}
             style={{ background: t.color }}
             className="flex flex-1 flex-col items-center gap-1.5 rounded-xl px-2 py-3 transition-opacity hover:opacity-85"
           >

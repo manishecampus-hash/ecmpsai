@@ -33,7 +33,8 @@ export { buildLmsUrl, isExternalUrl, formatLmsUniversities };
 const stats = [
   { label: "100+ Universities", icon: Building2 },
   { label: "Verified LMS Credentials", icon: CheckCircle2 },
-  { label: "1,000+ Courses", icon: GraduationCap },
+  // Hidden on phones (mobile view) — shown from the sm breakpoint up
+  { label: "1,000+ Courses", icon: GraduationCap, hideOnMobile: true },
 ];
 
 const iconMap: Record<string, React.ElementType> = {
@@ -270,7 +271,7 @@ export default function LmsAccessPage({
               {stats.map((item) => (
                 <div
                   key={item.label}
-                  className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-2xs text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50/60 transition-all"
+                  className={`${item.hideOnMobile ? "hidden sm:flex" : "flex"} items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 shadow-2xs text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50/60 transition-all`}
                 >
                   <item.icon className="h-3.5 w-3.5 text-red-500 shrink-0" />
                   <span>{item.label}</span>

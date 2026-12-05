@@ -43,6 +43,8 @@ interface SignupModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSwitchToLogin?: () => void;
+  /** Where to send the student after login / sign-up finishes (default: the dashboard) */
+  redirectTo?: string;
 }
 
 const countryCodes = [
@@ -65,6 +67,7 @@ export function SignupModal({
   isOpen,
   onClose,
   onSwitchToLogin,
+  redirectTo = "/dashboard",
 }: SignupModalProps) {
   const router = useRouter();
 
@@ -300,7 +303,7 @@ export function SignupModal({
         localStorage.setItem("ecampus_student", JSON.stringify(data.student));
         window.dispatchEvent(new Event("ecampus-auth-change"));
         onClose();
-        router.push("/dashboard");
+        router.push(redirectTo);
         return;
       }
 
@@ -573,7 +576,7 @@ export function SignupModal({
 
     setShowAdvisor(false);
     onClose();
-    router.push("/dashboard");
+    router.push(redirectTo);
   };
 
   if (showAdvisor) {
@@ -1167,7 +1170,7 @@ export function SignupModal({
 
                       {/* Cooldown & Resend */}
                       <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>Didn't receive the OTP?</span>
+                        <span>Didn&apos;t receive the OTP?</span>
                         <button
                           type="button"
                           disabled={phoneCooldown > 0 || phoneLoading}

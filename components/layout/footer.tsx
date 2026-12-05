@@ -255,7 +255,11 @@ function FooterSection({
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 
-export function Footer() {
+/**
+ * `flush` drops the footer's top margin, for pages whose last section has its own background
+ * and should meet the footer with no white gap (e.g. About Us).
+ */
+export function Footer({ flush = false }: { flush?: boolean } = {}) {
   const [footerSections, setFooterSections] = useState<FooterSectionData[]>(DEFAULT_FOOTER_SECTIONS);
   const [socialMediaItems, setSocialMediaItems] = useState<any[]>([]);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
@@ -322,7 +326,9 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="relative mt-6 w-full overflow-hidden bg-gradient-to-b from-[#0F131E] to-[#080B11] font-nunito sm:mt-8 lg:mt-10"
+      className={`relative w-full overflow-hidden bg-gradient-to-b from-[#0F131E] to-[#080B11] font-nunito ${
+        flush ? "" : "mt-6 sm:mt-8 lg:mt-10"
+      }`}
     >
       {/* Subtle neutral texture + brand hairline */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">

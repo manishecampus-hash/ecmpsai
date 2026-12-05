@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CreditCard,
   PiggyBank,
@@ -71,8 +72,32 @@ const ACCENT_COLORS = [
   "text-purple-500",
 ];
 
+const EMI_CALCULATOR_PATH = "/dashboard/education-loan-emi-calculator";
+
+/** Logged-in student check (same rule as the rest of the site: a stored student with id / phone / email) */
+function isStudentLoggedIn() {
+  try {
+    const raw = localStorage.getItem("ecampus_student");
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return Boolean(parsed && (parsed.id || parsed.phone || parsed.email));
+  } catch {
+    return false;
+  }
+}
+
 export default function EducationLoanSection({ university }: LoanSectionProps) {
+  const router = useRouter();
   const [showSignupModal, setShowSignupModal] = useState<boolean>(false);
+
+  // Logged in → EMI calculator in the dashboard; otherwise the login / sign-up popup
+  const handleCheckEmi = () => {
+    if (isStudentLoggedIn()) {
+      router.push(EMI_CALCULATOR_PATH);
+    } else {
+      setShowSignupModal(true);
+    }
+  };
 
   const loanData = university?.details?.financialAssistance || {};
   const rawCards = loanData.cards || [];
@@ -186,7 +211,7 @@ export default function EducationLoanSection({ university }: LoanSectionProps) {
         <div className="flex justify-center mt-2">
           <button
             type="button"
-            onClick={() => setShowSignupModal(true)}
+            onClick={handleCheckEmi}
             className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#ea384c] hover:bg-[#d82a3e] px-7 py-3 text-sm font-bold text-white shadow-md shadow-red-500/20 transition-all duration-200 cursor-pointer hover:shadow-lg active:scale-[0.98]"
           >
             <Calculator className="h-4 w-4" />
@@ -199,6 +224,7 @@ export default function EducationLoanSection({ university }: LoanSectionProps) {
         isOpen={showSignupModal}
         onClose={() => setShowSignupModal(false)}
         onSwitchToLogin={() => setShowSignupModal(false)}
+        redirectTo={EMI_CALCULATOR_PATH}
       />
     </section>
   );

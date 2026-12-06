@@ -74,6 +74,7 @@ interface UniversityListing {
   slug?: string;
   eligibility?: string;
   ecampusAssured?: boolean;
+  assuredOrder?: number | null;
 }
 
 const UNIVERSITIES: UniversityListing[] = [
@@ -1184,6 +1185,11 @@ export default function AIDegreeMatcherPage() {
         default: {
           if (Boolean(b.ecampusAssured) !== Boolean(a.ecampusAssured)) {
             return b.ecampusAssured ? 1 : -1;
+          }
+          if (a.ecampusAssured && b.ecampusAssured) {
+            const ordA = typeof a.assuredOrder === "number" ? a.assuredOrder : Number.MAX_SAFE_INTEGER;
+            const ordB = typeof b.assuredOrder === "number" ? b.assuredOrder : Number.MAX_SAFE_INTEGER;
+            if (ordA !== ordB) return ordA - ordB;
           }
           if (budget) {
             const getTier = (u: UniversityListing) => {

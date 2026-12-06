@@ -16,6 +16,7 @@ export interface RecommendationItem {
   duration?: string;
   slug?: string;
   ecampusAssured?: boolean;
+  assuredOrder?: number | null;
 }
 
 // Known high-res campus photography mapping for universities

@@ -35,6 +35,7 @@ export interface UniversityCourseListing {
   slug?: string;
   eligibility?: string;
   ecampusAssured?: boolean;
+  assuredOrder?: number | null;
 }
 
 export function extractDynamicTags(
@@ -541,8 +542,10 @@ export async function getRecommendationsForStudent(
             duration: `${durationYears} Years`,
             slug: doc.slug,
             ecampusAssured: Boolean(uni.ecampusAssured),
+            assuredOrder: typeof uni.assuredOrder === "number" ? uni.assuredOrder : null,
           },
           ecampusAssured: Boolean(uni.ecampusAssured),
+          assuredOrder: typeof uni.assuredOrder === "number" ? uni.assuredOrder : null,
           tier,
           totalFee: courseTotalFee,
           matchScore: score,
@@ -558,6 +561,11 @@ export async function getRecommendationsForStudent(
       items.sort((a, b) => {
         if (Boolean(b.ecampusAssured) !== Boolean(a.ecampusAssured)) {
           return b.ecampusAssured ? 1 : -1;
+        }
+        if (a.ecampusAssured && b.ecampusAssured) {
+          const ordA = typeof a.assuredOrder === "number" ? a.assuredOrder : Number.MAX_SAFE_INTEGER;
+          const ordB = typeof b.assuredOrder === "number" ? b.assuredOrder : Number.MAX_SAFE_INTEGER;
+          if (ordA !== ordB) return ordA - ordB;
         }
         if (budget && a.tier !== b.tier) {
           return a.tier - b.tier;
@@ -783,6 +791,7 @@ export async function getUniversityListings(params: {
         slug: doc.slug,
         eligibility: (doc.eligibility || "").trim(),
         ecampusAssured: Boolean(uni.ecampusAssured),
+        assuredOrder: typeof uni.assuredOrder === "number" ? uni.assuredOrder : null,
       };
     });
 
@@ -794,6 +803,11 @@ export async function getUniversityListings(params: {
     listings.sort((a, b) => {
       if (Boolean(b.ecampusAssured) !== Boolean(a.ecampusAssured)) {
         return b.ecampusAssured ? 1 : -1;
+      }
+      if (a.ecampusAssured && b.ecampusAssured) {
+        const ordA = typeof a.assuredOrder === "number" ? a.assuredOrder : Number.MAX_SAFE_INTEGER;
+        const ordB = typeof b.assuredOrder === "number" ? b.assuredOrder : Number.MAX_SAFE_INTEGER;
+        if (ordA !== ordB) return ordA - ordB;
       }
       if (params.budget && (a.tier ?? 1) !== (b.tier ?? 1)) {
         return (a.tier ?? 1) - (b.tier ?? 1);

@@ -356,11 +356,13 @@ export default function Recommendations({ student: propStudent }: Recommendation
                     <Sparkles className="h-3.5 w-3.5 text-red-500" />
                     Is this for me?
                   </button>
-                  <ApplyButton
-                    applied={isAppliedTo(appliedKeys, toTarget(rec))}
-                    onApply={() => setApplyFor(rec)}
-                    className="flex-1 sm:w-full sm:flex-none"
-                  />
+                  {rec.ecampusAssured && (
+                    <ApplyButton
+                      applied={isAppliedTo(appliedKeys, toTarget(rec))}
+                      onApply={() => setApplyFor(rec)}
+                      className="flex-1 sm:w-full sm:flex-none"
+                    />
+                  )}
                 </div>
                 <AppliedBadge count={rec.applied} seed={rec.seed} />
               </div>

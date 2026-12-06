@@ -220,21 +220,29 @@ export function buildDegreeRegex(rawCourse?: string): RegExp | null {
 
 export function extractDegreeToken(courseName: string): string {
   const upper = courseName.toUpperCase();
-  if (upper.includes("MCA")) return "MCA";
-  if (upper.includes("MBA")) return "MBA";
-  if (upper.includes("BCA")) return "BCA";
-  if (upper.includes("BBA")) return "BBA";
-  if (upper.includes("B.COM") || upper.includes("BCOM")) return "B.Com";
-  if (upper.includes("M.COM") || upper.includes("MCOM")) return "M.Com";
-  if (upper.includes("M.SC") || upper.includes("MSC")) return "M.Sc";
-  if (upper.includes("B.SC") || upper.includes("BSC")) return "B.Sc";
-  if (upper.includes("M.TECH") || upper.includes("MTECH")) return "M.Tech";
-  if (upper.includes("B.TECH") || upper.includes("BTECH")) return "B.Tech";
-  if (upper.includes("DBA")) return "DBA";
-  if (upper.includes("DCS")) return "DCS";
-  if (upper.includes("MA")) return "MA";
-  if (upper.includes("BA")) return "BA";
-  return "Degree";
+  if (/\bMCA\b/.test(upper)) return "MCA";
+  if (/\bMBA\b/.test(upper)) return "MBA";
+  if (/\bBCA\b/.test(upper)) return "BCA";
+  if (/\bBBA\b/.test(upper)) return "BBA";
+  if (/\bB\.?COM\b/.test(upper)) return "B.Com";
+  if (/\bM\.?COM\b/.test(upper)) return "M.Com";
+  if (/\bM\.?SC\b/.test(upper)) return "M.Sc";
+  if (/\bB\.?SC\b/.test(upper)) return "B.Sc";
+  if (/\bM\.?TECH\b/.test(upper)) return "M.Tech";
+  if (/\bB\.?TECH\b/.test(upper)) return "B.Tech";
+  if (/\bDBA\b/.test(upper)) return "DBA";
+  if (/\bDCS\b/.test(upper)) return "DCS";
+  if (/\bMSW\b/.test(upper)) return "MSW";
+  if (/\bBLIS\b/.test(upper)) return "BLIS";
+  if (/\bMLIS\b/.test(upper)) return "MLIS";
+  if (/\bBMS\b/.test(upper)) return "BMS";
+  if (/\bLLM\b/.test(upper)) return "LLM";
+  if (/\bPGDM\b/.test(upper)) return "PGDM";
+  if (/\bDIPLOMA\b/.test(upper)) return "Diploma";
+  if (/\bMAJMC\b|\bMA\b|MASTER OF ARTS/.test(upper)) return "MA";
+  if (/\bBAJMC\b|\bBA\b|BACHELOR OF ARTS/.test(upper)) return "BA";
+  if (/\bCERTIFICAT/.test(upper)) return "Certification";
+  return courseName.trim() || "Degree";
 }
 
 export function extractSpecializationToken(courseName: string, specList: any[] = []): string {

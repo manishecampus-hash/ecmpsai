@@ -1,6 +1,7 @@
 // University pairs shown on /compare — the hero showcase and the comparison cards both read from here.
-// The global pairs reuse the facts already in data/comparisons.ts and the /compare/result fees.
-// TODO: Indian university fees are indicative full-program Online MBA fees — replace with figures from the API when available.
+// All fees are full-programme fees in INR, taken from the university data on our website:
+// the course fee in the universities API (Online MBA for Indian universities, DBA for global ones);
+// EIMT, LSMT and Birchwood have no course entry there, so their fee is the one on /lp/online-dba (lp-fee-data.ts).
 
 export interface CompareUniversity {
   name: string;
@@ -44,7 +45,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Cham, Switzerland",
       established: 1987,
       approvals: "ACBSP • EURASHE",
-      fee: "₹4.5L – ₹6.2L",
+      fee: "₹4,00,000",
       duration: "36 months",
     },
   },
@@ -60,7 +61,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Geneva, Switzerland",
       established: 2012,
       approvals: "ACBSP • EduQua",
-      fee: "€5,000 – €7,000",
+      fee: "₹7,50,000",
       duration: "36 months",
     },
     b: {
@@ -70,8 +71,8 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Paris, France",
       established: 1986,
       approvals: "Qualiopi • French State",
-      fee: "€6,000 – €8,000",
-      duration: "36 months",
+      fee: "₹7,15,000",
+      duration: "24 months",
     },
   },
   {
@@ -86,8 +87,8 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "California, USA",
       established: 1901,
       approvals: "WASC • AACSB Member",
-      fee: "$7,000 – $9,000",
-      duration: "24–36 months",
+      fee: "₹10,65,000",
+      duration: "27 months",
     },
     b: {
       name: "Edgewood University",
@@ -96,8 +97,8 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Madison, Wisconsin, USA",
       established: 1927,
       approvals: "HLC Accredited",
-      fee: "$6,500 – $8,500",
-      duration: "12–24 months",
+      fee: "₹9,50,000",
+      duration: "24 months",
     },
   },
   {
@@ -111,7 +112,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "London, United Kingdom",
       established: 2001,
       approvals: "UK Framework • WES",
-      fee: "£4,500 – £6,500",
+      fee: "₹4,00,000",
       duration: "24–36 months",
     },
     b: {
@@ -120,7 +121,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Orlando, Florida, USA",
       established: 2002,
       approvals: "Florida Licensed • WES",
-      fee: "$5,500 – $7,500",
+      fee: "₹5,00,000",
       duration: "24–36 months",
     },
   },
@@ -136,7 +137,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Noida, Uttar Pradesh",
       established: 2005,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,99,000",
+      fee: "₹2,07,000",
       duration: "2 years",
     },
     b: {
@@ -146,7 +147,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Jaipur, Rajasthan",
       established: 2011,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,75,000",
+      fee: "₹1,84,000",
       duration: "2 years",
     },
   },
@@ -162,7 +163,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Mohali, Punjab",
       established: 2012,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,65,000",
+      fee: "₹2,32,000",
       duration: "2 years",
     },
     b: {
@@ -172,7 +173,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Mathura, Uttar Pradesh",
       established: 2010,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,40,000",
+      fee: "₹97,000",
       duration: "2 years",
     },
   },
@@ -188,7 +189,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Bengaluru, Karnataka",
       established: 2009,
       approvals: "UGC-DEB • NAAC A++",
-      fee: "₹1,96,000",
+      fee: "₹1,60,000",
       duration: "2 years",
     },
     b: {
@@ -198,7 +199,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Greater Noida, Uttar Pradesh",
       established: 2009,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,40,000",
+      fee: "₹1,50,000",
       duration: "2 years",
     },
   },
@@ -214,7 +215,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Greater Noida, Uttar Pradesh",
       established: 2011,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,20,000",
+      fee: "₹80,200",
       duration: "2 years",
     },
     b: {
@@ -224,7 +225,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Dehradun, Uttarakhand",
       established: 2013,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,24,000",
+      fee: "₹1,40,000",
       duration: "2 years",
     },
   },
@@ -240,7 +241,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Solan, Himachal Pradesh",
       established: 2009,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,60,000",
+      fee: "₹1,30,000",
       duration: "2 years",
     },
     b: {
@@ -250,7 +251,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Aligarh, Uttar Pradesh",
       established: 2006,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹90,000",
+      fee: "₹67,000",
       duration: "2 years",
     },
   },
@@ -266,7 +267,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Gangtok, Sikkim",
       established: 1995,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,10,000",
+      fee: "₹1,20,000",
       duration: "2 years",
     },
     b: {
@@ -275,7 +276,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Jaipur, Rajasthan",
       established: 2012,
       approvals: "UGC • NAAC A+",
-      fee: "₹1,10,000",
+      fee: "₹1,50,000",
       duration: "2 years",
     },
   },
@@ -291,7 +292,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Mathura, Uttar Pradesh",
       established: 2010,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,40,000",
+      fee: "₹97,000",
       duration: "2 years",
     },
     b: {
@@ -301,7 +302,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Jaipur, Rajasthan",
       established: 2011,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,75,000",
+      fee: "₹1,84,000",
       duration: "2 years",
     },
   },
@@ -317,7 +318,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Noida, Uttar Pradesh",
       established: 2005,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,99,000",
+      fee: "₹2,07,000",
       duration: "2 years",
     },
     b: {
@@ -327,7 +328,7 @@ export const COMPARE_PAIRS: ComparePair[] = [
       location: "Mathura, Uttar Pradesh",
       established: 2010,
       approvals: "UGC-DEB • NAAC A+",
-      fee: "₹1,40,000",
+      fee: "₹97,000",
       duration: "2 years",
     },
   },

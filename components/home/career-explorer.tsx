@@ -261,20 +261,24 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
                     aria-controls="career-path-panel"
                     onClick={() => select(index)}
                     className={`relative flex max-w-[168px] flex-shrink-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors sm:max-w-none sm:gap-3 sm:px-3 sm:py-2.5 ${
-                      selected ? "border-red-200 text-gray-900" : "border-gray-200 bg-white/70 text-gray-600 hover:text-gray-900"
+                      selected
+                        ? "border-red-500 text-gray-900 shadow-[0_4px_12px_-4px_rgba(220,38,38,0.35)] ring-1 ring-red-500/30"
+                        : "border-gray-200 bg-white/70 text-gray-600 hover:text-gray-900"
                     }`}
                   >
                     {selected && (
                       <motion.span
                         layoutId="career-active-strip"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-xl bg-red-50"
+                        className="absolute inset-0 rounded-[11px] bg-red-50"
                       />
                     )}
                     <span className={`relative h-7 w-7 flex-shrink-0 overflow-hidden rounded-lg border sm:h-9 sm:w-9 ${c.bg} ${c.border}`}>
                       <Image src={item.image} alt="" fill unoptimized className="object-contain p-1 sm:p-1.5" />
                     </span>
-                    <span className="relative min-w-0 truncate whitespace-nowrap text-[13px] font-semibold sm:text-sm">{item.title}</span>
+                    <span className={`relative min-w-0 truncate whitespace-nowrap text-[13px] sm:text-sm ${selected ? "font-bold text-red-700" : "font-semibold"}`}>
+                      {item.title}
+                    </span>
                     {selected && autoplay && <span key={cycle} aria-hidden className={COUNTDOWN_BAR} />}
                   </button>
                 );
@@ -422,7 +426,7 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
             </div>
 
             {/* Main showcase */}
-            <div className="relative grid flex-1 items-center gap-8 px-5 py-8 sm:px-10 md:grid-cols-[1fr_minmax(220px,260px)] md:gap-10 md:py-6 lg:grid-cols-1 lg:py-4 xl:grid-cols-[1fr_minmax(200px,230px)]">
+            <div className="relative grid flex-1 items-center gap-3 px-5 py-5 sm:gap-8 sm:px-10 sm:py-8 md:grid-cols-[1fr_minmax(220px,260px)] md:gap-10 md:py-6 lg:grid-cols-1 lg:py-4 xl:grid-cols-[1fr_minmax(200px,230px)]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={current.id}
@@ -438,10 +442,10 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
                     <p className="mt-3 max-w-md text-[15px] leading-relaxed text-gray-600 sm:text-base">{current.description}</p>
                   )}
 
-                  <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-5 sm:justify-start sm:gap-y-8 lg:mt-4 lg:gap-y-5">
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-3 sm:mt-6 sm:justify-start sm:gap-x-3 sm:gap-y-8 lg:mt-4 lg:gap-y-5">
                     {current.package && (
-                      <div className="order-1 inline-flex min-w-0 items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50/70 py-2 pl-2 pr-3 sm:gap-3 sm:py-2.5 sm:pl-2.5 sm:pr-5 lg:py-2">
-                        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm sm:h-10 sm:w-10">
+                      <div className="order-1 inline-flex min-w-0 items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50/70 py-1.5 pl-1.5 pr-3 sm:gap-3 sm:py-2.5 sm:pl-2.5 sm:pr-5 lg:py-2">
+                        <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm sm:h-10 sm:w-10">
                           <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                         </span>
                         <span className="min-w-0">
@@ -452,27 +456,28 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
                     )}
                     {/* Line break after the salary, from sm up */}
                     {current.package && <span aria-hidden className="order-2 hidden h-0 basis-full sm:block" />}
-                    <div className="order-4 flex basis-full justify-center sm:order-3 sm:basis-auto sm:justify-start">
+                    {/* On phones the CTA is compact and sits beside the salary, where "Next role" used to be */}
+                    <div className="order-3 flex flex-shrink-0">
                       <button
                         type="button"
                         onClick={(e) => handleExplore(e, current.ctaUrl)}
                         aria-label={`${current.ctaText || "Explore"} programs for ${current.title}`}
-                        className="group inline-flex items-center gap-2 rounded-full bg-red-600 py-3 pl-6 pr-2 text-sm font-semibold text-white shadow-lg shadow-red-600/25 transition hover:bg-red-700 active:scale-[0.98]"
+                        className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-600 py-1.5 pl-3.5 pr-1.5 text-xs font-semibold text-white shadow-md shadow-red-600/25 transition hover:bg-red-700 active:scale-[0.98] sm:gap-2 sm:py-3 sm:pl-6 sm:pr-2 sm:text-sm sm:shadow-lg"
                       >
                         {current.ctaText || "Explore"} programs
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:translate-x-0.5">
-                          <ArrowRight className="h-4 w-4" />
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:translate-x-0.5 sm:h-8 sm:w-8">
+                          <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </span>
                       </button>
                     </div>
+                    {/* "Next role" is desktop/tablet only — on phones the chip strip above already does this */}
                     {total > 1 && (
                       <button
                         type="button"
                         onClick={() => select(active + 1)}
-                        className="order-3 inline-flex flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 sm:order-4 sm:gap-1.5 sm:border-transparent sm:bg-transparent sm:px-4 sm:py-3 sm:shadow-none sm:hover:border-transparent sm:hover:bg-gray-100 sm:hover:text-gray-900"
+                        className="order-4 hidden flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 hover:text-gray-900 sm:inline-flex"
                       >
-                        {/* Very small phones (under 360px) show just the arrow so it stays beside the salary */}
-                        <span className="max-[359px]:sr-only">Next role</span>
+                        Next role
                         <ChevronRight className="h-4 w-4" />
                       </button>
                     )}
@@ -483,7 +488,7 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
               {/* Orbit artwork — CSS-only transforms, so it stays smooth and costs almost nothing.
                   It lives outside the per-role animation so the orbit keeps turning when the role changes.
                   Hidden on small laptops, where the panel beside the list is too narrow for it and the text. */}
-              <div aria-hidden className="relative order-1 mx-auto my-5 aspect-square w-[220px] sm:w-[260px] md:order-2 md:my-0 md:w-full md:max-w-[260px] lg:hidden xl:block xl:max-w-[230px]">
+              <div aria-hidden className="relative order-1 mx-auto my-1 aspect-square w-[150px] sm:my-5 sm:w-[260px] md:order-2 md:my-0 md:w-full md:max-w-[260px] lg:hidden xl:block xl:max-w-[230px]">
                 {/* Soft glow in the role's colour */}
                 <span className={`absolute inset-[10%] rounded-full opacity-80 blur-2xl transition-colors duration-500 ${colors.bg}`} />
                 {/* Sweeping red arc */}
@@ -498,8 +503,8 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
                       const role = items[(active + i + 1) % total];
                       return (
                         <span key={spot} className={`absolute -translate-x-1/2 -translate-y-1/2 ${spot}`}>
-                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md shadow-gray-900/10 ring-1 ring-gray-100 animate-[spin_36s_linear_infinite_reverse]">
-                            <Image src={role.image} alt="" width={26} height={26} unoptimized className="h-[26px] w-[26px] object-contain" />
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-md shadow-gray-900/10 ring-1 ring-gray-100 animate-[spin_36s_linear_infinite_reverse] sm:h-11 sm:w-11">
+                            <Image src={role.image} alt="" width={26} height={26} unoptimized className="h-[18px] w-[18px] object-contain sm:h-[26px] sm:w-[26px]" />
                           </span>
                         </span>
                       );
@@ -514,7 +519,7 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
 
                 {/* Selected role, floating in the centre */}
                 <motion.div
-                  animate={{ y: [0, -8, 0] }}
+                  animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   className={`absolute inset-[29%] overflow-hidden rounded-[32%] border-2 bg-white shadow-xl shadow-gray-900/10 transition-colors duration-500 ${colors.border}`}
                 >
@@ -534,7 +539,7 @@ const CareerExplorer: React.FC<CareerExplorerProps> = ({ jobRoles, title }) => {
                         width={72}
                         height={72}
                         unoptimized
-                        className="h-14 w-14 object-contain sm:h-[72px] sm:w-[72px]"
+                        className="h-10 w-10 object-contain sm:h-[72px] sm:w-[72px]"
                       />
                     </motion.span>
                   </AnimatePresence>

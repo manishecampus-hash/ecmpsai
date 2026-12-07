@@ -9,7 +9,7 @@ import {
   useReducedMotion,
   type Variants,
 } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin, ShieldCheck } from "lucide-react";
 import { COMPARE_PAIRS, type CompareUniversity } from "@/data/compare-pairs";
 import UniLogo from "./uni-logo";
 import { useCompareHref } from "./compare-link";
@@ -68,26 +68,31 @@ function UniCard({ uni }: { uni: CompareUniversity }) {
   return (
     <motion.div
       variants={cardMotion}
-      className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-white to-slate-50 p-4 shadow-[inset_0_1px_0_#fff,0_28px_60px_-30px_rgba(0,0,0,0.9)] transition-transform duration-300 hover:-translate-y-1 sm:p-5"
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-white to-slate-50 p-3 shadow-[inset_0_1px_0_#fff,0_28px_60px_-30px_rgba(0,0,0,0.9)] transition-transform duration-300 hover:-translate-y-1 sm:p-5"
     >
       <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-red-600" />
-      <UniLogo uni={uni} className="h-12 w-full max-w-[150px]" />
-      <p className="mt-3 line-clamp-2 min-h-[2.5rem] text-sm font-bold leading-tight text-slate-900 sm:min-h-[2.75rem] sm:text-base">
+      <UniLogo uni={uni} className="h-10 w-full max-w-[150px] sm:h-12" />
+      <p className="mt-2.5 line-clamp-2 min-h-[2.25rem] text-[13px] font-bold leading-tight text-slate-900 sm:mt-3 sm:min-h-[2.75rem] sm:text-base">
         {uni.name}
       </p>
-      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+      <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500 sm:text-xs">
         <MapPin className="h-3 w-3 flex-shrink-0 text-red-600" aria-hidden />
         <span className="truncate">{uni.location}</span>
       </p>
-      <dl className="mt-4 divide-y divide-slate-100 border-t border-slate-100 text-xs sm:text-[13px]">
+      {/* Phones: approvals sit under the location so every row below fits on one line */}
+      <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-slate-700 sm:hidden">
+        <ShieldCheck className="h-3 w-3 flex-shrink-0 text-emerald-600" aria-hidden />
+        <span className="truncate" title={uni.approvals}>{uni.approvals}</span>
+      </p>
+      <dl className="mt-2.5 divide-y divide-slate-100 border-t border-slate-100 text-[11.5px] sm:mt-4 sm:text-[13px]">
         {ROWS.map(([label, key]) => (
           <motion.div
             key={key}
             variants={rowMotion}
-            className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+            className={`items-center justify-between gap-2 py-1.5 sm:gap-3 sm:py-2 ${key === "approvals" ? "hidden sm:flex" : "flex"}`}
           >
-            <dt className="text-slate-500">{label}</dt>
-            <dd className="font-semibold text-slate-900 sm:text-right">
+            <dt className="flex-shrink-0 text-slate-500">{label}</dt>
+            <dd className={`text-right font-semibold text-slate-900 ${key === "approvals" ? "" : "whitespace-nowrap"}`}>
               {uni[key]}
             </dd>
           </motion.div>

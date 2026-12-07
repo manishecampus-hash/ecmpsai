@@ -147,10 +147,25 @@ export function LpMbaFeeStructure({
   plans,
   formCourses,
   tone = "white",
+  heading = "Online MBA *Fee Structure*",
+  description = "Choose a university to see its one-time, annual and semester-wise fee.",
+  selectTitle,
+  selectLabel = "Online MBA fee by university",
+  cardTitles,
+  showPlanName = true,
 }: {
   plans: MbaFeePlan[];
   formCourses?: string[];
   tone?: "white" | "muted";
+  heading?: string;
+  description?: string;
+  /** Caption above the dropdown (defaults to "Select University") */
+  selectTitle?: string;
+  selectLabel?: string;
+  /** Rename the three cards (e.g. "Total Programme Fee" instead of "One-Time Payment") */
+  cardTitles?: Partial<Record<CardKey, string>>;
+  /** Line under the dropdown with the selected plan's name & location (off when the dropdown already says it) */
+  showPlanName?: boolean;
 }) {
   const [activeId, setActiveId] = useState(plans[0]?.id);
   const plan = plans.find((p) => p.id === activeId) ?? plans[0];
@@ -169,27 +184,31 @@ export function LpMbaFeeStructure({
             <IndianRupee className="h-3.5 w-3.5" /> Transparent Fees
           </>
         }
-        heading="Online MBA *Fee Structure*"
-        description="Choose a university to see its one-time, annual and semester-wise fee."
+        heading={heading}
+        description={description}
         descriptionClassName="text-[clamp(13px,3.2vw,15px)]"
       />
 
-      <UniversitySelect plans={plans} value={plan.id} onChange={setActiveId} label="Online MBA fee by university" />
+      <UniversitySelect plans={plans} value={plan.id} onChange={setActiveId} label={selectLabel} title={selectTitle} />
 
-      <p className="mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm font-semibold text-slate-600 sm:mb-8">
-        <span className="text-base font-extrabold text-slate-900">{plan.name}</span>
-        {plan.location && (
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-red-500" /> {plan.location}
-          </span>
-        )}
-      </p>
+      {showPlanName ? (
+        <p className="mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm font-semibold text-slate-600 sm:mb-8">
+          <span className="text-base font-extrabold text-slate-900">{plan.name}</span>
+          {plan.location && (
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-red-500" /> {plan.location}
+            </span>
+          )}
+        </p>
+      ) : (
+        <div aria-hidden className="h-2 sm:h-3" />
+      )}
 
       <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3 lg:gap-6">
         {CARDS.map((c, i) => (
           <FeeCard
             key={c.key}
-            title={c.title}
+            title={cardTitles?.[c.key] ?? c.title}
             tone={c.tone}
             option={plan[c.key]}
             best={bestKey === c.key}

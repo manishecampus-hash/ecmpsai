@@ -348,10 +348,12 @@ export function MbaAdmissionJourney({
   steps,
   description,
   tone = "white",
+  heading = "Online MBA *Admission Process*",
 }: {
   steps: { title: string; description: string }[];
   description?: string;
   tone?: "white" | "muted";
+  heading?: string;
 }) {
   const list = steps.filter((s) => s && s.title);
   if (list.length === 0) return null;
@@ -359,7 +361,7 @@ export function MbaAdmissionJourney({
   return (
     <LpSection tone={tone}>
       <LpHeading
-        heading="Online MBA *Admission Process*"
+        heading={heading}
         description={description || "Simple steps from choosing a university to receiving your offer letter."}
       />
       {/* Numbered timeline — vertical on phones/tablets, horizontal on desktop. No boxes. */}

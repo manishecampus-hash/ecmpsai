@@ -36,6 +36,8 @@ import LpWhyEcampus from "./lp-why-ecampus";
 import { DBA_FEE_PLANS } from "./lp-fee-data";
 import LpMbaFeeStructure from "./lp-mba-fee-structure";
 import { MBA_FEE_PLANS } from "./lp-mba-fee-data";
+import { GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
+import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS } from "./gla-online-data";
 
 export interface LandingPageData {
   id?: string;
@@ -67,13 +69,17 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   // Extra MBA-specific sections (never rendered on the DBA page)
   const isMba = !isDba && /mba/i.test(data.slug || data.name || "");
   const mba = isMba ? mbaCourse || null : null;
+  // GLA University Online page: inline hero form + static programmes, numbers and fee sections
+  const isGla = !isDba && !isMba && /gla/i.test(data.slug || data.name || "");
   // DBA / MBA pages: the form dropdowns list the programme's specialisations instead of all courses
   // Any other landing page (e.g. one added from the admin panel) gets the list matching its slug / name
   const formCourses = isDba
     ? DBA_SPECIALISATIONS
     : isMba
       ? MBA_SPECIALISATIONS
-      : getFormCourses(data.slug) ?? getFormCourses(data.name);
+      : isGla
+        ? undefined // GLA: no override, so every form uses DEFAULT_FORM_COURSES ("Select Course")
+        : getFormCourses(data.slug) ?? getFormCourses(data.name);
 
   // Frontend content overrides for the DBA page (until they're updated in the CMS)
   const hero = data.hero && isDba
@@ -90,7 +96,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           trustLabel: "UGC-DEB Approved",
           secondaryCtaText: undefined, // no "View Universities" button
         }
-      : data.hero;
+      : data.hero && isGla
+        ? {
+            ...data.hero,
+            trustLabel: "UGC-Entitled Degrees",
+            secondaryCtaText: undefined, // the inline form takes the right-hand side
+          }
+        : data.hero;
   const experience = data.slug === "online-dba" && data.experience
     ? { ...data.experience, sectionHeading: "Make Your Experience *Worth It*" }
     : isMba && data.experience
@@ -160,7 +172,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
     const plan = MBA_FEE_PLANS.find((p) => p.slug === uniSlug(u.slug));
     return plan ? [{ ...plan, logo: u.logoUrl || plan.logo }] : [];
   });
-  const hasMedia = (isDba || isMba) && (media?.length ?? 0) > 0;
+  const hasMedia = (isDba || isMba || isGla) && (media?.length ?? 0) > 0;
 
   // MBA page: CMS FAQs first, then the course FAQs (no duplicates)
   const faqSection = isMba && mba?.details?.supportDesk?.faqs?.length
@@ -183,7 +195,15 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         promptText: "Not sure which MBA fits your goals?",
         promptCta: "Talk to an MBA Counsellor",
       }
-    : undefined;
+    : isGla
+      ? {
+          leadSubtitle: "Programme length",
+          otherSubtitle: "Fee overview",
+          otherShort: "Tuition",
+          promptText: "Not sure which GLA Online programme fits your goals?",
+          promptCta: "Talk to a Counsellor",
+        }
+      : undefined;
 
   // In-page navigation — same sticky sub-header as the university pages.
   // Only sections that actually render on this page are listed.
@@ -191,7 +211,20 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   const hasFaq = Boolean(faqSection && (faqSection.faqs?.length ?? 0) > 0);
   const hasPartners = Boolean(globalPartners?.logos && globalPartners.logos.length > 0);
   const subHeaderItems = (
-    isMba
+    isGla
+      ? [
+          data.highlights && { id: "lp-compare", label: "Key Highlights" },
+          { id: "programs", label: "Programs" },
+          { id: "lp-rankings", label: "Rankings" },
+          { id: "lp-fees", label: "Fees" },
+          { id: "lp-admission", label: "Admission" },
+          { id: "lp-why-ecampus", label: "Why eCampus" },
+          hasCounsellors && { id: "lp-counsellors", label: "Counsellors" },
+          (data.placementPartners?.logos?.length ?? 0) > 0 && { id: "lp-placements", label: "Placements" },
+          hasMedia && { id: "lp-media", label: "Media" },
+          hasFaq && { id: "lp-faq", label: "FAQs" },
+        ]
+      : isMba
       ? [
           hasPartners && { id: "lp-partners", label: "Partners" },
           mba && { id: "lp-overview", label: "Overview" },
@@ -223,7 +256,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
 
   return (
     // MBA & DBA pages: every popup (Apply, Download Brochure) uses the same look as the hero form; other pages keep the default
-    <ApplyFormStyleProvider value={isDba || isMba ? "lp" : "default"} courses={formCourses}>
+    <ApplyFormStyleProvider value={isDba || isMba || isGla ? "lp" : "default"} courses={formCourses}>
       <style>{LP_REVEAL_CSS}</style>
 
       {/* Preview Bar Banner if in preview mode */}
@@ -244,8 +277,8 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         <LandingPageHero
           hero={hero}
           formCourses={formCourses}
-          aside={isMba || isDba ? <MbaHeroForm courses={formCourses} compact={isDba} /> : undefined}
-          compact={isDba}
+          aside={isMba || isDba || isGla ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla} /> : undefined}
+          compact={isDba || isMba || isGla}
         />
       )}
 
@@ -289,12 +322,46 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
 
       {/* 4. Universities — MBA page lists the Online MBA universities; others keep the DBA list */}
       <div id="programs" className="scroll-mt-28">
-        {isMba && mbaUniversities.length > 0 ? (
+        {isGla ? (
+          <GlaPrograms />
+        ) : isMba && mbaUniversities.length > 0 ? (
           <MbaUniversities universities={mbaUniversities} />
         ) : (
           <UniversityPrograms formCourses={formCourses} />
         )}
       </div>
+
+      {/* GLA: numbers that matter + programme-wise fee structure */}
+      {isGla && (
+        <>
+          <div id="lp-numbers" className="scroll-mt-28">
+            <GlaNumbers />
+          </div>
+          <div id="lp-rankings" className="scroll-mt-28">
+            <GlaRankings />
+          </div>
+          <div id="lp-fees" className="scroll-mt-28">
+            <LpMbaFeeStructure
+              plans={GLA_FEE_PLANS}
+              formCourses={formCourses}
+              heading="GLA Online *Fee Structure*"
+              description="Choose a programme to see its total, yearly and semester-wise fee."
+              selectTitle="Select Programme"
+              selectLabel="GLA Online fee by programme"
+              cardTitles={GLA_FEE_CARD_TITLES}
+              showPlanName={false}
+              tone="muted"
+            />
+          </div>
+          <div id="lp-admission" className="scroll-mt-28">
+            <MbaAdmissionJourney
+              steps={GLA_ADMISSION_STEPS}
+              heading="GLA Online *Admission Process*"
+              description="Begin your journey in 5 simple steps."
+            />
+          </div>
+        </>
+      )}
 
       {/* DBA: fee structure (with / without immersion) right after the universities */}
       {feePlans.length > 0 && (
@@ -368,9 +435,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       )}
 
       {/* MBA & DBA: Why eCampus — benefits of applying through eCampus (programme-specific copy) */}
-      {(isDba || isMba) && (
+      {(isDba || isMba || isGla) && (
         <div id="lp-why-ecampus" className="scroll-mt-28">
-          <LpWhyEcampus program={isDba ? "dba" : "mba"} />
+          <LpWhyEcampus program={isDba ? "dba" : isGla ? "gla" : "mba"} />
         </div>
       )}
 
@@ -390,7 +457,17 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       )}
 
       {/* 8. Top Placement Partners (Dynamic from Admin) — not shown on the DBA page */}
-      {!isDba && data.placementPartners?.logos && data.placementPartners.logos.length > 0 && (
+      {/* GLA: own layout with the GLA placement figures; same CMS recruiter logos */}
+      {isGla && data.placementPartners?.logos && data.placementPartners.logos.length > 0 && (
+        <div id="lp-placements" className="scroll-mt-28">
+          <GlaPlacements
+            logos={data.placementPartners.logos}
+            heading={data.placementPartners.sectionHeading}
+            description={data.placementPartners.sectionDescription}
+          />
+        </div>
+      )}
+      {!isDba && !isGla && data.placementPartners?.logos && data.placementPartners.logos.length > 0 && (
         <LandingPagePlacementPartners placementPartners={data.placementPartners} />
       )}
 

@@ -23,6 +23,8 @@ export interface MbaFeePlan {
   slug: string;
   label: string;
   name: string;
+  /** Short code shown in the dropdown when there's no logo (e.g. "MBA") */
+  code?: string;
   logo?: string;
   location?: string;
   tabNote?: string;

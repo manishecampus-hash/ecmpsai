@@ -46,7 +46,7 @@ interface WhyEcampusCopy {
   cta: string;
 }
 
-const COPY: Record<"dba" | "mba", WhyEcampusCopy> = {
+const COPY: Record<"dba" | "mba" | "gla", WhyEcampusCopy> = {
   dba: {
     heading: "Why Pursue Your DBA with *eCampus*?",
     description: "More than an admission desk. We stay with you from choosing a university to the day you become 'Dr.'",
@@ -89,6 +89,27 @@ const COPY: Record<"dba" | "mba", WhyEcampusCopy> = {
     ctaPoints: ["Free career counselling", "Personalised shortlist", "No obligation"],
     cta: "Talk to an MBA Expert",
   },
+  gla: {
+    heading: "Why Choose GLA Online with *eCampus*?",
+    description: "Compare, choose and enrol in the right GLA University Online programme, with expert help at every step.",
+    stats: [
+      { end: 5, label: "Online UG & PG programmes" },
+      { end: 10, prefix: "₹", suffix: "K", label: "Semester fee starts at" },
+      { end: 0, prefix: "₹", label: "Counselling fee" },
+      { end: 100, suffix: "%", label: "Online, study from anywhere" },
+    ],
+    benefits: [
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "See the duration, semester fee and total cost of every GLA Online programme in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Counsellors help you choose between BBA, BCA, B.Com, MBA and MCA based on your goals." },
+      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "We guide you through the eligibility check, documents and application, step by step." },
+      { icon: CalendarCheck2, accent: "violet", title: "Easy EMI Options", text: "Pay your fee in simple monthly instalments, so cost never delays your degree." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume building, interview preparation and access to the university's placement assistance." },
+      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
+    ],
+    ctaTitle: "Not sure which GLA Online programme is right for you?",
+    ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
+    cta: "Talk to a GLA Expert",
+  },
 };
 
 const WHY_CSS = `
@@ -99,7 +120,7 @@ const WHY_CSS = `
   @media (prefers-reduced-motion: reduce) { .lp-why-card:hover .lp-why-icon, .lp-why-cta-sheen { animation: none; } }
 `;
 
-export function LpWhyEcampus({ program }: { program: "dba" | "mba" }) {
+export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" }) {
   const c = COPY[program];
 
   return (

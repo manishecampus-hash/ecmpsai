@@ -113,13 +113,18 @@ export function LogoMarquee({
   logos,
   speed = 30,
   size = "md",
+  showNames = false,
 }: {
   logos: { logo: string; name?: string }[];
   speed?: number;
   size?: "sm" | "md";
+  /** Show each logo's name underneath it (taller tiles) */
+  showNames?: boolean;
 }) {
-  const tile = size === "sm" ? "h-16 w-32 sm:h-[72px] sm:w-36" : "h-20 w-40 sm:h-24 sm:w-48";
-  const img = size === "sm" ? "max-h-9 sm:max-h-10" : "max-h-12 sm:max-h-14";
+  const tile = showNames
+    ? "h-36 w-44 flex-col gap-3 py-4 sm:h-40 sm:w-52"
+    : size === "sm" ? "h-16 w-32 sm:h-[72px] sm:w-36" : "h-20 w-40 sm:h-24 sm:w-48";
+  const img = showNames ? "max-h-16 sm:max-h-[72px]" : size === "sm" ? "max-h-9 sm:max-h-10" : "max-h-12 sm:max-h-14";
   const base = logos.length < 6 ? [...logos, ...logos, ...logos] : logos;
   // Edge fade. Safari needs the -webkit- mask and its own compositing layer,
   // otherwise the moving strip inside the mask may not repaint.
@@ -147,6 +152,11 @@ export function LogoMarquee({
                   height={64}
                   className={`h-auto w-auto max-w-full object-contain ${img}`}
                 />
+                {showNames && p.name && (
+                  <span className="text-center text-[12.5px] font-semibold leading-tight text-slate-700 sm:text-[13px]">
+                    {p.name}
+                  </span>
+                )}
               </div>
             ))}
           </div>

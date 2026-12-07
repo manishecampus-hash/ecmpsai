@@ -124,10 +124,11 @@ export default async function DynamicLandingPage({
 
   const isMba = /mba/i.test(slug);
   const isDba = /dba/i.test(slug);
+  const isGla = /gla/i.test(slug);
   const [data, mbaCourse, media] = await Promise.all([
     fetchLandingPage(slug, isPreview),
     isMba ? fetchMbaCourse() : Promise.resolve(null),
-    isMba || isDba ? fetchMedia() : Promise.resolve([] as MediaArticle[]),
+    isMba || isDba || isGla ? fetchMedia() : Promise.resolve([] as MediaArticle[]),
   ]);
 
   if (!data) {

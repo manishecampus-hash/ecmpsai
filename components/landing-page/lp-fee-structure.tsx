@@ -31,7 +31,7 @@ const CARD =
 const cleanAmount = (v: string) => v.replace(/\/-|\*/g, "").trim();
 
 /** What the university dropdown needs from a plan — shared by the DBA and MBA fee sections */
-export type SelectableUni = Pick<FeePlan, "id" | "label" | "logo" | "tabNote"> & { immersion?: unknown };
+export type SelectableUni = Pick<FeePlan, "id" | "label" | "logo" | "tabNote"> & { immersion?: unknown; code?: string };
 
 /** University logo (or initial) — used in the dropdown trigger and its options */
 function UniLogo({ plan, size = "md" }: { plan: SelectableUni; size?: "sm" | "md" }) {
@@ -41,6 +41,10 @@ function UniLogo({ plan, size = "md" }: { plan: SelectableUni; size?: "sm" | "md
       {plan.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={plan.logo} alt="" loading="lazy" className="max-h-full w-full object-contain" />
+      ) : plan.code ? (
+        <span className="flex h-8 w-full items-center justify-center rounded-lg bg-red-50 px-1 text-[12px] font-extrabold tracking-tight text-red-700 ring-1 ring-red-100">
+          {plan.code}
+        </span>
       ) : (
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-sm font-black text-slate-700 ring-1 ring-slate-200">
           {plan.label.charAt(0)}
@@ -68,11 +72,14 @@ export function UniversitySelect({
   value,
   onChange,
   label,
+  title = "Select University",
 }: {
   plans: SelectableUni[];
   value: string;
   onChange: (id: string) => void;
   label: string;
+  /** Small caption above the dropdown */
+  title?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
@@ -138,7 +145,7 @@ export function UniversitySelect({
   return (
     <div ref={rootRef} className="relative z-30 mx-auto mb-5 w-full max-w-md sm:mb-6">
       <p id={`${baseId}-label`} className="mb-1.5 text-center text-xs font-bold uppercase tracking-wider text-slate-500">
-        Select University
+        {title}
       </p>
 
       <button

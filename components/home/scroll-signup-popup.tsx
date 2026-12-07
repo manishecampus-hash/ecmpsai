@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { ArrowRight, CheckCircle2, Compass, Headset, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Gift, Headset, X } from "lucide-react";
 import { ApplyNowModal } from "@/components/form/apply-now-modal";
 
 /**
@@ -11,7 +11,8 @@ import { ApplyNowModal } from "@/components/form/apply-now-modal";
  * Opens only once per browser (remembered in localStorage, so not again on refresh / new tabs) —
  * after 1 minute on a page or when the visitor tries to leave (exit intent), whichever comes first.
  * Not shown to signed-in users, and it waits while another popup is open.
- * "Sign Up Free" opens the site's existing signup modal; "Talk to a Program Expert" opens the lead form.
+ * "Check My Scholarship Eligibility" opens the site's existing signup modal; "Get Free Admission
+ * Counselling" opens the lead form.
  */
 
 const SEEN_KEY = "ecampus_scroll_signup_seen";
@@ -23,9 +24,9 @@ const RETRY_MS = 2000;
 const HIDDEN_PATHS = ["/login", "/signup", "/verify-phone", "/ai-call"];
 
 const POINTS = [
-  "Free 1:1 guidance from Program Experts",
-  "A university shortlist that fits your goals & budget",
-  "Scholarships up to ₹10,000* on enrolment",
+  "Check your scholarship eligibility",
+  "Compare top universities & course fees",
+  "Get FREE 1:1 admission guidance",
 ];
 
 const ADVISORS = [
@@ -175,7 +176,7 @@ export default function ScrollSignupPopup() {
                   <span aria-hidden className="ssp-ring absolute inset-0 rounded-full bg-red-200/70" />
                   <span aria-hidden className="ssp-ring-late absolute inset-0 rounded-full bg-red-200/70" />
                   <span className="ssp-bob relative flex h-[72px] w-[72px] items-center justify-center rounded-full bg-white text-red-600 shadow-[0_14px_30px_-12px_rgba(220,38,38,0.55)] ring-1 ring-red-100">
-                    <Compass className="h-8 w-8" strokeWidth={1.8} />
+                    <Gift className="h-8 w-8" strokeWidth={1.8} />
                   </span>
                 </div>
 
@@ -195,7 +196,7 @@ export default function ScrollSignupPopup() {
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                       <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     </span>
-                    Program Experts online
+                    Program Experts Available
                   </span>
                 </div>
               </div>
@@ -203,12 +204,12 @@ export default function ScrollSignupPopup() {
               {/* Content */}
               <div className="px-6 pb-6 pt-5 text-center sm:px-10 sm:pb-7">
                 <h2 id="ssp-title" className="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-2xl">
-                  You&apos;ve come this far,
+                  Wait! Don&apos;t Miss Out on
                   <br />
-                  <span className="text-red-600">don&apos;t leave just yet!</span>
+                  <span className="text-red-600">Scholarships Up to ₹10,000*</span>
                 </h2>
                 <p className="mx-auto mt-2.5 max-w-[400px] text-[14.5px] leading-relaxed text-slate-600">
-                  Let our Program Experts guide you.
+                  Find the right online degree at the right price.
                 </p>
 
                 <ul className="mx-auto mt-5 max-w-[400px] space-y-2.5 text-left">
@@ -230,7 +231,7 @@ export default function ScrollSignupPopup() {
                     onClick={signUp}
                     className="group/btn flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-[15px] font-bold text-white shadow-[0_12px_26px_-12px_rgba(220,38,38,0.85)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 active:translate-y-0"
                   >
-                    Sign Up Free
+                    Check My Scholarship Eligibility
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                   </button>
                   <button
@@ -239,7 +240,7 @@ export default function ScrollSignupPopup() {
                     className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-[15px] font-bold text-slate-800 transition-colors duration-300 hover:border-slate-300 hover:bg-slate-50"
                   >
                     <Headset className="h-4 w-4 text-slate-500" />
-                    Talk to a Program Expert
+                    Talk to an Admission Expert
                   </button>
                 </div>
 

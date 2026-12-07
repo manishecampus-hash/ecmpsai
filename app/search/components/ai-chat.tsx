@@ -285,8 +285,11 @@ function AiChatBody({
   return (
     <>
       {/* Opened from AI Compare (?from=…): the chat slides in from the right. The wrapper clips the
-          off-screen part so the page never scrolls sideways; otherwise it is layout-neutral. */}
-      <div className={backHref ? "overflow-x-clip" : "contents"}>
+          off-screen part so the page never scrolls sideways; otherwise it is layout-neutral.
+          From md up it must be a real box (not display:contents): on navigation Next.js scrolls to the
+          page's first element that has a size, and a zero-size wrapper made it pick the footer below and
+          scroll the page down to it. Phones keep `contents` (their screen is locked and footer hidden). */}
+      <div className={backHref ? "overflow-x-clip" : "max-md:contents"}>
       <motion.div
         initial={backHref ? { x: "100%", opacity: 0.4 } : false}
         animate={{ x: 0, opacity: 1 }}

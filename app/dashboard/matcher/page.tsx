@@ -9,6 +9,7 @@ import AiChatPanel from "../components/ai-assist/ai-chat-panel";
 import { useAgent } from "../components/agent/agent-shell";
 import ApplyChoiceModal from "../components/applications/apply-choice-modal";
 import ApplyButton from "../components/applications/apply-button";
+import UniversityFilterDropdown from "../components/university-filter-dropdown";
 import { isAppliedTo, useAppliedKeys, type ApplyTarget } from "../components/applications/applied-store";
 import { describeAdvisorProfile } from "@/components/layout/onboarding-options";
 import { parseBudgetRange } from "@/lib/recommendations";
@@ -75,6 +76,7 @@ interface UniversityListing {
   eligibility?: string;
   ecampusAssured?: boolean;
   assuredOrder?: number | null;
+  degreeOrCertification?: "Degree" | "Certification";
 }
 
 const UNIVERSITIES: UniversityListing[] = [
@@ -452,6 +454,7 @@ const FEE_PRESETS = [
 type FilterState = {
   search: string;
   location: string;
+  university: string;
   eligibility: string | null;
   degrees: Degree[];
   specializations: Specialization[];
@@ -476,6 +479,7 @@ function matchesFilters(u: UniversityListing, f: FilterState, skip?: FacetKey) {
   )
     return false;
   if (f.location !== "Any Location" && u.location !== f.location) return false;
+  if (f.university && u.name.toLowerCase() !== f.university.toLowerCase()) return false;
   if (skip !== "eligibility" && f.eligibility && u.eligibility !== f.eligibility)
     return false;
   if (skip !== "degree" && f.degrees?.length && !f.degrees.includes(u.degree)) return false;
@@ -884,6 +888,8 @@ export default function AIDegreeMatcherPage() {
 
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("Any Location");
+  const [selectedUniversity, setSelectedUniversity] = useState("");
+  const [courseKind, setCourseKind] = useState<"Degree" | "Certification">("Degree");
   const [selectedEligibility, setSelectedEligibility] = useState<string | null>(null);
   const [degrees, setDegrees] = useState<Degree[]>([]);
   const [resumeOverride, setResumeOverride] = useState<ResumeOverrideInfo | null>(null);
@@ -1116,6 +1122,7 @@ export default function AIDegreeMatcherPage() {
     () => ({
       search,
       location,
+      university: selectedUniversity,
       eligibility: selectedEligibility,
       degrees,
       specializations,
@@ -1127,6 +1134,7 @@ export default function AIDegreeMatcherPage() {
     [
       search,
       location,
+      selectedUniversity,
       selectedEligibility,
       degrees,
       specializations,
@@ -1141,6 +1149,26 @@ export default function AIDegreeMatcherPage() {
     () => universities.filter((u) => matchesFilters(u, filterState)),
     [universities, filterState],
   );
+
+  const { degreeCount, certCount, effectiveCourseKind, kindFiltered } = useMemo(() => {
+    let deg = 0;
+    let cert = 0;
+    for (const u of filtered) {
+      if (u.degreeOrCertification === "Certification") cert += 1;
+      else deg += 1;
+    }
+    const effective: "Degree" | "Certification" =
+      courseKind === "Degree" && deg === 0 && cert > 0 ? "Certification" : courseKind;
+    const list = filtered.filter(
+      (u) => (u.degreeOrCertification === "Certification" ? "Certification" : "Degree") === effective
+    );
+    return {
+      degreeCount: deg,
+      certCount: cert,
+      effectiveCourseKind: effective,
+      kindFiltered: list,
+    };
+  }, [filtered, courseKind]);
 
   // How many results each option would give, given every *other* active filter
   const facets = useMemo(() => {
@@ -1170,7 +1198,7 @@ export default function AIDegreeMatcherPage() {
   }, [universities, availableEligibilities, availableDegrees, filterState]);
 
   const sorted = useMemo(() => {
-    const list = [...filtered];
+    const list = [...kindFiltered];
     const budget = student?.advisorProfile?.budget;
     const { min: budgetMin, max: budgetMax } = parseBudgetRange(budget);
 
@@ -1215,11 +1243,11 @@ export default function AIDegreeMatcherPage() {
       }
     });
     return list;
-  }, [filtered, sortBy, student?.advisorProfile?.budget]);
+  }, [kindFiltered, sortBy, student?.advisorProfile?.budget]);
 
   useEffect(() => {
     setPage(1);
-  }, [search, location, selectedEligibility, degrees, specializations, modes, maxFee, accreditations, features, sortBy]);
+  }, [search, location, selectedUniversity, courseKind, selectedEligibility, degrees, specializations, modes, maxFee, accreditations, features, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -1271,6 +1299,7 @@ export default function AIDegreeMatcherPage() {
 
   const handleResetFilters = () => {
     setSelectedEligibility(null);
+    setSelectedUniversity("");
     setDegrees([]);
     setSpecializations([]);
     setModes([]);
@@ -1281,6 +1310,7 @@ export default function AIDegreeMatcherPage() {
 
   const activeFilterCount =
     (selectedEligibility ? 1 : 0) +
+    (selectedUniversity ? 1 : 0) +
     degrees.length +
     specializations.length +
     modes.length +
@@ -1291,12 +1321,16 @@ export default function AIDegreeMatcherPage() {
   const handleClearAll = () => {
     handleResetFilters();
     setLocation("Any Location");
+    setSelectedUniversity("");
   };
 
   // Removable chips summarising every active filter, shown above the results
   const activeChips: { key: string; label: string; onRemove: () => void }[] = [
     ...(location !== "Any Location"
       ? [{ key: "loc", label: location, onRemove: () => setLocation("Any Location") }]
+      : []),
+    ...(selectedUniversity
+      ? [{ key: "uni", label: selectedUniversity, onRemove: () => setSelectedUniversity("") }]
       : []),
     ...(selectedEligibility
       ? [
@@ -1386,7 +1420,7 @@ export default function AIDegreeMatcherPage() {
         </FilterSection>
       )}
 
-      <FilterSection title="Program" icon={GraduationCap} selected={degrees.length}>
+      <FilterSection title="Program" icon={GraduationCap} selected={degrees.length} defaultOpen={false}>
         <div className="flex flex-wrap gap-1.5">
           {availableDegrees.map((d) => (
             <ChoiceChip
@@ -1630,8 +1664,9 @@ export default function AIDegreeMatcherPage() {
 
             {/* Results */}
             <div className="min-w-0 flex-1 space-y-4">
-              <div ref={resultsTopRef} className="relative z-10 grid scroll-mt-4 grid-cols-[minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-2 gap-y-2 sm:flex sm:flex-wrap sm:justify-between sm:gap-x-3 sm:gap-y-2.5">
-                <p className="col-start-1 row-start-1 min-w-0 text-xs text-gray-500 sm:flex-shrink-0 sm:text-sm">
+              <div className="sticky -top-4 sm:-top-6 z-20 -mx-2 space-y-2.5 border-b border-gray-200/80 bg-[#f9fafb] px-2 pb-3 pt-4 sm:pt-6">
+                <div ref={resultsTopRef} className="relative z-10 flex scroll-mt-4 items-center justify-between gap-2">
+                <p className="min-w-0 text-xs text-gray-500 sm:flex-shrink-0 sm:text-sm">
                   {sorted.length > 0 && (
                     <>
                       Showing{" "}
@@ -1653,59 +1688,11 @@ export default function AIDegreeMatcherPage() {
                   Universities Found
                 </p>
 
-                {/* Phones: Sort by + Search share the second row (sort keeps its width, search takes the rest).
-                    sm and up: this wrapper dissolves (`contents`) so both keep their existing responsive flow. */}
-                <div className="col-span-2 row-start-2 flex min-w-0 items-center gap-2 sm:contents">
-                {/* Search */}
-                <div className="order-2 flex min-w-0 flex-1 justify-end sm:order-last sm:basis-full md:order-none md:min-w-0 md:flex-1 md:basis-0 lg:order-last lg:basis-full xl:order-none xl:basis-0">
-                  <label className="group flex h-8 w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-lg border border-red-300 bg-white px-2 sm:h-9 sm:rounded-xl transition-[max-width,border-color,box-shadow] duration-300 ease-out hover:border-red-400 focus-within:border-red-500 focus-within:shadow-[0_0_0_3px_rgba(238,44,60,0.10)] sm:gap-2 sm:px-3 md:max-w-[180px] md:focus-within:max-w-[300px] lg:max-w-none lg:focus-within:max-w-none xl:max-w-[220px] xl:focus-within:max-w-[300px]">
-                    <Search className="h-3.5 w-3.5 flex-shrink-0 text-gray-400 transition-colors group-focus-within:text-red-500 sm:h-4 sm:w-4" />
-                    <input
-                      type="text"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search universities…"
-                      aria-label="Search universities, degrees, or specializations"
-                      // Phones: 16px text (so iOS doesn't zoom into the field) drawn at ~13px via scale; 13px from sm up
-                      className="h-full w-full min-w-0 rounded-none border-0 bg-transparent p-0 text-base text-gray-900 outline-none placeholder:text-gray-400 max-sm:-mr-[23%] max-sm:w-[123%] max-sm:origin-left max-sm:scale-[0.8125] sm:text-[13px] focus:border-0 focus:bg-transparent focus:shadow-none focus:outline-none focus:ring-0"
-                    />
-                    {search && (
-                      <button
-                        type="button"
-                        onClick={() => setSearch("")}
-                        aria-label="Clear search"
-                        className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-red-50 hover:text-red-600"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    )}
-                  </label>
-                </div>
-
-                <div className="order-1 flex flex-shrink-0 items-center gap-1.5 text-[11px] sm:order-none sm:text-sm">
-                  <span className="flex-shrink-0 text-gray-500">Sort by</span>
-                  <div className="w-[88px] sm:w-44">
-                    <Dropdown
-                      size="sm"
-                      value={sortBy}
-                      onChange={(v) => setSortBy(v as SortKey)}
-                      align="left"
-                      options={[
-                        { value: "match", label: "AI Match Score" },
-                        { value: "rating", label: "Highest Rated" },
-                        { value: "fee", label: "Lowest Fees" },
-                        { value: "popular", label: "Most Popular" },
-                      ]}
-                    />
-                  </div>
-                </div>
-                </div>
-
                 {/* Filters — compact mobile trigger beside the result count */}
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(true)}
-                  className="col-start-2 row-start-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 shadow-sm transition active:scale-[0.99] sm:order-first sm:basis-full sm:justify-between sm:px-4 sm:py-3 sm:text-sm lg:hidden"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-semibold text-gray-700 shadow-sm transition active:scale-[0.99] lg:hidden"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   Filters
@@ -1715,6 +1702,72 @@ export default function AIDegreeMatcherPage() {
                     </span>
                   )}
                 </button>
+              </div>
+
+              {/* University Filter Dropdown + Degree/Certifications Toggle + Sort by */}
+              <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+                <div className="min-w-[210px] flex-1 sm:max-w-xs">
+                  <UniversityFilterDropdown
+                    universities={universities}
+                    value={selectedUniversity}
+                    onChange={setSelectedUniversity}
+                    placeholder="Filter by university (type or select)..."
+                  />
+                </div>
+
+                {/* Degree / Certifications Toggle */}
+                <div
+                  role="tablist"
+                  aria-label="Program type"
+                  className="inline-flex h-10 flex-shrink-0 items-center rounded-xl border border-gray-200 bg-gray-50 p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={effectiveCourseKind === "Degree"}
+                    onClick={() => setCourseKind("Degree")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      effectiveCourseKind === "Degree"
+                        ? "bg-white text-red-600 shadow-sm"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    Degree{degreeCount > 0 ? ` (${degreeCount})` : ""}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={effectiveCourseKind === "Certification"}
+                    onClick={() => setCourseKind("Certification")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      effectiveCourseKind === "Certification"
+                        ? "bg-white text-red-600 shadow-sm"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    Certifications{certCount > 0 ? ` (${certCount})` : ""}
+                  </button>
+                </div>
+
+                {/* Sort by */}
+                <div className="ml-auto flex flex-shrink-0 items-center gap-1.5 text-xs sm:text-sm">
+                  <span className="flex-shrink-0 text-gray-500">Sort by</span>
+                  <div className="w-[125px] sm:w-44">
+                    <Dropdown
+                      size="sm"
+                      value={sortBy}
+                      onChange={(v) => setSortBy(v as SortKey)}
+                      align="right"
+                      options={[
+                        { value: "match", label: "AI Match Score" },
+                        { value: "rating", label: "Highest Rated" },
+                        { value: "fee", label: "Lowest Fees" },
+                        { value: "popular", label: "Most Popular" },
+                      ]}
+                    />
+                  </div>
+                </div>
+              </div>
               </div>
 
               {/* Animated fee: the gradient slowly flows across the amount (CSS only, no layout change) */}
@@ -2063,6 +2116,16 @@ export default function AIDegreeMatcherPage() {
                   <X className="h-4 w-4" />
                 </button>
               </div>
+
+              {/* University Filter Dropdown (Assured universities first per Admin Assured Arrangement) */}
+              <div className="max-w-md">
+                <UniversityFilterDropdown
+                  universities={universities}
+                  value={selectedUniversity}
+                  onChange={setSelectedUniversity}
+                  placeholder="Filter by university (type or select)..."
+                />
+              </div>
               <div className="flex-1 overflow-y-auto px-5">{filterBody}</div>
               <div className="flex gap-3 border-t border-gray-100 px-5 py-4">
                 <button
@@ -2080,6 +2143,16 @@ export default function AIDegreeMatcherPage() {
                 >
                   Show {sorted.length} {sorted.length === 1 ? "result" : "results"}
                 </button>
+              </div>
+
+              {/* University Filter Dropdown (Assured universities first per Admin Assured Arrangement) */}
+              <div className="max-w-md">
+                <UniversityFilterDropdown
+                  universities={universities}
+                  value={selectedUniversity}
+                  onChange={setSelectedUniversity}
+                  placeholder="Filter by university (type or select)..."
+                />
               </div>
             </motion.div>
           </motion.div>

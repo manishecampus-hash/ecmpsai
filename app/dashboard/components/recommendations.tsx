@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, CheckCircle2, FileText, Sparkles, Star, X } from "lucide-react";
 import UniImage from "@/components/ui/uniImage";
 import AppliedBadge from "./applied-badge";
+import UniversityFilterDropdown from "./university-filter-dropdown";
 import { useAgent } from "./agent/agent-shell";
 import ApplyChoiceModal from "./applications/apply-choice-modal";
 import ApplyButton from "./applications/apply-button";
@@ -29,6 +30,8 @@ const toTarget = (r: RecommendationItem): ApplyTarget => ({ university: r.univer
 
 export default function Recommendations({ student: propStudent }: RecommendationsProps) {
   const [recommendations, setRecommendations] = useState<EnrichedRecommendationItem[]>([]);
+  const [allCatalogCourses, setAllCatalogCourses] = useState<any[]>([]);
+  const [selectedUniversity, setSelectedUniversity] = useState("");
   const [resumeScan, setResumeScan] = useState<ResumeScanPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const agent = useAgent();
@@ -107,6 +110,22 @@ export default function Recommendations({ student: propStudent }: Recommendation
     fetchRecommendations(propStudent);
   }, [fetchRecommendations, propStudent]);
 
+  // Load full university catalog for the Overview university filter dropdown
+  useEffect(() => {
+    let active = true;
+    fetch("/api/matcher/courses?coursePreference=all&limit=500")
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.courses)) {
+          setAllCatalogCourses(data.courses);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Load any saved resume scan results and listen for new scans
   useEffect(() => {
     const loadResumeScan = () => {
@@ -137,7 +156,53 @@ export default function Recommendations({ student: propStudent }: Recommendation
     setResumeScan(null);
   };
 
+  const universityFilterOptions = useMemo(() => {
+    if (allCatalogCourses.length > 0) {
+      return allCatalogCourses.map((c) => ({
+        name: c.name,
+        ecampusAssured: Boolean(c.ecampusAssured),
+        assuredOrder: typeof c.assuredOrder === "number" ? c.assuredOrder : null,
+      }));
+    }
+    return recommendations.map((r) => ({
+      name: r.university,
+      ecampusAssured: Boolean(r.ecampusAssured),
+      assuredOrder: typeof r.assuredOrder === "number" ? r.assuredOrder : null,
+    }));
+  }, [allCatalogCourses, recommendations]);
+
   const displayRecommendations: EnrichedRecommendationItem[] = useMemo(() => {
+    if (selectedUniversity) {
+      const target = selectedUniversity.toLowerCase();
+      if (allCatalogCourses.length > 0) {
+        const matched = allCatalogCourses
+          .filter((c) => String(c.name || "").toLowerCase() === target)
+          .slice(0, 6)
+          .map((c) => ({
+            id: c.id,
+            image: c.image,
+            match: `${c.matchScore}% Match`,
+            matchScore: c.matchScore,
+            university: String(c.name || "").toUpperCase(),
+            rating: Number(c.rating || 4.8).toFixed(1),
+            reviews:
+              c.reviews >= 1000
+                ? `${(c.reviews / 1000).toFixed(1).replace(".0", "")}k reviews`
+                : `${c.reviews || 0} reviews`,
+            applied: c.applied || 1000,
+            seed: c.id,
+            title: c.program,
+            tags: Array.isArray(c.tags) ? c.tags.slice(0, 4) : [],
+            fee: `₹${Number(c.fee || 0).toLocaleString("en-IN")}`,
+            duration: c.durationNote,
+            slug: c.slug,
+            ecampusAssured: Boolean(c.ecampusAssured),
+            assuredOrder: typeof c.assuredOrder === "number" ? c.assuredOrder : null,
+          }));
+        if (matched.length > 0) return matched;
+      }
+      return recommendations.filter((r) => r.university.toLowerCase() === target);
+    }
     if (resumeScan && resumeScan.matchedCourses.length > 0) {
       return resumeScan.matchedCourses.slice(0, 4).map((c) => ({
         id: c.id,
@@ -161,7 +226,7 @@ export default function Recommendations({ student: propStudent }: Recommendation
     return recommendations.length > 0
       ? recommendations
       : FALLBACK_RECOMMENDATIONS_CATALOG.slice(0, 2);
-  }, [resumeScan, recommendations]);
+  }, [resumeScan, recommendations, selectedUniversity, allCatalogCourses]);
 
   // Listen for login/signup/advisor updates in real-time
   useEffect(() => {
@@ -222,6 +287,16 @@ export default function Recommendations({ student: propStudent }: Recommendation
             </button>
           </div>
         )}
+      </div>
+
+      {/* University Filter Dropdown (Assured universities first per Admin Assured Arrangement) */}
+      <div className="mt-4 max-w-md">
+        <UniversityFilterDropdown
+          universities={universityFilterOptions}
+          value={selectedUniversity}
+          onChange={setSelectedUniversity}
+          placeholder="Filter by university (type or select)..."
+        />
       </div>
 
       <div className="mt-5 space-y-5">

@@ -36,6 +36,7 @@ export interface UniversityCourseListing {
   eligibility?: string;
   ecampusAssured?: boolean;
   assuredOrder?: number | null;
+  degreeOrCertification?: "Degree" | "Certification";
 }
 
 export function extractDynamicTags(
@@ -766,6 +767,12 @@ export async function getUniversityListings(params: {
       });
 
       const loc = uni.location ? uni.location.split(",")[0].trim() : "Online";
+      const degreeOrCertification: "Degree" | "Certification" =
+        doc.degreeOrCertification === "Certification" || doc.degreeOrCertification === "Degree"
+          ? doc.degreeOrCertification
+          : doc.type === "Certification Program" || /certificat/i.test(doc.name || "")
+            ? "Certification"
+            : "Degree";
 
       return {
         id: doc._id?.toString() || doc.id || Math.random().toString(36).slice(2),
@@ -792,6 +799,7 @@ export async function getUniversityListings(params: {
         eligibility: (doc.eligibility || "").trim(),
         ecampusAssured: Boolean(uni.ecampusAssured),
         assuredOrder: typeof uni.assuredOrder === "number" ? uni.assuredOrder : null,
+        degreeOrCertification,
       };
     });
 

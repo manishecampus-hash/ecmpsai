@@ -25,16 +25,18 @@ export default function ReferFriendCard({
   onSubmit,
 }: {
   referrals: Referral[];
-  onSubmit: (draft: Draft) => void;
+  onSubmit: (draft: Draft) => Promise<void> | void;
 }) {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<Errors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [justInvited, setJustInvited] = useState<string | null>(null);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    if (submitError) setSubmitError(null);
   };
 
   const validate = (d: Draft): Errors => {
@@ -48,18 +50,23 @@ export default function ReferFriendCard({
     return next;
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const next = validate(draft);
     setErrors(next);
     if (Object.keys(next).length) return;
     setSubmitting(true);
-    window.setTimeout(() => {
-      onSubmit({ ...draft, name: draft.name.trim(), email: draft.email.trim() });
-      setJustInvited(draft.name.trim());
+    setSubmitError(null);
+    try {
+      const candidateName = draft.name.trim();
+      await onSubmit({ ...draft, name: candidateName, email: draft.email.trim() });
+      setJustInvited(candidateName);
       setDraft(EMPTY_DRAFT);
+    } catch (err: any) {
+      setSubmitError(err?.message || "Could not submit referral. Please try again.");
+    } finally {
       setSubmitting(false);
-    }, 600);
+    }
   };
 
   return (
@@ -127,6 +134,11 @@ export default function ReferFriendCard({
           onSubmit={submit}
           className="mt-4 border-t border-gray-100 px-4 pb-4 pt-4 sm:px-5 sm:pb-5"
         >
+          {submitError && (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              {submitError}
+            </div>
+          )}
           <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-x-4">
             <FormField
               id="ref-name"

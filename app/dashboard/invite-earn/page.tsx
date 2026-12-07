@@ -91,7 +91,32 @@ export default function InviteEarnPage() {
 
   useEffect(() => {
     const saved = localStorage.getItem("ecampus_student");
-    if (saved) setStudent(JSON.parse(saved));
+    if (saved) {
+      try {
+        setStudent(JSON.parse(saved));
+      } catch {}
+    }
+    fetch("/api/auth/me")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          const u = data.user;
+          setStudent((prev) => {
+            const next: StudentProfile = {
+              ...prev,
+              name: u.full_name || prev.name,
+              email: u.email || prev.email,
+              phone: u.phone_e164 || prev.phone,
+              referralCode: u.referralCode || prev.referralCode,
+            };
+            try {
+              localStorage.setItem("ecampus_student", JSON.stringify(next));
+            } catch {}
+            return next;
+          });
+        }
+      })
+      .catch(() => {});
     setReferrals(readReferrals());
     setLoaded(true);
     // Arriving from the popup's "Refer a friend" on another page: skip the popup and go to the form
@@ -134,7 +159,30 @@ export default function InviteEarnPage() {
 
   // Same code the Settings → Rewards tab shows
   const referralCode = student.referralCode || "ECAMP-RAHUL26";
-  const addReferral = (draft: Pick<Referral, "name" | "phone" | "email" | "state" | "courses">) => {
+  const addReferral = async (draft: Pick<Referral, "name" | "phone" | "email" | "state" | "courses">) => {
+    const frontendApi =
+      process.env.NEXT_PUBLIC_ECAMPUS_FRONTEND_API_URL || "http://localhost:5000";
+    const res = await fetch(`${frontendApi}/referrals`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        candidateName: draft.name,
+        candidatePhone: draft.phone,
+        candidateEmail: draft.email,
+        state: draft.state,
+        courses: draft.courses,
+        referrerName: student.name || "",
+        referrerPhone: student.phone || "",
+        referrerEmail: student.email || "",
+        referrerCode: referralCode,
+      }),
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.message || "Failed to submit referral");
+    }
+
     const referral: Referral = {
       ...draft,
       id: `ref-${Date.now().toString(36)}`,

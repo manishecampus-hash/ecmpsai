@@ -172,9 +172,9 @@ function FooterLink({ item, tabbable = true }: { item: FooterItem; tabbable?: bo
       <Link
         href={item.href}
         tabIndex={tabbable ? undefined : -1}
-        className="group/link inline-flex items-start text-[14px] leading-snug text-[#94a3b8] transition-colors duration-200 hover:text-red-500"
+        className="group/link inline-flex items-start text-[14px] leading-snug text-[#94a3b8] transition-colors duration-200 hover:text-red-400"
       >
-        <ChevronRight className="mt-[3px] h-3.5 w-0 shrink-0 text-red-500 opacity-0 transition-all duration-200 group-hover/link:mr-1 group-hover/link:w-3.5 group-hover/link:opacity-100" />
+        <ChevronRight className="mt-[3px] h-3.5 w-0 shrink-0 text-red-400 opacity-0 transition-all duration-200 group-hover/link:mr-1 group-hover/link:w-3.5 group-hover/link:opacity-100" />
         <span>{item.name}</span>
       </Link>
     </li>

@@ -81,7 +81,7 @@ export default function ReferFriendCard({
             <p className="mt-0.5 text-xs text-gray-500">Share a friend&apos;s details — our counselor will guide them</p>
           </div>
         </div>
-        {/* Invited friends and their progress live on the Your Referrals page */}
+        {/* Invited friends and their progress live on the My Referrals page */}
         <Link
           href="/dashboard/referrals"
           className="group inline-flex h-10 flex-shrink-0 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-gray-900 hover:bg-gray-900 hover:text-white active:scale-[0.98] sm:px-4"
@@ -112,7 +112,7 @@ export default function ReferFriendCard({
                   href="/dashboard/referrals"
                   className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 underline-offset-2 hover:underline"
                 >
-                  Track their progress in Your Referrals
+                  Track their progress in My Referrals
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               </div>

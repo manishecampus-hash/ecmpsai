@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Gift, ListChecks, UserPlus } from "lucide-react";
+import { Gift, ListChecks } from "lucide-react";
 import Sidebar from "../components/sidebar";
 import Topbar from "../components/topbar";
 import { fadeUp } from "../components/motion";
-import InvitedFriendsList, { REFER_FORM_HREF } from "../components/invite-earn/invited-friends-list";
+import InvitedFriendsList from "../components/invite-earn/invited-friends-list";
 import ReferralStatusCard from "../components/invite-earn/referral-status-card";
 import { readReferrals, type Referral } from "../components/invite-earn/referral-store";
 import type { StudentProfile } from "../types";
@@ -82,7 +82,7 @@ export default function ReferralsPage() {
               {/* Page header */}
               <motion.div {...fadeUp(0)} className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Your Referrals</h1>
+                  <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">My Referrals</h1>
                   <p className="mt-1 text-sm text-gray-500">Everyone you&apos;ve invited, and where each referral stands.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -92,13 +92,6 @@ export default function ReferralsPage() {
                   >
                     <Gift className="h-4 w-4" aria-hidden />
                     Invite &amp; Earn
-                  </Link>
-                  <Link
-                    href={REFER_FORM_HREF}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 active:scale-[0.98]"
-                  >
-                    <UserPlus className="h-4 w-4" aria-hidden />
-                    Refer a friend
                   </Link>
                 </div>
               </motion.div>

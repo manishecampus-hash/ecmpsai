@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Gift,
   Users,
+  UserPlus,
   IndianRupee,
   UserCircle,
   Settings,
@@ -42,8 +43,12 @@ const navItems: NavItem[] = [
     label: "Invite & Earn",
     icon: Gift,
     href: "/dashboard/invite-earn",
-    // Hidden until Invite & Earn is clicked (stays open while on either page)
-    children: [{ id: "referrals", label: "Your Referrals", icon: Users, href: "/dashboard/referrals" }],
+    // Shown open by default on every page; clicking Invite & Earn while on it folds them away
+    children: [
+      // Opens the Invite & Earn page (not a page of its own)
+      { id: "invite-friends", label: "Invite Friends", icon: UserPlus, href: "/dashboard/invite-earn" },
+      { id: "referrals", label: "My Referrals", icon: Users, href: "/dashboard/referrals" },
+    ],
   },
   { id: "emi", label: "EMI Calculator", icon: IndianRupee, href: "/dashboard/education-loan-emi-calculator" },
   { id: "settings", label: "Settings", icon: Settings, href: "/dashboard/settings" },
@@ -105,7 +110,7 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
   const pathname = usePathname();
   // "eCampus Agent" opens the agent beside the dashboard (work mode) rather than going to a page
   const agent = useAgent();
-  // Sub-menus the student opened or closed by hand; otherwise a group is open while one of its pages is showing
+  // Sub-menus the student opened or closed by hand; otherwise a group is open by default
   const [groupOpen, setGroupOpen] = useState<Record<string, boolean>>({});
 
   // Labels fade out quickly when collapsing and fade back in once there's room
@@ -182,7 +187,8 @@ function SidebarContent({ collapsed = false, onNavigate }: { collapsed?: boolean
           const active = opensAgent ? agent.open : item.href ? pathname === item.href || (item.id === "applications" && pathname.startsWith("/dashboard/applications/")) : false;
           const childActive = item.children?.some((c) => pathname === c.href) ?? false;
           const isGroup = Boolean(item.children?.length);
-          const open = isGroup && (groupOpen[item.id] ?? (active || childActive));
+          // Groups (Invite & Earn) start open on every page; the student can still fold them by hand
+          const open = isGroup && (groupOpen[item.id] ?? true);
           const className = `relative flex w-full items-center gap-3 overflow-hidden rounded-xl px-[17px] py-2.5 text-left text-sm font-medium transition-colors ${
             active
               ? "bg-red-50 text-red-600"

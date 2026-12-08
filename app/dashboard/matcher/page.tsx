@@ -1542,13 +1542,13 @@ export default function AIDegreeMatcherPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="flex h-screen overflow-hidden bg-[#f9fafb]">
+    <div className="flex h-screen overflow-hidden bg-[#f9fafb] supports-[height:100dvh]:h-[100dvh]">
       <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar student={student} onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
-        <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6">
+        <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-4 sm:p-6 [-webkit-overflow-scrolling:touch]">
           {/* Search bar */}
           {/* <motion.div {...fadeUp(0.06)} className="relative z-20 mb-4 flex flex-col rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm transition-colors focus-within:border-red-300 focus-within:ring-4 focus-within:ring-red-50 sm:flex-row sm:items-center">
             <div className="flex flex-1 items-center gap-2.5 px-3 py-2.5">
@@ -1582,7 +1582,7 @@ export default function AIDegreeMatcherPage() {
           </motion.div> */}
 
           {/* AI recommendation banner */}
-          <motion.div {...fadeUp(0.12)} className="mb-5 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 sm:px-5">
+          <motion.div {...fadeUp(0.12)} className="mb-2 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 sm:mb-5 sm:px-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-start gap-2.5">
                 <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
@@ -1664,7 +1664,7 @@ export default function AIDegreeMatcherPage() {
 
             {/* Results */}
             <div className="min-w-0 flex-1 space-y-4">
-              <div className="sticky -top-4 sm:-top-6 z-20 -mx-2 space-y-2.5 border-b border-gray-200/80 bg-[#f9fafb] px-2 pb-3 pt-4 sm:pt-6">
+              <div className="relative z-20 -mx-2 space-y-2.5 border-b border-gray-200/80 bg-[#f9fafb] px-2 pb-3 pt-1 sm:pt-6 lg:sticky lg:-top-6">
                 <div ref={resultsTopRef} className="relative z-10 flex scroll-mt-4 items-center justify-between gap-2">
                 <p className="min-w-0 text-xs text-gray-500 sm:flex-shrink-0 sm:text-sm">
                   {sorted.length > 0 && (
@@ -1706,7 +1706,7 @@ export default function AIDegreeMatcherPage() {
 
               {/* University Filter Dropdown + Degree/Certifications Toggle + Sort by */}
               <div className="relative z-10 flex flex-wrap items-center gap-2.5">
-                <div className="min-w-[210px] flex-1 sm:max-w-xs">
+                <div className="w-full sm:w-auto sm:min-w-[210px] sm:max-w-xs sm:flex-1">
                   <UniversityFilterDropdown
                     universities={universities}
                     value={selectedUniversity}
@@ -1715,18 +1715,19 @@ export default function AIDegreeMatcherPage() {
                   />
                 </div>
 
-                {/* Degree / Certifications Toggle */}
+                {/* Degree / Certifications toggle + Sort by: one line on mobile */}
+                <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:gap-2.5">
                 <div
                   role="tablist"
                   aria-label="Program type"
-                  className="inline-flex h-10 flex-shrink-0 items-center rounded-xl border border-gray-200 bg-gray-50 p-1"
+                  className="inline-flex h-9 flex-shrink-0 items-center rounded-xl border border-gray-200 bg-gray-50 p-0.5 sm:h-10 sm:p-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={effectiveCourseKind === "Degree"}
                     onClick={() => setCourseKind("Degree")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
                       effectiveCourseKind === "Degree"
                         ? "bg-white text-red-600 shadow-sm"
                         : "text-gray-600 hover:text-gray-900"
@@ -1739,7 +1740,7 @@ export default function AIDegreeMatcherPage() {
                     role="tab"
                     aria-selected={effectiveCourseKind === "Certification"}
                     onClick={() => setCourseKind("Certification")}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
                       effectiveCourseKind === "Certification"
                         ? "bg-white text-red-600 shadow-sm"
                         : "text-gray-600 hover:text-gray-900"
@@ -1750,9 +1751,9 @@ export default function AIDegreeMatcherPage() {
                 </div>
 
                 {/* Sort by */}
-                <div className="ml-auto flex flex-shrink-0 items-center gap-1.5 text-xs sm:text-sm">
-                  <span className="flex-shrink-0 text-gray-500">Sort by</span>
-                  <div className="w-[125px] sm:w-44">
+                <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 text-[11px] sm:flex-none sm:text-sm">
+                  <span className="flex-shrink-0 whitespace-nowrap text-gray-500">Sort by</span>
+                  <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
                     <Dropdown
                       size="sm"
                       value={sortBy}
@@ -1766,6 +1767,7 @@ export default function AIDegreeMatcherPage() {
                       ]}
                     />
                   </div>
+                </div>
                 </div>
               </div>
               </div>

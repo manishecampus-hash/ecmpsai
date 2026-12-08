@@ -29,7 +29,7 @@ export const DASHBOARD_ROUTES: [string, string][] = [
   ["/dashboard/downloads", "My Downloads — brochures, receipts, forms, offer letters, documents to submit"],
   ["/dashboard/profile", "Profile — the student's details"],
   ["/dashboard/invite-earn", "Invite & Earn — referral code and the refer-a-friend form"],
-  ["/dashboard/referrals", "Your Referrals — invited friends and each referral's progress"],
+  ["/dashboard/referrals", "My Referrals — invited friends and each referral's progress"],
   ["/dashboard/education-loan-emi-calculator", "EMI Calculator — loan amount, interest rate and tenure fields"],
   ["/dashboard/settings", "Settings — notifications, security, rewards, help, and Your Bank Details (payout account)"],
 ];

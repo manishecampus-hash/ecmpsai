@@ -16,7 +16,7 @@ import { ApplyNowModal } from "@/components/form/apply-now-modal";
  */
 
 const SEEN_KEY = "ecampus_scroll_signup_seen";
-const DELAY_MS = 60_000; // 1 minute
+const DELAY_MS = 30_000; // 1 minute
 /** Re-check interval while another popup is open */
 const RETRY_MS = 2000;
 /** Auth pages — the visitor is already signing up / logging in, so no nudge here.

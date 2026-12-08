@@ -29,7 +29,7 @@ const FAQS = [
   { q: "Is there a limit on referrals?", a: "No. You can refer as many friends as you like and earn for every successful enrolment." },
   {
     q: "How do I track a referral?",
-    a: "Tap “Show friends” on the referral form (or open Your Referrals in the sidebar) to see each friend's progress, from the counselor call to your payout.",
+    a: "Tap “Show friends” on the referral form (or open My Referrals in the sidebar) to see each friend's progress, from the counselor call to your payout.",
   },
   {
     q: "Where do I add my bank details?",
@@ -120,7 +120,7 @@ export default function InviteEarnPage() {
     setReferrals(readReferrals());
     setLoaded(true);
     // Arriving from the popup's "Refer a friend" on another page: skip the popup and go to the form
-    // (also when a "Refer a friend" link points straight at the form, e.g. from Your Referrals)
+    // (also when a "Refer a friend" link points straight at the form, e.g. from My Referrals)
     let fromRefer = window.location.hash === "#refer-form";
     try {
       fromRefer = fromRefer || sessionStorage.getItem(REFER_INTENT_KEY) === "1";
@@ -215,7 +215,7 @@ export default function InviteEarnPage() {
                   {/* How it works sits right under the hero, before the form */}
                   <HowItWorks />
 
-                  {/* Friends already invited (and their progress) are on Your Referrals, via "Show friends" */}
+                  {/* Friends already invited (and their progress) are on My Referrals, via "Show friends" */}
                   <motion.div {...fadeUp(0.05)} id="refer-form" ref={referFormRef} className="scroll-mt-4">
                     <ReferFriendCard referrals={referrals} onSubmit={addReferral} />
                   </motion.div>

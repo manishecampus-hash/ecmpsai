@@ -123,6 +123,7 @@ const DEFAULT_FOOTER_SECTIONS = [
     name: "General",
     items: [
       { name: "About Us", href: "/about-us" },
+      { name: "Careers", href: "/careers" },
       { name: "Blog", href: "/blog" },
       { name: "Universities", href: "/universities" },
       { name: "Contact Us", href: "/contact-us" },
@@ -240,7 +241,7 @@ function FooterSection({
             type="button"
             onClick={onToggle}
             aria-expanded={isOpen}
-            className="group/btn mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-red-500 transition-colors duration-200 hover:text-red-400"
+            className="group/btn mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-red-400 transition-colors duration-200 hover:text-red-600"
           >
             {isOpen ? "Show Less" : "View All"}
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-red-500/15 transition-colors duration-200 group-hover/btn:bg-red-600 group-hover/btn:text-[#fff]">

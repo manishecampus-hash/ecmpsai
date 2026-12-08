@@ -39,16 +39,8 @@ const nextConfig = {
         destination: '/lms/:slug*',
         permanent: true,
       },
-      {
-        source: '/careers',
-        destination: '/jobs',
-        permanent: true,
-      },
-      {
-        source: '/careers/:slug*',
-        destination: '/jobs/:slug*',
-        permanent: true,
-      },
+      // /careers is now the eCampus hiring page (app/careers). Old /careers/<job-role> links
+      // still reach /jobs/<job-role>: app/careers/[slug] forwards any slug that isn't an opening.
     ];
   },
   async headers() {

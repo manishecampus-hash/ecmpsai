@@ -314,7 +314,7 @@ export function planTask(prompt: string, ctx: AgentContext): Plan {
       return {
         intent,
         steps: [
-          { kind: "open", title: "Opening Your Referrals", route: "/dashboard/referrals", target: "main h1" },
+          { kind: "open", title: "Opening My Referrals", route: "/dashboard/referrals", target: "main h1" },
           { kind: "read", title: `Reading ${plural(referrals.length, "referral")}`, detail: "Who you invited, their course and stage", read: true, target: "main section" },
           { kind: "check", title: "Checking your payout details", detail: bank ? "Bank account saved" : "No bank account saved yet" },
           WRITE,
@@ -389,7 +389,7 @@ Write the result for the student now:
 - Start with the direct answer in one or two sentences.
 - Use a short markdown table when you list several programs, files or options.
 - Stay on the task: only mention things that matter for it (no unrelated tips about rewards, bank accounts or other pages).
-- The payout bank account is managed in Settings → Your Bank Details (/dashboard/settings?tab=bank), not in Profile or Invite & Earn. Invited friends and their progress are on Your Referrals (/dashboard/referrals).
+- The payout bank account is managed in Settings → Your Bank Details (/dashboard/settings?tab=bank), not in Profile or Invite & Earn. Invited friends and their progress are on My Referrals (/dashboard/referrals).
 - End with clear next steps for this task, linking dashboard pages like [My Downloads](/dashboard/downloads), [My Applications](/dashboard/applications), [EMI Calculator](/dashboard/education-loan-emi-calculator), [Invite & Earn](/dashboard/invite-earn) or [Profile](/dashboard/profile).
 - Keep it under 220 words unless the task is research that needs more.`;
 }

@@ -190,8 +190,8 @@ export default function WalletChip({
                     <CalendarClock className="h-4 w-4" aria-hidden />
                   </span>
                   <span>
-                    You&apos;ll receive this cashback <span className="font-semibold text-gray-900">{CASHBACK_DAYS} days after</span> you
-                    take admission at your university.
+                    You&apos;ll receive cashback <span className="font-semibold text-gray-900">{CASHBACK_DAYS} days </span> 
+                    after sucessful admisson.
                   </span>
                 </p>
               )}

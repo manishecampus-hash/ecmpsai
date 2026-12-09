@@ -600,7 +600,12 @@ export function ApplicationForm({
               className="z-[10000] max-h-48 w-[var(--radix-select-trigger-width)] overflow-y-auto border border-gray-200 bg-white text-gray-900"
             >
               {(courses?.length ? courses : courseList).map((c) => (
-                <SelectItem key={c} value={c}>
+                <SelectItem
+                  key={c}
+                  value={c}
+                  // Course names line up with the "Select Course" text (no left gap); the ✓ moves to the right
+                  className="pl-2 pr-8 [&>span:first-child]:left-auto [&>span:first-child]:right-2"
+                >
                   {c}
                 </SelectItem>
               ))}

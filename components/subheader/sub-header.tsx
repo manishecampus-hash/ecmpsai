@@ -71,10 +71,9 @@ export default function SubHeader({ subHeaders, courseSlug = "online-mba", hideA
   // looks after scrolling; the course page itself keeps revealing it only after scrolling.
   const isSubPage = pathname.startsWith(`${basePath}/`);
 
-  // If no sub-headers punched in CMS and this is NOT the static /online-mba route, do not render sub-header bar
-  if ((!subHeaders || subHeaders.length === 0) && !isOnlineMbaRoute) {
-    return null;
-  }
+  // If no sub-headers punched in CMS and this is NOT the static /online-mba route, do not render sub-header bar.
+  // (Checked here, but the `return null` waits until after every hook, so hooks always run in the same order.)
+  const hideBar = (!subHeaders || subHeaders.length === 0) && !isOnlineMbaRoute;
 
   // Build items from CMS subHeaders or fallback DEFAULT_NAV_ITEMS for online-mba
   const items: NavItem[] =
@@ -236,14 +235,15 @@ export default function SubHeader({ subHeaders, courseSlug = "online-mba", hideA
   useEffect(() => {
     const mainHeader = document.getElementById("main-header");
     if (!mainHeader) return;
-    if (isSticky) {
+    // With no bar shown, never hide the main header
+    if (isSticky && !hideBar) {
       mainHeader.classList.add("main-header--hidden");
       mainHeader.setAttribute("aria-hidden", "true");
     } else {
       mainHeader.classList.remove("main-header--hidden");
       mainHeader.removeAttribute("aria-hidden");
     }
-  }, [isSticky]);
+  }, [isSticky, hideBar]);
 
   const handleClick = (id: string) => {
     const el = document.getElementById(id);
@@ -263,7 +263,16 @@ export default function SubHeader({ subHeaders, courseSlug = "online-mba", hideA
     window.scrollTo({ top, behavior: "smooth" });
   };
 
+  if (hideBar) {
+    return null;
+  }
+
   const pinned = isSticky || isSubPage;
+
+  // Fewer links get more room between them, so a short bar does not look bunched in the middle;
+  // a long one stays tight so as many links as possible fit. (Phones use the smaller gap set in the CSS below.)
+  const itemGap =
+    items.length <= 4 ? "3rem" : items.length <= 6 ? "2.25rem" : items.length <= 8 ? "1.5rem" : "1rem";
 
   return (
     <div
@@ -364,20 +373,24 @@ export default function SubHeader({ subHeaders, courseSlug = "online-mba", hideA
           className="subheader-scroll"
           style={{
             display: "flex",
-            gap: "0.5rem",
+            gap: itemGap,
             overflowX: "auto",
             WebkitOverflowScrolling: "touch",
             flex: "1 1 auto",
             justifyContent: "flex-start",
           }}
         >
-          {items.map((item) => {
+          {items.map((item, index) => {
             const isActive = item.href
               ? pathname === item.href
               : pathname === basePath && item.id === activeId;
 
             const commonStyles = {
               flex: "0 0 auto",
+              // Auto margins on the first and last link centre the row when it fits, with equal space
+              // left and right; when it overflows they become 0, so it still scrolls from the first link.
+              marginLeft: index === 0 ? "auto" : undefined,
+              marginRight: index === items.length - 1 ? "auto" : undefined,
               whiteSpace: "nowrap" as const,
               padding: "0.5rem 0.25rem",
               fontSize: "0.875rem",
@@ -414,7 +427,10 @@ export default function SubHeader({ subHeaders, courseSlug = "online-mba", hideA
                 className="subheader-item"
                 style={{
                   ...commonStyles,
-                  border: "none",
+                  // Not the `border` shorthand: it clashes with commonStyles.borderBottom (React warns on rerender)
+                  borderTop: "none",
+                  borderLeft: "none",
+                  borderRight: "none",
                   background: "transparent",
                   cursor: "pointer",
                   display: "flex",

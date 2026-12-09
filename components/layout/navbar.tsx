@@ -1723,7 +1723,7 @@ export function Navbar() {
                         ? window.dispatchEvent(new CustomEvent("lp-open-apply"))
                         : setShowSignupModal(true)
                     }
-                    className="relative group overflow-hidden rounded-full h-8 px-3.5 sm:h-9 sm:px-5 py-2 text-xs font-bold text-white tracking-wide bg-gradient-to-r from-red-600 via-[#ee2c3c] to-rose-600 hover:from-red-700 hover:via-red-600 hover:to-rose-700 shadow-[0_4px_16px_rgba(238,44,60,0.35)] hover:shadow-[0_6px_22px_rgba(238,44,60,0.5)] border border-red-400/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                    className="relative group overflow-hidden rounded-full h-8 px-3.5 sm:h-9 sm:px-5 py-2 text-xs font-bold text-white tracking-wide bg-gradient-to-r from-red-600 via-[rgb(var(--c-brand))] to-rose-600 hover:from-red-700 hover:via-red-600 hover:to-rose-700 shadow-[0_4px_16px_rgb(var(--c-brand)/0.35)] hover:shadow-[0_6px_22px_rgb(var(--c-brand)/0.5)] border border-red-400/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                   >
                     <span className="relative z-10 flex items-center gap-1.5">
                       <span className="whitespace-nowrap">{isLandingPage ? "Apply Now" : "Sign Up"}</span>

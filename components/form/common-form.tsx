@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { DEFAULT_FORM_COURSES } from "@/data/form-courses";
+import { usePageCoursePlaceholder } from "@/components/form/apply-now-modal";
 import { cn } from "@/lib/utils";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -164,7 +165,9 @@ export function ApplicationForm({
   compact?: boolean;
 }) {
   const A = variant === "assured" || variant === "lp";
-  const placeholder = coursePlaceholder ?? (courses?.length ? "Choose Specialisation" : "Select Course");
+  const pagePlaceholder = usePageCoursePlaceholder();
+  const placeholder =
+    coursePlaceholder ?? pagePlaceholder ?? (courses?.length ? "Choose Specialisation" : "Select Course");
   const isLp = variant === "lp";
   const tight = compact && A;
   const baseUi = {
@@ -660,7 +663,7 @@ export function ApplicationForm({
           // Landing-page look: soft red until the form is complete, then solid red (same as hover)
           className={`${ui.submit} ${
             isLp && isFormValid
-              ? "border-red-700 bg-red-700 text-white shadow-[0_10px_22px_-10px_rgba(185,28,28,0.75)] hover:bg-red-800"
+              ? "border-red-700 bg-red-700 text-white shadow-[0_10px_22px_-10px_rgb(var(--c-red-700)/0.75)] hover:bg-red-800"
               : ""
           }`}
         >

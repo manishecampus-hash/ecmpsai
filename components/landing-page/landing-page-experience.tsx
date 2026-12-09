@@ -41,7 +41,7 @@ export function LandingPageExperience({ experience }: LandingPageExperienceProps
           const Icon = BENEFIT_ICONS[index % BENEFIT_ICONS.length];
           return (
             <LpReveal key={card.id || index} delay={index * 0.08}>
-              <div className="group relative h-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all sm:p-6 duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_40px_-24px_rgba(220,38,38,0.45)]">
+              <div className="group relative h-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all sm:p-6 duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_40px_-24px_rgb(var(--c-red-600)/0.45)]">
                 <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-red-600 transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="flex items-center justify-between">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100 transition-colors group-hover:bg-red-600 group-hover:text-white">

@@ -659,9 +659,9 @@ export default function SubHeader({ university, universityName, items, spread, h
           transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
         }
         .subheader-arrow:hover {
-          background: #fef2f2;
-          color: #ef4444;
-          border-color: #fecaca;
+          background: rgb(var(--c-red-50));
+          color: rgb(var(--c-red-500));
+          border-color: rgb(var(--c-red-200));
         }
         .subheader-arrow:disabled {
           opacity: 0.4;
@@ -711,7 +711,7 @@ export default function SubHeader({ university, universityName, items, spread, h
             bottom: 0.2rem;
             height: 2.5px;
             border-radius: 9999px;
-            background: linear-gradient(90deg, #dc2626, #f43f5e);
+            background: linear-gradient(90deg, rgb(var(--c-red-600)), rgb(var(--c-rose-500)));
             transform: scaleX(0);
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
           }
@@ -789,7 +789,7 @@ export default function SubHeader({ university, universityName, items, spread, h
                   fontWeight: 600,
                   border: "none",
                   background: "transparent",
-                  color: isActive ? "#ef4444" : "#111827",
+                  color: isActive ? "rgb(var(--c-red-500))" : "#111827",
                   cursor: "pointer",
                   transition: "color 0.2s ease",
                 }}

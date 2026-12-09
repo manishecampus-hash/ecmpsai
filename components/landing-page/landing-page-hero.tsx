@@ -41,6 +41,15 @@ interface LandingPageHeroProps {
    * padding on desktop) and the primary CTA is a normal-width button on mobile instead of full width.
    */
   compact?: boolean;
+  /** University logo shown in the "Accelerate Your Career" pill instead of the sparkle icon (e.g. GLA Online) */
+  badgeLogo?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    /** Visible part of the image, in % of its width / height (trims empty margins in the file) */
+    crop?: { left: number; top: number; width: number; height: number };
+  };
 }
 
 // Backdrop curves (viewBox 1440×600)
@@ -51,9 +60,9 @@ const HERO_LINES = [
 ];
 
 const PRIMARY_CTA =
-  "lp-hero-cta group inline-flex min-h-[46px] flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-3 py-2.5 text-[clamp(11.5px,3.2vw,14px)] font-bold text-white shadow-[0_12px_28px_-8px_rgba(239,68,68,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_34px_-8px_rgba(239,68,68,0.6)] active:translate-y-0 sm:min-h-[54px] sm:flex-none sm:gap-2.5 sm:px-8 sm:py-3.5 sm:text-base";
+  "lp-hero-cta group inline-flex min-h-[46px] flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-3 py-2.5 text-[clamp(11.5px,3.2vw,14px)] font-bold text-white shadow-[0_12px_28px_-8px_rgb(var(--c-red-500)/0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_34px_-8px_rgb(var(--c-red-500)/0.6)] active:translate-y-0 sm:min-h-[54px] sm:flex-none sm:gap-2.5 sm:px-8 sm:py-3.5 sm:text-base";
 
-export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPageHeroProps) {
+export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo }: LandingPageHeroProps) {
   const ctaText = hero.primaryCtaText || "Let's Talk About Your Career Goals";
   // Compact (DBA): on mobile the CTA sizes to its text instead of stretching across the screen
   const primaryCta = compact ? cn(PRIMARY_CTA, "flex-none px-6") : PRIMARY_CTA;
@@ -80,15 +89,16 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
       <svg aria-hidden viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block">
         <defs>
           <linearGradient id="lp-hero-line" x1="0" x2="1">
-            <stop offset="0" stopColor="#ef4444" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#ef4444" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#ef4444" stopOpacity="0" />
+            {/* colours via style: SVG presentation attributes don't accept var() (page themes recolour these) */}
+            <stop offset="0" stopOpacity="0" style={{ stopColor: "rgb(var(--c-red-500))" }} />
+            <stop offset="0.5" stopOpacity="0.22" style={{ stopColor: "rgb(var(--c-red-500))" }} />
+            <stop offset="1" stopOpacity="0" style={{ stopColor: "rgb(var(--c-red-500))" }} />
           </linearGradient>
         </defs>
         {HERO_LINES.map((d, i) => (
           <g key={i}>
             <path d={d} fill="none" stroke="url(#lp-hero-line)" strokeWidth="1" />
-            <path d={d} fill="none" stroke="#ef4444" strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" pathLength={100} strokeDasharray="5 95" className="lp-hero-flow" style={{ animationDuration: `${8 + i * 1.5}s`, animationDelay: `${i * -2}s` }} />
+            <path d={d} fill="none" strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" pathLength={100} strokeDasharray="5 95" className="lp-hero-flow" style={{ stroke: "rgb(var(--c-red-500))", animationDuration: `${8 + i * 1.5}s`, animationDelay: `${i * -2}s` }} />
           </g>
         ))}
       </svg>
@@ -115,7 +125,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
         .lp-hero-in { animation: lp-hero-in .6s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s); }
         .lp-hero-rise { animation: lp-hero-rise .6s cubic-bezier(.22,1,.36,1) both; }
         .lp-hero-card { animation: lp-hero-card .7s cubic-bezier(.22,1,.36,1) .15s both; }
-        .lp-hero-mark { display: inline-block; background: linear-gradient(90deg,#dc2626,#f43f5e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .lp-hero-mark { display: inline-block; background: linear-gradient(90deg,rgb(var(--c-red-600)),rgb(var(--c-rose-500))); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .lp-hero-cta { position: relative; overflow: hidden; }
         .lp-hero-cta::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; background: linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation: lp-hero-shine 3.6s ease-in-out 1.2s infinite; pointer-events: none; }
         .lp-hero-ring { animation: lp-hero-ring 2.4s ease-out infinite; }
@@ -133,24 +143,75 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
                 ? "lg:pb-3 lg:pt-4"
                 : "lg:min-h-[calc(100svh-64px)] lg:py-6"
               : "lg:py-12"
+          }${
+            // GLA (logo pill): on phones the pill sits right under the navbar
+            badgeLogo ? " max-sm:pt-3" : ""
           }`}
         >
           {/* ================= LEFT CONTENT ================= */}
           {/* Compact (DBA): sits near the top of the hero on desktop instead of centred against the form */}
           <div className={`flex flex-col items-start gap-4 lg:col-span-7 lg:gap-5 ${compact ? "lg:self-start lg:pt-3" : ""}`}>
-            {/* Tag / Pre-headline */}
-            <div
-              className="lp-hero-in inline-flex items-center gap-2 rounded-full border border-red-200/80 bg-white/80 py-1 pl-1 pr-4 text-xs font-bold text-red-600 shadow-[0_6px_18px_-12px_rgba(220,38,38,0.6)] backdrop-blur"
-              style={{ "--d": "0s" } as React.CSSProperties}
-            >
-              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white">
-                <span aria-hidden className="lp-hero-ring absolute inset-0 rounded-full bg-red-500/50" />
-                <Sparkles className="relative h-3.5 w-3.5" />
-              </span>
-              <span className="text-[11px] font-extrabold uppercase tracking-normal sm:tracking-wider">
-                Accelerate Your Career
-              </span>
-            </div>
+            {/* Tag / Pre-headline — with a university logo (GLA) or the default sparkle icon */}
+            {badgeLogo ? (
+              <div
+                className="lp-hero-in inline-flex max-w-full items-center gap-2 rounded-full border border-red-200/80 bg-white/90 py-1.5 pl-2.5 pr-3.5 text-red-600 shadow-[0_8px_22px_-12px_rgb(var(--c-red-600)/0.55)] backdrop-blur sm:gap-3 sm:pl-3.5 sm:pr-5"
+                style={{ "--d": "0s" } as React.CSSProperties}
+              >
+                {badgeLogo.crop ? (
+                  // Window the size of the visible artwork; the image is scaled up and shifted inside it
+                  <span
+                    className="relative block h-[30px] shrink-0 overflow-hidden sm:h-[34px]"
+                    style={{
+                      aspectRatio: `${badgeLogo.width * badgeLogo.crop.width} / ${badgeLogo.height * badgeLogo.crop.height}`,
+                    }}
+                  >
+                    <Image
+                      src={badgeLogo.src}
+                      alt={badgeLogo.alt}
+                      width={badgeLogo.width}
+                      height={badgeLogo.height}
+                      priority
+                      unoptimized // SVG from the CDN: served as-is
+                      className="absolute max-w-none"
+                      style={{
+                        width: `${10000 / badgeLogo.crop.width}%`,
+                        height: `${10000 / badgeLogo.crop.height}%`,
+                        left: `${(-100 * badgeLogo.crop.left) / badgeLogo.crop.width}%`,
+                        top: `${(-100 * badgeLogo.crop.top) / badgeLogo.crop.height}%`,
+                      }}
+                    />
+                  </span>
+                ) : (
+                  <Image
+                    src={badgeLogo.src}
+                    alt={badgeLogo.alt}
+                    width={badgeLogo.width}
+                    height={badgeLogo.height}
+                    priority
+                    unoptimized={badgeLogo.src.endsWith(".svg")}
+                    className="h-[22px] w-auto shrink-0 sm:h-7"
+                  />
+                )}
+                <span aria-hidden className="h-5 w-px shrink-0 bg-red-200 sm:h-6" />
+                <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase leading-tight tracking-normal sm:text-[11px] sm:tracking-wider">
+                  <Sparkles className="hidden h-3.5 w-3.5 shrink-0 text-amber-500 sm:block" />
+                  Accelerate Your Career
+                </span>
+              </div>
+            ) : (
+              <div
+                className="lp-hero-in inline-flex items-center gap-2 rounded-full border border-red-200/80 bg-white/80 py-1 pl-1 pr-4 text-xs font-bold text-red-600 shadow-[0_6px_18px_-12px_rgb(var(--c-red-600)/0.6)] backdrop-blur"
+                style={{ "--d": "0s" } as React.CSSProperties}
+              >
+                <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white">
+                  <span aria-hidden className="lp-hero-ring absolute inset-0 rounded-full bg-red-500/50" />
+                  <Sparkles className="relative h-3.5 w-3.5" />
+                </span>
+                <span className="text-[11px] font-extrabold uppercase tracking-normal sm:tracking-wider">
+                  Accelerate Your Career
+                </span>
+              </div>
+            )}
 
             {/* Heading */}
             <h1 className="lp-hero-rise m-0 text-[28px] font-black leading-[1.1] tracking-tight text-slate-900 sm:text-[40px] md:text-[46px] lg:text-[52px]">
@@ -245,7 +306,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-red-200/50 sm:h-[400px] sm:w-[400px]" />
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-[270px] w-[270px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-red-300/40 sm:h-[320px] sm:w-[320px]" />
             <div className="lp-hero-spin pointer-events-none absolute left-1/2 top-1/2 -ml-[170px] -mt-[170px] h-[340px] w-[340px] sm:-ml-[200px] sm:-mt-[200px] sm:h-[400px] sm:w-[400px]">
-              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500 shadow-[0_0_0_4px_rgba(239,68,68,0.15)]" />
+              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500 shadow-[0_0_0_4px_rgb(var(--c-red-500)/0.15)]" />
             </div>
 
             {/* Floating Credential Chip */}
@@ -270,7 +331,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
               {/* Transition Badge between Before and After */}
               {badgeText && (
                 isDbaTransition ? (
-                  <div className="absolute -top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-200/90 bg-white/95 px-4 py-1.5 shadow-[0_8px_20px_rgba(239,68,68,0.12)] backdrop-blur-md">
+                  <div className="absolute -top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-200/90 bg-white/95 px-4 py-1.5 shadow-[0_8px_20px_rgb(var(--c-red-500)/0.12)] backdrop-blur-md">
                     <span className="text-[11px] font-bold text-slate-500">From</span>
                     <span className="text-xs font-black text-red-600">&#39;Mr.&#39;</span>
                     <div className="relative w-8 sm:w-10 border-t-2 border-dashed border-red-400">
@@ -280,7 +341,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
                     <span className="hidden text-[11px] font-bold text-slate-500 sm:inline">To</span>
                   </div>
                 ) : (
-                  <div className="absolute -top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-200/90 bg-white/95 px-4 py-1.5 shadow-[0_8px_20px_rgba(239,68,68,0.12)] backdrop-blur-md">
+                  <div className="absolute -top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-200/90 bg-white/95 px-4 py-1.5 shadow-[0_8px_20px_rgb(var(--c-red-500)/0.12)] backdrop-blur-md">
                     <Sparkles className="h-3.5 w-3.5 text-red-500 shrink-0" />
                     <span className="text-xs font-extrabold text-slate-800">
                       <HighlightedTitle text={badgeText} />
@@ -312,7 +373,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact }: LandingPa
 
               {/* AFTER IMAGE CARD */}
               {afterImg && (
-                <div className="lp-hero-float-late group/after relative w-[48%] max-w-[215px] -translate-y-2 overflow-hidden rounded-2xl border-[3.5px] border-white bg-slate-100 shadow-[0_20px_40px_rgba(239,68,68,0.22),0_8px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-3 hover:shadow-[0_24px_48px_rgba(239,68,68,0.28)] ring-2 ring-red-500/20">
+                <div className="lp-hero-float-late group/after relative w-[48%] max-w-[215px] -translate-y-2 overflow-hidden rounded-2xl border-[3.5px] border-white bg-slate-100 shadow-[0_20px_40px_rgb(var(--c-red-500)/0.22),0_8px_20px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-3 hover:shadow-[0_24px_48px_rgb(var(--c-red-500)/0.28)] ring-2 ring-red-500/20">
                   <div className="relative h-[250px] w-full overflow-hidden sm:h-[290px] lg:h-[310px]">
                     <Image
                       src={afterImg}

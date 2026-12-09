@@ -6,6 +6,19 @@ import type { MbaFeePlan } from "./lp-mba-fee-data";
 
 const IMG = "https://gla.ecampusapp.com/wp-content/uploads/2026/06";
 
+/**
+ * Official GLA University Online logo (CDN SVG) for the hero "Accelerate Your Career" pill.
+ * The SVG (118×43) has wide empty margins; `crop` is the visible artwork, in % of the image,
+ * so the pill shows the logo itself at full size.
+ */
+export const GLA_BADGE_LOGO = {
+  src: "https://ecampus-admin-ui.b-cdn.net/blogs/18-1786863187536-6mzwna.svg",
+  alt: "GLA University Online Education",
+  width: 118,
+  height: 43,
+  crop: { left: 20.27, top: 26.36, width: 58.84, height: 46.03 },
+};
+
 export type GlaLevel = "pg" | "ug";
 
 export interface GlaProgram {
@@ -119,6 +132,12 @@ export const GLA_FEE_PLANS: MbaFeePlan[] = FEE_ORDER.flatMap((id) => GLA_PROGRAM
     };
   },
 );
+
+/**
+ * Course dropdown options for every form on the GLA page: the programmes in the fee section, in the same order.
+ * Values use the CRM's course names (same as DEFAULT_FORM_COURSES): "B.Com" → "BCOM".
+ */
+export const GLA_FORM_COURSES = GLA_FEE_PLANS.map((p) => (p.code ?? p.id).replace(/\./g, "").toUpperCase());
 
 export const GLA_FEE_CARD_TITLES = {
   oneTime: "Total Programme Fee",

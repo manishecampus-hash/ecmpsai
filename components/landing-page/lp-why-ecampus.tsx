@@ -33,7 +33,7 @@ const ACCENTS: Record<Accent, { chip: string; line: string; glow: string }> = {
   amber: { chip: "bg-amber-50 text-amber-600 ring-amber-100", line: "from-amber-500 to-amber-300", glow: "group-hover:shadow-[0_22px_44px_-28px_rgba(217,119,6,0.55)]" },
   violet: { chip: "bg-violet-50 text-violet-600 ring-violet-100", line: "from-violet-500 to-violet-300", glow: "group-hover:shadow-[0_22px_44px_-28px_rgba(124,58,237,0.55)]" },
   sky: { chip: "bg-sky-50 text-sky-600 ring-sky-100", line: "from-sky-500 to-sky-300", glow: "group-hover:shadow-[0_22px_44px_-28px_rgba(2,132,199,0.55)]" },
-  rose: { chip: "bg-rose-50 text-rose-600 ring-rose-100", line: "from-rose-500 to-rose-300", glow: "group-hover:shadow-[0_22px_44px_-28px_rgba(225,29,72,0.5)]" },
+  rose: { chip: "bg-rose-50 text-rose-600 ring-rose-100", line: "from-rose-500 to-rose-300", glow: "group-hover:shadow-[0_22px_44px_-28px_rgb(var(--c-rose-600)/0.5)]" },
 };
 
 interface WhyEcampusCopy {
@@ -206,7 +206,7 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" }) {
                   ))}
                 </ul>
               </div>
-              <ApplyNowButton className="group/btn inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgba(220,38,38,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 active:translate-y-0 sm:text-[15px] md:w-auto">
+              <ApplyNowButton className="group/btn inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-bold text-white shadow-[0_10px_24px_-10px_rgb(var(--c-red-600)/0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 active:translate-y-0 sm:text-[15px] md:w-auto">
                 {c.cta}
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
               </ApplyNowButton>

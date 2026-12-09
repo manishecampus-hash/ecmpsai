@@ -15,7 +15,7 @@ const CONFETTI = Array.from({ length: 56 }, (_, i) => ({
   delay: -((i * 13) % 17),
   sway: (i % 2 ? 1 : -1) * (12 + (i % 5) * 6),
   spin: (i % 3 ? 1 : -1) * (240 + (i % 4) * 90),
-  color: ["#3b82f6", "#ffffff", "#f59e0b", "#ee2c3c", "#60a5fa", "#ffffff"][i % 6],
+  color: ["#3b82f6", "#ffffff", "#f59e0b", "rgb(var(--c-brand))", "#60a5fa", "#ffffff"][i % 6],
   shape: i % 3,
   opacity: 0.55 + (i % 4) * 0.12,
 }));
@@ -77,7 +77,7 @@ export default function LeadFormModalFrame({
       <style>{BACKDROP_CSS}</style>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <span className="lfm-glow-a absolute -left-[12%] -top-[18%] h-[60vmax] w-[60vmax] rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,0.3),transparent)]" />
-        <span className="lfm-glow-b absolute -bottom-[22%] -right-[14%] h-[55vmax] w-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgba(238,44,60,0.22),transparent)]" />
+        <span className="lfm-glow-b absolute -bottom-[22%] -right-[14%] h-[55vmax] w-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgb(var(--c-brand)/0.22),transparent)]" />
         {CONFETTI.map((piece, i) => (
           <span
             key={i}

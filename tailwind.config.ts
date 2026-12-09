@@ -1,5 +1,14 @@
 import type { Config } from 'tailwindcss';
 
+/**
+ * red / rose / amber read their RGB channels from CSS variables (--c-red-600 …).
+ * The defaults in app/globals.css are Tailwind's stock values, so every page looks exactly as before;
+ * a scoped theme (e.g. `.lp-theme-gla` on the GLA Online landing page) can re-colour these utilities.
+ */
+const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+const themeable = (name: string) =>
+  Object.fromEntries(SHADES.map((s) => [s, `rgb(var(--c-${name}-${s}) / <alpha-value>)`]));
+
 const config: Config = {
   darkMode: ['class'],
   content: [
@@ -27,6 +36,9 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       colors: {
+        red: themeable('red'),
+        rose: themeable('rose'),
+        amber: themeable('amber'),
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

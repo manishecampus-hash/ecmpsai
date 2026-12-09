@@ -37,7 +37,7 @@ import { DBA_FEE_PLANS } from "./lp-fee-data";
 import LpMbaFeeStructure from "./lp-mba-fee-structure";
 import { MBA_FEE_PLANS } from "./lp-mba-fee-data";
 import { GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
-import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS } from "./gla-online-data";
+import { GLA_ADMISSION_STEPS, GLA_BADGE_LOGO, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES } from "./gla-online-data";
 
 export interface LandingPageData {
   id?: string;
@@ -63,6 +63,14 @@ interface LandingPageTemplateProps {
   media?: MediaArticle[];
 }
 
+/**
+ * GLA Online: page-scoped theme in GLA's official colours (see .lp-theme-gla in app/globals.css).
+ * `contents` keeps the wrapper out of the layout; other landing pages get no wrapper at all.
+ */
+function ThemeScope({ gla, children }: { gla: boolean; children: React.ReactNode }) {
+  return gla ? <div className="lp-theme-gla contents">{children}</div> : <>{children}</>;
+}
+
 export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: LandingPageTemplateProps) {
   // Extra DBA-specific sections (who it's for, admission path, closing CTA)
   const isDba = /dba/i.test(data.slug || data.name || "");
@@ -78,7 +86,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
     : isMba
       ? MBA_SPECIALISATIONS
       : isGla
-        ? undefined // GLA: no override, so every form uses DEFAULT_FORM_COURSES ("Select Course")
+        ? GLA_FORM_COURSES // GLA: only the programmes in the fee section (BBA, BCA, BCOM, MBA, MCA)
         : getFormCourses(data.slug) ?? getFormCourses(data.name);
 
   // Frontend content overrides for the DBA page (until they're updated in the CMS)
@@ -256,7 +264,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
 
   return (
     // MBA & DBA pages: every popup (Apply, Download Brochure) uses the same look as the hero form; other pages keep the default
-    <ApplyFormStyleProvider value={isDba || isMba || isGla ? "lp" : "default"} courses={formCourses}>
+    <ApplyFormStyleProvider
+      value={isDba || isMba || isGla ? "lp" : "default"}
+      courses={formCourses}
+      // GLA: the list holds whole programmes, not specialisations
+      coursePlaceholder={isGla ? "Select Course" : undefined}
+    >
+      <ThemeScope gla={isGla}>
       <style>{LP_REVEAL_CSS}</style>
 
       {/* Preview Bar Banner if in preview mode */}
@@ -279,6 +293,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           formCourses={formCourses}
           aside={isMba || isDba || isGla ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla} /> : undefined}
           compact={isDba || isMba || isGla}
+          badgeLogo={isGla ? GLA_BADGE_LOGO : undefined}
         />
       )}
 
@@ -489,10 +504,12 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       {isMba && <MbaFinalCta />}
 
       {/* 10. Slim landing-page footer (no menu columns) */}
-      <LpFooter />
+      {/* GLA: toll-free number instead of the mobile number */}
+      <LpFooter tollFree={isGla} />
 
       {/* Every landing page: floating gift button (bottom-left) opens the Apply form */}
       <DbaGiftButton courses={formCourses} />
+      </ThemeScope>
     </ApplyFormStyleProvider>
   );
 }

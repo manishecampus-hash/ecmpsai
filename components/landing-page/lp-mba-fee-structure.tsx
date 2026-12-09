@@ -20,7 +20,7 @@ const CARDS: { key: CardKey; title: string; tone: string }[] = [
   {
     key: "annual",
     title: "Annual Fee",
-    tone: "border-rose-400/80 hover:border-rose-500 hover:shadow-[0_22px_44px_-26px_rgba(244,63,94,0.55)]",
+    tone: "border-rose-400/80 hover:border-rose-500 hover:shadow-[0_22px_44px_-26px_rgb(var(--c-rose-500)/0.55)]",
   },
   {
     key: "semester",
@@ -233,7 +233,7 @@ export function LpMbaFeeStructure({
         <BrochureButton
           courses={formCourses}
           programName={plan.name}
-          className="group/btn inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_-12px_rgba(220,38,38,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 active:translate-y-0"
+          className="group/btn inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_-12px_rgb(var(--c-red-600)/0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-red-700 active:translate-y-0"
         >
           <Download className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-y-0.5" />
           Download Fee Brochure

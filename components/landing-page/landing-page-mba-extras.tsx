@@ -194,7 +194,7 @@ export function MbaUniversities({ universities }: { universities: MbaUniversity[
               distance={8}
               className="w-[85%] shrink-0 snap-start max-sm:![animation:none] sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
             >
-              <article className="group relative flex h-full flex-col overflow-hidden rounded-[20px] border-2 border-slate-200 bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,0.3)] transition-all duration-400 will-change-transform hover:-translate-y-1.5 hover:border-red-600 hover:shadow-[0_20px_40px_-20px_rgba(220,38,38,0.4)] hover:z-10">
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-[20px] border-2 border-slate-200 bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,0.3)] transition-all duration-400 will-change-transform hover:-translate-y-1.5 hover:border-red-600 hover:shadow-[0_20px_40px_-20px_rgb(var(--c-red-600)/0.4)] hover:z-10">
                 {/* Logo stage */}
                 <div className="relative flex h-32 items-center justify-center border-b-2 border-slate-100 bg-gradient-to-br from-slate-50 to-white px-6">
                   {u.logoUrl ? (
@@ -398,7 +398,7 @@ export function MbaAdmissionJourney({
                     } ${
                       isLast
                         ? "bg-gradient-to-br from-emerald-500 to-teal-500 shadow-[0_10px_24px_-8px_rgba(16,185,129,0.65)]"
-                        : "bg-gradient-to-br from-red-600 to-rose-500 shadow-[0_10px_24px_-8px_rgba(220,38,38,0.65)]"
+                        : "bg-gradient-to-br from-red-600 to-rose-500 shadow-[0_10px_24px_-8px_rgb(var(--c-red-600)/0.65)]"
                     }`}
                   >
                     {num}
@@ -534,7 +534,7 @@ export function MbaOffers({
               <li key={c.name} className={spanFull ? "col-span-2 sm:col-span-1" : ""}>
                 <LpReveal delay={i * 0.08} className="group flex flex-col items-center text-center">
                   <span
-                    className={`relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-red-600 shadow-[0_12px_28px_-14px_rgba(220,38,38,0.55)] ring-1 ring-red-100 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-gradient-to-br group-hover:from-red-600 group-hover:to-rose-500 group-hover:text-white group-hover:ring-transparent`}
+                    className={`relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-red-600 shadow-[0_12px_28px_-14px_rgb(var(--c-red-600)/0.55)] ring-1 ring-red-100 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-gradient-to-br group-hover:from-red-600 group-hover:to-rose-500 group-hover:text-white group-hover:ring-transparent`}
                   >
                     <Icon className="h-7 w-7 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.9} />
                     <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white ring-2 ring-white">

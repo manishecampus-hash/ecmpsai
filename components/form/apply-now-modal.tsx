@@ -21,19 +21,31 @@ export type ApplyFormStyle = "default" | "assured" | "lp";
 const ApplyFormStyleContext = createContext<ApplyFormStyle>("lp");
 /** Page-wide course dropdown options, used by any popup on the page that isn't given its own list */
 const ApplyFormCoursesContext = createContext<string[] | undefined>(undefined);
+/** Page-wide course dropdown placeholder (e.g. "Select Course" when the page's list holds whole programmes) */
+const ApplyFormPlaceholderContext = createContext<string | undefined>(undefined);
+
+/** Course dropdown placeholder set by the page's ApplyFormStyleProvider, if any */
+export function usePageCoursePlaceholder() {
+  return useContext(ApplyFormPlaceholderContext);
+}
 
 export function ApplyFormStyleProvider({
   value,
   courses,
+  coursePlaceholder,
   children,
 }: {
   value: ApplyFormStyle;
   courses?: string[];
+  /** Placeholder for every form on the page (defaults to "Choose Specialisation" when `courses` is given) */
+  coursePlaceholder?: string;
   children: React.ReactNode;
 }) {
   return (
     <ApplyFormStyleContext.Provider value={value}>
-      <ApplyFormCoursesContext.Provider value={courses}>{children}</ApplyFormCoursesContext.Provider>
+      <ApplyFormCoursesContext.Provider value={courses}>
+        <ApplyFormPlaceholderContext.Provider value={coursePlaceholder}>{children}</ApplyFormPlaceholderContext.Provider>
+      </ApplyFormCoursesContext.Provider>
     </ApplyFormStyleContext.Provider>
   );
 }

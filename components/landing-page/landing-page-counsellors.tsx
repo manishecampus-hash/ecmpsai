@@ -81,13 +81,13 @@ export function LandingPageCounsellors({
       <div className={`grid gap-5 ${grid}`}>
         {counsellors.map((c, i) => (
           <LpReveal key={c.id || c.name} delay={i * 0.08}>
-            <article className="group flex h-full items-center gap-5 rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_40px_-24px_rgba(220,38,38,0.45)] sm:p-6">
+            <article className="group flex h-full items-center gap-5 rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_40px_-24px_rgb(var(--c-red-600)/0.45)] sm:p-6">
               <div className="relative h-32 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-40 sm:w-36">
                 {usableImage(c.image) ? (
                   <Image src={usableImage(c.image)} alt={c.name} fill sizes="144px" className="object-cover object-top" />
                 ) : (
                   <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-red-50 to-rose-100/70">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-rose-500 text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_-8px_rgba(220,38,38,0.7)] sm:h-16 sm:w-16 sm:text-xl">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-rose-500 text-lg font-extrabold tracking-wide text-white shadow-[0_8px_18px_-8px_rgb(var(--c-red-600)/0.7)] sm:h-16 sm:w-16 sm:text-xl">
                       {initials(c.name)}
                     </span>
                   </span>

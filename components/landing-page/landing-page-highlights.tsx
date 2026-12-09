@@ -93,7 +93,7 @@ export function LandingPageHighlights({ highlights, formCourses, copy: copyOverr
           <div
             aria-hidden
             style={{ gridColumn: 2, gridRow: "1 / -1" }}
-            className="-my-5 rounded-3xl bg-gradient-to-b from-red-50 via-white to-white shadow-[0_28px_60px_-28px_rgba(220,38,38,0.55)] ring-2 ring-red-500"
+            className="-my-5 rounded-3xl bg-gradient-to-b from-red-50 via-white to-white shadow-[0_28px_60px_-28px_rgb(var(--c-red-600)/0.55)] ring-2 ring-red-500"
           />
 
           {/* header */}

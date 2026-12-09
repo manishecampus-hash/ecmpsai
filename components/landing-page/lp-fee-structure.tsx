@@ -9,7 +9,7 @@ import type { FeePlan } from "./lp-fee-data";
 /** Outlined pill used as each card's title (as in the reference design) */
 function CardPill({ children }: { children: React.ReactNode }) {
   return (
-    <span className="relative inline-flex items-center gap-2 rounded-full border-[1.5px] border-red-600 bg-white px-5 py-2 text-center text-[15px] font-extrabold text-red-700 shadow-[0_6px_16px_-10px_rgba(220,38,38,0.6)] sm:px-7 sm:py-2.5 sm:text-lg">
+    <span className="relative inline-flex items-center gap-2 rounded-full border-[1.5px] border-red-600 bg-white px-5 py-2 text-center text-[15px] font-extrabold text-red-700 shadow-[0_6px_16px_-10px_rgb(var(--c-red-600)/0.6)] sm:px-7 sm:py-2.5 sm:text-lg">
       {children}
     </span>
   );
@@ -25,7 +25,7 @@ function CheckItem({ children }: { children: React.ReactNode }) {
 }
 
 const CARD =
-  "relative flex flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_18px_44px_-30px_rgba(15,23,42,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_24px_50px_-28px_rgba(220,38,38,0.35)]";
+  "relative flex flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_18px_44px_-30px_rgba(15,23,42,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_24px_50px_-28px_rgb(var(--c-red-600)/0.35)]";
 
 /** "INR 50,000/-*" → "INR 50,000" for the savings ribbon */
 const cleanAmount = (v: string) => v.replace(/\/-|\*/g, "").trim();
@@ -157,7 +157,7 @@ export function UniversitySelect({
         aria-activedescendant={open ? `${baseId}-opt-${highlight}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
-        className={`flex h-14 w-full items-center gap-3 rounded-2xl border-[1.5px] bg-white pl-3 pr-4 text-left shadow-[0_10px_24px_-14px_rgba(220,38,38,0.55)] outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-red-100 ${
+        className={`flex h-14 w-full items-center gap-3 rounded-2xl border-[1.5px] bg-white pl-3 pr-4 text-left shadow-[0_10px_24px_-14px_rgb(var(--c-red-600)/0.55)] outline-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-red-100 ${
           open ? "border-red-600 ring-4 ring-red-100" : "border-red-500 hover:border-red-600"
         }`}
       >
@@ -360,7 +360,7 @@ export function LpFeeStructure({
           <BrochureButton
             courses={formCourses}
             programName={plan.name}
-            className="lp-fee-cta group/btn relative inline-flex min-h-[46px] w-auto items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-7 py-2.5 sm:px-8 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(239,68,68,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_32px_-10px_rgba(239,68,68,0.7)] active:translate-y-0 sm:min-h-12 sm:text-[15px]"
+            className="lp-fee-cta group/btn relative inline-flex min-h-[46px] w-auto items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-7 py-2.5 sm:px-8 text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgb(var(--c-red-500)/0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_32px_-10px_rgb(var(--c-red-500)/0.7)] active:translate-y-0 sm:min-h-12 sm:text-[15px]"
           >
             <Download className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover/btn:translate-y-0.5" />
             Download Brochure

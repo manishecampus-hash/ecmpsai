@@ -44,7 +44,7 @@ export function DbaAudience() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {AUDIENCE.map(({ icon: Icon, title, text }, i) => (
           <LpReveal key={title} delay={i * 0.07}>
-            <div className="group h-full rounded-2xl border border-slate-200 bg-white p-4 transition-all sm:p-5 duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_40px_-24px_rgba(220,38,38,0.45)]">
+            <div className="group h-full rounded-2xl border border-slate-200 bg-white p-4 transition-all sm:p-5 duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_20px_40px_-24px_rgb(var(--c-red-600)/0.45)]">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-100 transition-colors group-hover:bg-red-600 group-hover:text-white sm:h-11 sm:w-11">
                 <Icon className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2} />
               </span>

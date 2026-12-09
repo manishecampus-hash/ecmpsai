@@ -170,7 +170,7 @@ export default function MbaSpecExplorer({ items }: { items: { key: string; value
 
         <div className="relative">
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-red-600 to-rose-500 text-white shadow-[0_12px_26px_-10px_rgba(220,38,38,0.7)]">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-red-600 to-rose-500 text-white shadow-[0_12px_26px_-10px_rgb(var(--c-red-600)/0.7)]">
               <Icon className="h-7 w-7" strokeWidth={2} />
             </span>
             <div className="min-w-0">

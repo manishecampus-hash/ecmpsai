@@ -32,7 +32,7 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  applicationName: "Ecampus Edu",
+  applicationName: "eCampus",
   referrer: "strict-origin-when-cross-origin",
   title: "eCampus — Your Career Starts Here",
   description:
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    siteName: "Ecampus Edu",
+    siteName: "eCampus",
     images: [{ url: "" }],
   },
 
@@ -67,16 +67,16 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <meta property="og:site_name" content="Ecampus Edu" />
-        <meta name="application-name" content="Ecampus Edu" />
+        {/* og:site_name and application-name come from `metadata` above (one tag each) */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              "name": "Ecampus Edu",
-              "alternateName": "eCampus Edu",
+              // Site name Google shows in search results (keep in sync with applicationName / openGraph.siteName)
+              "name": "eCampus",
+              "alternateName": ["eCampus Edu", "ecampusapp.com"],
               "url": "https://www.ecampusapp.com/",
             }),
           }}

@@ -95,6 +95,8 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: canonicalUrl,
     },
     openGraph: {
+      // Page-level openGraph replaces the layout's, so the site name is repeated here
+      siteName: "eCampus",
       title: seo?.ogTitle || title,
       description: seo?.ogDescription || description,
       url: canonicalUrl,

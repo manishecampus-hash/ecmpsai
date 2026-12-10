@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Loader2, Mail, Phone, Send, User, UserPlus, Users, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Mail, Phone, Send, User, UserPlus, X } from "lucide-react";
 import SelectField from "@/components/application-flow/select-field";
 import { indianStates } from "@/data/indian-states";
 import CourseMultiSelect from "./course-multi-select";
@@ -32,6 +33,7 @@ export default function ReferFriendCard({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [justInvited, setJustInvited] = useState<string | null>(null);
+  const router = useRouter();
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -62,6 +64,8 @@ export default function ReferFriendCard({
       await onSubmit({ ...draft, name: candidateName, email: draft.email.trim() });
       setJustInvited(candidateName);
       setDraft(EMPTY_DRAFT);
+      // Take the student to My Referrals to see the new referral
+      router.push("/dashboard/referrals");
     } catch (err: any) {
       setSubmitError(err?.message || "Could not submit referral. Please try again.");
     } finally {
@@ -81,18 +85,6 @@ export default function ReferFriendCard({
             <p className="mt-0.5 text-xs text-gray-500">Share a friend&apos;s details — our counselor will guide them</p>
           </div>
         </div>
-        {/* Invited friends and their progress live on the My Referrals page */}
-        <Link
-          href="/dashboard/referrals"
-          className="group inline-flex h-10 flex-shrink-0 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-gray-900 hover:bg-gray-900 hover:text-white active:scale-[0.98] sm:px-4"
-        >
-          <Users className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" aria-hidden />
-          <span className="hidden sm:inline">Show friends</span>
-          <span className="sm:hidden">Friends</span>
-          {referrals.length > 0 && (
-            <span className="rounded-md bg-red-600 px-1.5 text-[11px] font-bold tabular-nums text-white">{referrals.length}</span>
-          )}
-        </Link>
       </div>
 
       <AnimatePresence initial={false}>

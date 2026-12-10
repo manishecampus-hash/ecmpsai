@@ -46,7 +46,7 @@ interface WhyEcampusCopy {
   cta: string;
 }
 
-const COPY: Record<"dba" | "mba" | "gla", WhyEcampusCopy> = {
+const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
   dba: {
     heading: "Why Pursue Your DBA with *eCampus*?",
     description: "More than an admission desk. We stay with you from choosing a university to the day you become 'Dr.'",
@@ -110,6 +110,48 @@ const COPY: Record<"dba" | "mba" | "gla", WhyEcampusCopy> = {
     ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
     cta: "Talk to a GLA Expert",
   },
+  cu: {
+    heading: "Why Choose CU Online with *eCampus*?",
+    description: "Compare, choose and enrol in the right Chandigarh University Online programme, with expert help at every step.",
+    stats: [
+      { end: 10, label: "Online UG & PG programmes" },
+      { end: 16, label: "Fee plans to compare" },
+      { end: 0, prefix: "₹", label: "Counselling fee" },
+      { end: 100, suffix: "%", label: "Online, study from anywhere" },
+    ],
+    benefits: [
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "See the duration, semester fee and total cost of every CU Online programme and certification track in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Counsellors help you choose between BBA, BCA, BA JMC, MBA, MCA, MA and M.Sc based on your goals." },
+      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "We guide you through the eligibility check, documents and application, step by step." },
+      { icon: CalendarCheck2, accent: "violet", title: "Easy EMI Options", text: "Pay your fee in simple monthly instalments, so cost never delays your degree." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume building, mock interviews and access to the university's 400+ hiring partners." },
+      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
+    ],
+    ctaTitle: "Not sure which CU Online programme is right for you?",
+    ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
+    cta: "Talk to a CU Expert",
+  },
+  vgu: {
+    heading: "Why Choose VGU Online with *eCampus*?",
+    description: "Compare, choose and enrol in the right Vivekananda Global University Online programme, with expert help at every step.",
+    stats: [
+      { end: 9, label: "Online UG & PG programmes" },
+      { end: 12, prefix: "₹", suffix: "K", label: "Semester fee starts at" },
+      { end: 0, prefix: "₹", label: "Counselling fee" },
+      { end: 100, suffix: "%", label: "Online, study from anywhere" },
+    ],
+    benefits: [
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "See the duration, semester fee and total cost of every VGU Online programme in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Counsellors help you choose between BBA, BCA, BA, MBA, MBA-IF, MCA, MA and M.Sc based on your goals." },
+      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "We guide you through the eligibility check, documents and application, step by step." },
+      { icon: BadgeIndianRupee, accent: "violet", title: "Scholarships & Easy EMI", text: "Merit, defence and government-employee scholarships, plus no-cost EMI on your fee." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume building, interview coaching and access to the university's placement drives." },
+      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
+    ],
+    ctaTitle: "Not sure which VGU Online programme is right for you?",
+    ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
+    cta: "Talk to a VGU Expert",
+  },
 };
 
 const WHY_CSS = `
@@ -120,7 +162,7 @@ const WHY_CSS = `
   @media (prefers-reduced-motion: reduce) { .lp-why-card:hover .lp-why-icon, .lp-why-cta-sheen { animation: none; } }
 `;
 
-export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" }) {
+export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu" | "vgu" }) {
   const c = COPY[program];
 
   return (

@@ -34,7 +34,7 @@ type Slide = {
 // Copy comes from the sections further down this page.
 const SLIDES: Slide[] = [
   {
-    image: "/about/hero/students.webp",
+    image: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/about-image1.png",
     alt: "Group of smiling students sitting together outdoors",
     position: "50% 60%",
     icon: Users,
@@ -44,7 +44,7 @@ const SLIDES: Slide[] = [
     cta: "Read our story",
   },
   {
-    image: "/about/hero/classroom.webp",
+    image: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/about-image2.png",
     alt: "Students attending a lecture in a classroom",
     position: "50% 50%",
     icon: Flag,
@@ -54,7 +54,7 @@ const SLIDES: Slide[] = [
     cta: "See our journey",
   },
   {
-    image: "/about/hero/online-learner.webp",
+    image: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/about-image3.png",
     alt: "Student learning online on a laptop",
     position: "35% 40%",
     icon: GraduationCap,
@@ -64,7 +64,7 @@ const SLIDES: Slide[] = [
     cta: "Browse universities",
   },
   {
-    image: "/about/hero/study-group.webp",
+    image: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/about-image4.png",
     alt: "Students comparing options together on their laptops",
     position: "55% 45%",
     icon: Scale,

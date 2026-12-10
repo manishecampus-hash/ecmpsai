@@ -114,24 +114,32 @@ export function LogoMarquee({
   speed = 30,
   size = "md",
   showNames = false,
+  compact = false,
 }: {
-  logos: { logo: string; name?: string }[];
+  /** `scale` (optional, per logo): enlarges a logo whose file has wide transparent margins */
+  logos: { logo: string; name?: string; scale?: number }[];
   speed?: number;
   size?: "sm" | "md";
   /** Show each logo's name underneath it (taller tiles) */
   showNames?: boolean;
+  /** With `showNames`: shorter tiles and strip padding (e.g. CU / VGU rankings) */
+  compact?: boolean;
 }) {
   const tile = showNames
-    ? "h-36 w-44 flex-col gap-3 py-4 sm:h-40 sm:w-52"
+    ? compact
+      ? "h-[104px] w-40 flex-col gap-2 py-3 sm:h-28 sm:w-44"
+      : "h-36 w-44 flex-col gap-3 py-4 sm:h-40 sm:w-52"
     : size === "sm" ? "h-16 w-32 sm:h-[72px] sm:w-36" : "h-20 w-40 sm:h-24 sm:w-48";
-  const img = showNames ? "max-h-16 sm:max-h-[72px]" : size === "sm" ? "max-h-9 sm:max-h-10" : "max-h-12 sm:max-h-14";
+  const img = showNames
+    ? compact ? "max-h-11 sm:max-h-12" : "max-h-16 sm:max-h-[72px]"
+    : size === "sm" ? "max-h-9 sm:max-h-10" : "max-h-12 sm:max-h-14";
   const base = logos.length < 6 ? [...logos, ...logos, ...logos] : logos;
   // Edge fade. Safari needs the -webkit- mask and its own compositing layer,
   // otherwise the moving strip inside the mask may not repaint.
   const fade = "linear-gradient(to right, transparent, black 7%, black 93%, transparent)";
   return (
     <div
-      className="relative isolate overflow-hidden rounded-2xl border border-slate-200 bg-white py-6 sm:py-8"
+      className={`relative isolate overflow-hidden rounded-2xl border border-slate-200 bg-white ${compact ? "py-4 sm:py-5" : "py-6 sm:py-8"}`}
       style={{ WebkitMaskImage: fade, maskImage: fade, transform: "translateZ(0)" }}
     >
       <div
@@ -151,6 +159,7 @@ export function LogoMarquee({
                   width={160}
                   height={64}
                   className={`h-auto w-auto max-w-full object-contain ${img}`}
+                  style={p.scale ? { transform: `scale(${p.scale})` } : undefined}
                 />
                 {showNames && p.name && (
                   <span className="text-center text-[12.5px] font-semibold leading-tight text-slate-700 sm:text-[13px]">

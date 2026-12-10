@@ -38,6 +38,8 @@ import LpMbaFeeStructure from "./lp-mba-fee-structure";
 import { MBA_FEE_PLANS } from "./lp-mba-fee-data";
 import { GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
 import { GLA_ADMISSION_STEPS, GLA_BADGE_LOGO, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES } from "./gla-online-data";
+import { getUniLp, UNI_FEE_CARD_TITLES } from "./university-lp-data";
+import { UniEligibility, UniPrograms, UniRankings } from "./university-lp-extras";
 
 export interface LandingPageData {
   id?: string;
@@ -79,6 +81,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   const mba = isMba ? mbaCourse || null : null;
   // GLA University Online page: inline hero form + static programmes, numbers and fee sections
   const isGla = !isDba && !isMba && /gla/i.test(data.slug || data.name || "");
+  // Single-university pages (CU Online, VGU Online): inline hero form, UG & PG programmes, rankings,
+  // fees, eligibility, admission and Why eCampus — data in cu- / vgu-online-data.ts. Default (red) theme.
+  const uni = !isDba && !isMba && !isGla ? getUniLp(data.slug) ?? getUniLp(data.name) : null;
   // DBA / MBA pages: the form dropdowns list the programme's specialisations instead of all courses
   // Any other landing page (e.g. one added from the admin panel) gets the list matching its slug / name
   const formCourses = isDba
@@ -87,7 +92,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       ? MBA_SPECIALISATIONS
       : isGla
         ? GLA_FORM_COURSES // GLA: only the programmes in the fee section (BBA, BCA, BCOM, MBA, MCA)
-        : getFormCourses(data.slug) ?? getFormCourses(data.name);
+        : uni
+          ? uni.formCourses // CU / VGU: the university's own programmes (CRM names)
+          : getFormCourses(data.slug) ?? getFormCourses(data.name);
 
   // Frontend content overrides for the DBA page (until they're updated in the CMS)
   const hero = data.hero && isDba
@@ -104,7 +111,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           trustLabel: "UGC-DEB Approved",
           secondaryCtaText: undefined, // no "View Universities" button
         }
-      : data.hero && isGla
+      : data.hero && (isGla || uni)
         ? {
             ...data.hero,
             trustLabel: "UGC-Entitled Degrees",
@@ -211,7 +218,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           promptText: "Not sure which GLA Online programme fits your goals?",
           promptCta: "Talk to a Counsellor",
         }
-      : undefined;
+      : uni
+        ? uni.highlightsCopy
+        : undefined;
 
   // In-page navigation — same sticky sub-header as the university pages.
   // Only sections that actually render on this page are listed.
@@ -230,6 +239,19 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           hasCounsellors && { id: "lp-counsellors", label: "Counsellors" },
           (data.placementPartners?.logos?.length ?? 0) > 0 && { id: "lp-placements", label: "Placements" },
           hasMedia && { id: "lp-media", label: "Media" },
+          hasFaq && { id: "lp-faq", label: "FAQs" },
+        ]
+      : uni
+      ? [
+          data.highlights && { id: "lp-compare", label: "Key Highlights" },
+          { id: "programs", label: "Programs" },
+          { id: "lp-rankings", label: "Rankings" },
+          { id: "lp-fees", label: "Fees" },
+          { id: "lp-eligibility", label: "Eligibility" },
+          { id: "lp-admission", label: "Admission" },
+          { id: "lp-why-ecampus", label: "Why eCampus" },
+          hasCounsellors && { id: "lp-counsellors", label: "Counsellors" },
+          (data.placementPartners?.logos?.length ?? 0) > 0 && { id: "lp-placements", label: "Placements" },
           hasFaq && { id: "lp-faq", label: "FAQs" },
         ]
       : isMba
@@ -265,10 +287,10 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   return (
     // MBA & DBA pages: every popup (Apply, Download Brochure) uses the same look as the hero form; other pages keep the default
     <ApplyFormStyleProvider
-      value={isDba || isMba || isGla ? "lp" : "default"}
+      value={isDba || isMba || isGla || uni ? "lp" : "default"}
       courses={formCourses}
-      // GLA: the list holds whole programmes, not specialisations
-      coursePlaceholder={isGla ? "Select Course" : undefined}
+      // GLA / CU / VGU: the list holds whole programmes, not specialisations
+      coursePlaceholder={isGla || uni ? "Select Course" : undefined}
     >
       <ThemeScope gla={isGla}>
       <style>{LP_REVEAL_CSS}</style>
@@ -291,9 +313,10 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         <LandingPageHero
           hero={hero}
           formCourses={formCourses}
-          aside={isMba || isDba || isGla ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla} /> : undefined}
-          compact={isDba || isMba || isGla}
-          badgeLogo={isGla ? GLA_BADGE_LOGO : undefined}
+          aside={isMba || isDba || isGla || uni ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla || !!uni} /> : undefined}
+          compact={isDba || isMba || isGla || !!uni}
+          badgeLogo={isGla ? GLA_BADGE_LOGO : uni?.badgeLogo}
+          badgeTight={!!uni}
         />
       )}
 
@@ -339,12 +362,46 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       <div id="programs" className="scroll-mt-28">
         {isGla ? (
           <GlaPrograms />
+        ) : uni ? (
+          <UniPrograms uni={uni} />
         ) : isMba && mbaUniversities.length > 0 ? (
           <MbaUniversities universities={mbaUniversities} />
         ) : (
           <UniversityPrograms formCourses={formCourses} />
         )}
       </div>
+
+      {/* CU / VGU: rankings, programme-wise fee structure, eligibility and admission steps */}
+      {uni && (
+        <>
+          <div id="lp-rankings" className="scroll-mt-28">
+            <UniRankings uni={uni} />
+          </div>
+          <div id="lp-fees" className="scroll-mt-28">
+            <LpMbaFeeStructure
+              plans={uni.feePlans}
+              formCourses={formCourses}
+              heading={uni.feeHeading}
+              description={uni.feeDescription}
+              selectTitle="Select Programme"
+              selectLabel={`${uni.shortName} fee by programme`}
+              cardTitles={UNI_FEE_CARD_TITLES}
+              showPlanName={false}
+              tone="white"
+            />
+          </div>
+          <div id="lp-eligibility" className="scroll-mt-28">
+            <UniEligibility uni={uni} />
+          </div>
+          <div id="lp-admission" className="scroll-mt-28">
+            <MbaAdmissionJourney
+              steps={uni.admissionSteps}
+              heading={`${uni.shortName} *Admission Process*`}
+              description={uni.admissionDescription}
+            />
+          </div>
+        </>
+      )}
 
       {/* GLA: numbers that matter + programme-wise fee structure */}
       {isGla && (
@@ -450,9 +507,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       )}
 
       {/* MBA & DBA: Why eCampus — benefits of applying through eCampus (programme-specific copy) */}
-      {(isDba || isMba || isGla) && (
+      {(isDba || isMba || isGla || uni) && (
         <div id="lp-why-ecampus" className="scroll-mt-28">
-          <LpWhyEcampus program={isDba ? "dba" : isGla ? "gla" : "mba"} />
+          <LpWhyEcampus program={isDba ? "dba" : isGla ? "gla" : uni ? uni.key : "mba"} />
         </div>
       )}
 
@@ -466,7 +523,12 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
                 roleLabel: "MBA Counsellor",
                 description: "Get one-on-one guidance from experienced mentors to choose the right university and specialisation.",
               }
-            : {})}
+            : uni
+              ? {
+                  roleLabel: "Programme Counsellor",
+                  description: `Get one-on-one guidance from experienced advisors to choose the right ${uni.shortName} programme.`,
+                }
+              : {})}
         />
         </div>
       )}
@@ -482,7 +544,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           />
         </div>
       )}
-      {!isDba && !isGla && data.placementPartners?.logos && data.placementPartners.logos.length > 0 && (
+      {/* CU / VGU: same CMS section, with an anchor for the in-page navigation */}
+      {uni && data.placementPartners?.logos && data.placementPartners.logos.length > 0 && (
+        <div id="lp-placements" className="scroll-mt-28">
+          <LandingPagePlacementPartners placementPartners={data.placementPartners} />
+        </div>
+      )}
+      {!isDba && !isGla && !uni && data.placementPartners?.logos && data.placementPartners.logos.length > 0 && (
         <LandingPagePlacementPartners placementPartners={data.placementPartners} />
       )}
 

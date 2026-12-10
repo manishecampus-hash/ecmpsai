@@ -50,6 +50,8 @@ interface LandingPageHeroProps {
     /** Visible part of the image, in % of its width / height (trims empty margins in the file) */
     crop?: { left: number; top: number; width: number; height: number };
   };
+  /** CU / VGU: less space above the logo pill and no sparkle icon inside it */
+  badgeTight?: boolean;
 }
 
 // Backdrop curves (viewBox 1440×600)
@@ -62,7 +64,7 @@ const HERO_LINES = [
 const PRIMARY_CTA =
   "lp-hero-cta group inline-flex min-h-[46px] flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-3 py-2.5 text-[clamp(11.5px,3.2vw,14px)] font-bold text-white shadow-[0_12px_28px_-8px_rgb(var(--c-red-500)/0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_34px_-8px_rgb(var(--c-red-500)/0.6)] active:translate-y-0 sm:min-h-[54px] sm:flex-none sm:gap-2.5 sm:px-8 sm:py-3.5 sm:text-base";
 
-export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo }: LandingPageHeroProps) {
+export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, badgeTight }: LandingPageHeroProps) {
   const ctaText = hero.primaryCtaText || "Let's Talk About Your Career Goals";
   // Compact (DBA): on mobile the CTA sizes to its text instead of stretching across the screen
   const primaryCta = compact ? cn(PRIMARY_CTA, "flex-none px-6") : PRIMARY_CTA;
@@ -137,20 +139,25 @@ export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo }
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 font-sans sm:px-6 lg:px-8">
         <div
-          className={`grid items-center gap-7 py-8 sm:gap-10 sm:py-10 lg:grid-cols-12 lg:gap-12 ${
+          className={`grid items-center gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-12 ${
+            // CU / VGU: smaller gap between the navbar and the logo pill
+            badgeTight ? "pb-8 pt-2 sm:pb-10 sm:pt-4" : "py-8 sm:py-10"
+          } ${
             aside
               ? compact
-                ? "lg:pb-3 lg:pt-4"
+                ? badgeTight
+                  ? "lg:pb-3 lg:pt-3"
+                  : "lg:pb-3 lg:pt-4"
                 : "lg:min-h-[calc(100svh-64px)] lg:py-6"
               : "lg:py-12"
           }${
             // GLA (logo pill): on phones the pill sits right under the navbar
-            badgeLogo ? " max-sm:pt-3" : ""
+            badgeLogo && !badgeTight ? " max-sm:pt-3" : ""
           }`}
         >
           {/* ================= LEFT CONTENT ================= */}
           {/* Compact (DBA): sits near the top of the hero on desktop instead of centred against the form */}
-          <div className={`flex flex-col items-start gap-4 lg:col-span-7 lg:gap-5 ${compact ? "lg:self-start lg:pt-3" : ""}`}>
+          <div className={`flex flex-col items-start gap-4 lg:col-span-7 lg:gap-5 ${compact ? (badgeTight ? "lg:self-start" : "lg:self-start lg:pt-3") : ""}`}>
             {/* Tag / Pre-headline — with a university logo (GLA) or the default sparkle icon */}
             {badgeLogo ? (
               <div
@@ -194,7 +201,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo }
                 )}
                 <span aria-hidden className="h-5 w-px shrink-0 bg-red-200 sm:h-6" />
                 <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase leading-tight tracking-normal sm:text-[11px] sm:tracking-wider">
-                  <Sparkles className="hidden h-3.5 w-3.5 shrink-0 text-amber-500 sm:block" />
+                  {!badgeTight && <Sparkles className="hidden h-3.5 w-3.5 shrink-0 text-amber-500 sm:block" />}
                   Accelerate Your Career
                 </span>
               </div>

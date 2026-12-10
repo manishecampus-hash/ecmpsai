@@ -363,14 +363,15 @@ export default function SignupPage() {
           <div className="px-4 py-5 min-[380px]:px-5 sm:p-7">
             {/* Step 1 heading — full "Sign up & get ₹20,000 off" offer banner image */}
             {step === "identifier" && (
-              <div className="-mx-3 mb-3 min-[380px]:-mx-4 sm:-mx-4 sm:mb-3">
+              // -mt: pulls the banner up into the card's top padding (less white space above it)
+              <div className="-mx-3 -mt-3 mb-3 min-[380px]:-mx-4 sm:-mx-4 sm:-mt-4 sm:mb-3">
                 <h1 className="sr-only">Sign up and get ₹20,000 off on your online degree</h1>
                 {/* Source image is 1983×793 with ~40px white margin on the left (artwork runs to the
                     right edge) — trim the left (x 40–1983) and let the banner run into the card padding
                     so it reads bigger, almost edge to edge on mobile. The empty strip at the bottom is
-                    trimmed too (box = 1943×768 of the image; the image keeps its own height and the box
+                    trimmed too (box = 1943×756 of the image — the artwork ends at y 748; the image keeps its own height and the box
                     clips the rest). */}
-                <div className="relative aspect-[1943/768] w-full overflow-hidden">
+                <div className="relative aspect-[1943/756] w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="https://ecampus-admin-ui.b-cdn.net/ecampus-images/Online%20Degree%20Signup_%20%E2%82%B920%2C000%20Off.png"
@@ -426,7 +427,7 @@ export default function SignupPage() {
             {/* STEP 1: IDENTIFIER INPUT */}
             {step === "identifier" && (
               <>
-                <div className="grid grid-cols-2 p-1.5 bg-[#F0F4F8] rounded-2xl mb-6">
+                <div className="grid grid-cols-2 p-1.5 bg-[#F0F4F8] rounded-2xl mb-4">
                   <button
                     type="button"
                     onClick={() => {

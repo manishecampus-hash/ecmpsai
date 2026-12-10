@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Gift, ListChecks } from "lucide-react";
+import { ListChecks, Users } from "lucide-react";
 import Sidebar from "../components/sidebar";
 import Topbar from "../components/topbar";
 import { fadeUp } from "../components/motion";
 import InvitedFriendsList from "../components/invite-earn/invited-friends-list";
 import ReferralStatusCard from "../components/invite-earn/referral-status-card";
+import CountUp from "../components/invite-earn/count-up";
 import { readReferrals, type Referral } from "../components/invite-earn/referral-store";
 import type { StudentProfile } from "../types";
 
@@ -85,14 +85,17 @@ export default function ReferralsPage() {
                   <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">My Referrals</h1>
                   <p className="mt-1 text-sm text-gray-500">Everyone you&apos;ve invited, and where each referral stands.</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href="/dashboard/invite-earn"
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-gray-300 hover:bg-gray-50"
-                  >
-                    <Gift className="h-4 w-4" aria-hidden />
-                    Invite &amp; Earn
-                  </Link>
+                {/* Referral counter */}
+                <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-2.5 shadow-sm">
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
+                    <Users className="h-[18px] w-[18px]" aria-hidden />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-400">Total Referrals</p>
+                    <p className="text-xl font-bold text-gray-900">
+                      <CountUp value={loaded ? referrals.length : 0} />
+                    </p>
+                  </div>
                 </div>
               </motion.div>
 

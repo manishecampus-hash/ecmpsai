@@ -1,0 +1,110 @@
+import type { MbaFeePlan } from "./lp-mba-fee-data";
+
+// Types and helpers for the single-university landing pages (/lp/cu-online, /lp/vgu-online).
+// Kept apart from university-lp-data.ts (the lookup) so the per-university data files can import them.
+
+export type UniLevel = "pg" | "ug";
+
+export interface UniProgram {
+  id: string;
+  level: UniLevel;
+  code: string;
+  /** Line above the title, e.g. "Master of" */
+  degreeOf: string;
+  title: string;
+  image: string;
+  /** e.g. "2 Years" */
+  duration: string;
+  totalFee: number;
+  /** The fee varies by specialisation / certification: shown as "From ₹…" */
+  feeFrom?: boolean;
+  /** The image already shows the programme name (banner artwork): no title overlay on the card */
+  imageHasTitle?: boolean;
+  /** Small ribbon on the card, e.g. "Most Popular" */
+  tag?: string;
+}
+
+/** One row of the university's fee table */
+export interface UniFeeRow {
+  id: string;
+  level: UniLevel;
+  code: string;
+  /** Programme / variant name as on the fee table, e.g. "BBA With Harvard certification" */
+  label: string;
+  total: number;
+  perSemester: number;
+}
+
+export interface UniLpConfig {
+  key: "cu" | "vgu";
+  /** e.g. "CU Online" */
+  shortName: string;
+  /** e.g. "Chandigarh University Online" — used in image alt text */
+  fullName: string;
+  location: string;
+  /**
+   * University logo for the hero "Accelerate Your Career" pill (same as GLA's).
+   * `crop` is the visible artwork, in % of the image, so the pill shows the logo without its empty margins.
+   */
+  badgeLogo?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    crop?: { left: number; top: number; width: number; height: number };
+  };
+  programs: UniProgram[];
+  programsHeading: string;
+  programsDescription: string;
+  accreditations: { name: string; logo: string; scale?: number }[];
+  rankingsDescription: string;
+  rankingsFootnote: string;
+  feePlans: MbaFeePlan[];
+  feeHeading: string;
+  feeDescription: string;
+  eligibility: { programme: string; criteria: string }[];
+  eligibilityNote: string;
+  admissionSteps: { title: string; description: string }[];
+  admissionDescription: string;
+  /** Course dropdown values for every form on the page, in the CRM's naming format */
+  formCourses: string[];
+  /** Wording for the CMS "Key Highlights" comparison block */
+  highlightsCopy: {
+    leadSubtitle: string;
+    otherSubtitle: string;
+    otherShort: string;
+    promptText: string;
+    promptCta: string;
+  };
+}
+
+export const UNI_FEE_CARD_TITLES = {
+  oneTime: "Total Programme Fee",
+  annual: "Yearly Fee",
+  semester: "Per Semester Fee",
+};
+
+/** Fee rows → the plan shape the shared fee section (LpMbaFeeStructure) uses: total / yearly / per-semester cards */
+export function toFeePlans(rows: UniFeeRow[], location: string, source: string): MbaFeePlan[] {
+  return rows.map((r) => {
+    const years = r.level === "pg" ? 2 : 3;
+    const semesters = years * 2;
+    const duration = `${years} Years · ${semesters} Semesters`;
+    const total = { effective: r.total, effectiveLabel: "Total programme fee" };
+    return {
+      id: r.id,
+      slug: r.id,
+      code: r.code,
+      label: r.label,
+      name: r.label,
+      location,
+      tabNote: duration,
+      duration,
+      oneTime: { price: r.total, note: `Complete ${years}-year programme`, ...total },
+      annual: { price: Math.round(r.total / years), per: "/year", note: `${years} years · 2 semesters each`, ...total },
+      semester: { price: r.perSemester, per: "/semester", note: `${semesters} semesters in total`, ...total },
+      emi: "EMI option available",
+      source,
+    };
+  });
+}

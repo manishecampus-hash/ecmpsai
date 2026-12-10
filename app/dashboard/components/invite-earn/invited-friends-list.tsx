@@ -107,17 +107,6 @@ export default function InvitedFriendsList({
             </p>
           </div>
         </div>
-        {referrals.length > 0 && (
-          <Link
-            href={REFER_FORM_HREF}
-            aria-label="Invite another friend"
-            className="group inline-flex h-10 flex-shrink-0 items-center gap-2 rounded-xl bg-red-600 px-3 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition hover:bg-red-700 hover:shadow-md hover:shadow-red-600/25 active:scale-[0.98] sm:px-4"
-          >
-            <UserPlus className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" aria-hidden />
-            <span className="sm:hidden">Invite</span>
-            <span className="hidden sm:inline">Invite another friend</span>
-          </Link>
-        )}
       </div>
 
       <div className="px-4 pb-4 pt-4 sm:px-5 sm:pb-5">

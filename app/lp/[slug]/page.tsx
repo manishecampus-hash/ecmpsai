@@ -89,11 +89,20 @@ export async function generateMetadata({
   const ogTitle = seo?.ogTitle || title;
   const ogDescription = seo?.ogDescription || description;
   const ogImage = seo?.ogImage || "/dba/after.png";
+  // GLA landing page shows the GLA University crest as its favicon; every other page keeps the eCampus one
+  const isGla = !/mba|dba/i.test(slug) && /gla/i.test((data as any).slug || slug);
 
   return {
     title,
     description,
     keywords: seo?.metaKeywords,
+    ...(isGla && {
+      icons: {
+        icon: [{ url: "/favicons/gla-icon.png", type: "image/png", sizes: "256x256" }],
+        shortcut: "/favicons/gla-icon.png",
+        apple: "/favicons/gla-apple-icon.png",
+      },
+    }),
     alternates: {
       canonical,
     },

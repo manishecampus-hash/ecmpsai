@@ -629,6 +629,7 @@ import AnimatedDrawer from "@/components/AnimatedDrawer";
 // import BottomNav from "../BottomNav"; // bottom bar disabled for now (see render below)
 import { BOTTOM_NAV_LINKS, BOTTOM_NAV_AI_LINK } from "../BottomNav";
 import { performLogout } from "@/components/auth/auth-context";
+import { GLA_BRAND_BANNER } from "@/components/landing-page/gla-online-data";
 
 // The auth modal is dynamically imported so initial bundle remains lightweight.
 const SignupModal = dynamic(() => import("@/components/layout/signup-modal").then((m) => m.SignupModal), { ssr: false });
@@ -1224,8 +1225,12 @@ export function Navbar() {
   const pathname = usePathname();
   // Landing pages (/lp/...) keep the header minimal: logo + sign up only
   const isLandingPage = pathname?.startsWith("/lp/") ?? false;
-  // The partner program page (/partners) shows the logo and account/sign-up only: no nav links or menus
-  const hideNavLinks = isLandingPage || pathname?.replace(/\/+$/, "") === "/partners";
+  // The partner program page (/partners) shows only the logo (plus the account menu when logged in):
+  // no nav links, menus or Sign Up button
+  const isPartnersPage = pathname?.replace(/\/+$/, "") === "/partners";
+  const hideNavLinks = isLandingPage || isPartnersPage;
+  // GLA landing page: the co-branded GLA × eCampus banner sits in the navbar
+  const isGlaLanding = /^\/lp\/[^/]*gla/i.test(pathname ?? "");
   const [lpHeaderHidden, setLpHeaderHidden] = useState(false);
   useEffect(() => {
     if (!isLandingPage) {
@@ -1534,6 +1539,8 @@ export function Navbar() {
                 </div>
               </button>
 
+              {/* Landing pages (/lp/...) show the university's co-branded banner instead of the eCampus logo */}
+              {!isLandingPage && (
               <Link
                 href="/"
                 className="flex items-center gap-2 flex-shrink-0 group"
@@ -1551,6 +1558,20 @@ export function Navbar() {
                   />
                 </div>
               </Link>
+              )}
+              {isGlaLanding && (
+                <div className="flex-shrink-0">
+                  <Image
+                    src={GLA_BRAND_BANNER.src}
+                    alt={GLA_BRAND_BANNER.alt}
+                    width={GLA_BRAND_BANNER.width}
+                    height={GLA_BRAND_BANNER.height}
+                    priority
+                    sizes="(min-width: 640px) 260px, 180px"
+                    className="h-auto w-[180px] sm:w-[260px]"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Desktop Navigation */}
@@ -1712,7 +1733,7 @@ export function Navbar() {
                     )}
                   </AnimatePresence>
                 </div>
-              ) : (
+              ) : isPartnersPage ? null : (
                 // Sign Up sits in the header on phones too (same as desktop). Landing pages keep
                 // their call button on phones, so their "Apply Now" stays sm+ only.
                 <div className={`${isLandingPage ? "hidden sm:flex" : "flex"} items-center`}>

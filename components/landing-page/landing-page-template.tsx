@@ -1,5 +1,6 @@
 import React from "react";
 import LpFooter from "./lp-footer";
+import LpDisclaimer from "./lp-disclaimer";
 import UniversityPrograms from "@/components/online-dba/university-programs";
 import LandingPageHero, { LandingPageHeroData } from "./landing-page-hero";
 import type { LandingPageStatisticItem } from "./landing-page-stats";
@@ -37,7 +38,7 @@ import { DBA_FEE_PLANS } from "./lp-fee-data";
 import LpMbaFeeStructure from "./lp-mba-fee-structure";
 import { MBA_FEE_PLANS } from "./lp-mba-fee-data";
 import { GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
-import { GLA_ADMISSION_STEPS, GLA_BADGE_LOGO, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES } from "./gla-online-data";
+import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES } from "./gla-online-data";
 import { getUniLp, UNI_FEE_CARD_TITLES } from "./university-lp-data";
 import { UniEligibility, UniPrograms, UniRankings } from "./university-lp-extras";
 
@@ -315,7 +316,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           formCourses={formCourses}
           aside={isMba || isDba || isGla || uni ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla || !!uni} /> : undefined}
           compact={isDba || isMba || isGla || !!uni}
-          badgeLogo={isGla ? GLA_BADGE_LOGO : uni?.badgeLogo}
+          badgeLogo={uni?.badgeLogo}
           badgeTight={!!uni}
         />
       )}
@@ -570,6 +571,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
 
       {isDba && <DbaFinalCta />}
       {isMba && <MbaFinalCta />}
+
+      {/* Disclaimer (every landing page), between the FAQ / final CTA and the footer */}
+      <LpDisclaimer />
 
       {/* 10. Slim landing-page footer (no menu columns) */}
       {/* GLA: toll-free number instead of the mobile number */}

@@ -7,16 +7,15 @@ import type { MbaFeePlan } from "./lp-mba-fee-data";
 const IMG = "https://gla.ecampusapp.com/wp-content/uploads/2026/06";
 
 /**
- * Official GLA University Online logo (CDN SVG) for the hero "Accelerate Your Career" pill.
- * The SVG (118×43) has wide empty margins; `crop` is the visible artwork, in % of the image,
- * so the pill shows the logo itself at full size.
+ * Co-branded GLA University Online × eCampus banner shown as a card at the top of the hero.
+ * PNG on a white background, 2172×397. `crop` (in % of the image height) keeps only the top row
+ * of logos (GLA, Online, eCampus, "4 Years Enrollment Partner") and leaves out the #GharSeGlobal line.
  */
-export const GLA_BADGE_LOGO = {
-  src: "https://ecampus-admin-ui.b-cdn.net/blogs/18-1786863187536-6mzwna.svg",
-  alt: "GLA University Online Education",
-  width: 118,
-  height: 43,
-  crop: { left: 20.27, top: 26.36, width: 58.84, height: 46.03 },
+export const GLA_BRAND_BANNER = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/gla-lp-logo.png",
+  alt: "GLA University Online and eCampus: 4 years enrollment partner",
+  width: 2172,
+  height: 397,
 };
 
 export type GlaLevel = "pg" | "ug";

@@ -1,5 +1,4 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Phone } from "lucide-react";
 
@@ -7,19 +6,14 @@ import { Phone } from "lucide-react";
 const TOLL_FREE = { display: "1800-123-1570", tel: "18001231570" };
 
 /**
- * Slim landing-page footer (no menu columns): logo, call number, copyright and legal links.
+ * Slim landing-page footer (no menu columns, no logo): copyright, call number and legal links.
  * `tollFree` (GLA Online page): shows the eCampus toll-free number instead of the mobile number.
  */
 export default function LpFooter({ tollFree = false }: { tollFree?: boolean }) {
   return (
     <footer className="w-full border-t border-slate-200 bg-white">
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-4 px-4 py-6 text-center sm:px-6 md:flex-row md:justify-between md:text-left lg:px-8">
-        <div className="flex flex-col items-center gap-2 md:items-start">
-          <div className="relative h-9 w-32">
-            <Image src="/image/logo.png" alt="eCampus" fill sizes="128px" className="object-contain md:object-left" />
-          </div>
-          <p className="text-xs text-slate-500">© {new Date().getFullYear()} eCampus. All rights reserved.</p>
-        </div>
+        <p className="text-xs text-slate-500">© {new Date().getFullYear()} eCampus. All rights reserved.</p>
 
         {tollFree ? (
           <a

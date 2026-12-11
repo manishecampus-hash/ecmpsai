@@ -52,6 +52,13 @@ interface LandingPageHeroProps {
   };
   /** CU / VGU: less space above the logo pill and no sparkle icon inside it */
   badgeTight?: boolean;
+  /** GLA: a wide co-branded banner image shown as a card in place of the tag pill */
+  brandBanner?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
 }
 
 // Backdrop curves (viewBox 1440×600)
@@ -64,7 +71,7 @@ const HERO_LINES = [
 const PRIMARY_CTA =
   "lp-hero-cta group inline-flex min-h-[46px] flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-3 py-2.5 text-[clamp(11.5px,3.2vw,14px)] font-bold text-white shadow-[0_12px_28px_-8px_rgb(var(--c-red-500)/0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_34px_-8px_rgb(var(--c-red-500)/0.6)] active:translate-y-0 sm:min-h-[54px] sm:flex-none sm:gap-2.5 sm:px-8 sm:py-3.5 sm:text-base";
 
-export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, badgeTight }: LandingPageHeroProps) {
+export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, badgeTight, brandBanner }: LandingPageHeroProps) {
   const ctaText = hero.primaryCtaText || "Let's Talk About Your Career Goals";
   // Compact (DBA): on mobile the CTA sizes to its text instead of stretching across the screen
   const primaryCta = compact ? cn(PRIMARY_CTA, "flex-none px-6") : PRIMARY_CTA;
@@ -131,9 +138,10 @@ export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, 
         .lp-hero-cta { position: relative; overflow: hidden; }
         .lp-hero-cta::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; background: linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent); animation: lp-hero-shine 3.6s ease-in-out 1.2s infinite; pointer-events: none; }
         .lp-hero-ring { animation: lp-hero-ring 2.4s ease-out infinite; }
+        .lp-hero-banner-shine { animation: lp-hero-shine 5s ease-in-out 1.5s infinite; }
         @media (prefers-reduced-motion: reduce) {
           .lp-hero-flow, .lp-hero-float, .lp-hero-float-late, .lp-hero-spin, .lp-hero-blob, .lp-hero-blob-late,
-          .lp-hero-in, .lp-hero-rise, .lp-hero-card, .lp-hero-cta::after, .lp-hero-ring { animation: none; }
+          .lp-hero-in, .lp-hero-rise, .lp-hero-card, .lp-hero-cta::after, .lp-hero-ring, .lp-hero-banner-shine { animation: none; }
         }
       `}</style>
 
@@ -152,14 +160,34 @@ export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, 
               : "lg:py-12"
           }${
             // GLA (logo pill): on phones the pill sits right under the navbar
-            badgeLogo && !badgeTight ? " max-sm:pt-3" : ""
+            (badgeLogo && !badgeTight) || brandBanner ? " max-sm:pt-3" : ""
           }`}
         >
           {/* ================= LEFT CONTENT ================= */}
           {/* Compact (DBA): sits near the top of the hero on desktop instead of centred against the form */}
           <div className={`flex flex-col items-start gap-4 lg:col-span-7 lg:gap-5 ${compact ? (badgeTight ? "lg:self-start" : "lg:self-start lg:pt-3") : ""}`}>
             {/* Tag / Pre-headline — with a university logo (GLA) or the default sparkle icon */}
-            {badgeLogo ? (
+            {brandBanner ? (
+              // GLA: compact co-branded banner (full image, the image has its own white background)
+              <div
+                className="lp-hero-in relative w-full max-w-[300px] overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 shadow-[0_10px_24px_-16px_rgba(15,23,42,0.35)] sm:max-w-[360px]"
+                style={{ "--d": "0s" } as React.CSSProperties}
+              >
+                <Image
+                  src={brandBanner.src}
+                  alt={brandBanner.alt}
+                  width={brandBanner.width}
+                  height={brandBanner.height}
+                  priority
+                  sizes="(min-width: 640px) 360px, 300px"
+                  className="h-auto w-full"
+                />
+                <span
+                  aria-hidden
+                  className="lp-hero-banner-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-gradient-to-r from-transparent via-white/70 to-transparent"
+                />
+              </div>
+            ) : badgeLogo ? (
               <div
                 className="lp-hero-in inline-flex max-w-full items-center gap-2 rounded-full border border-red-200/80 bg-white/90 py-1.5 pl-2.5 pr-3.5 text-red-600 shadow-[0_8px_22px_-12px_rgb(var(--c-red-600)/0.55)] backdrop-blur sm:gap-3 sm:pl-3.5 sm:pr-5"
                 style={{ "--d": "0s" } as React.CSSProperties}

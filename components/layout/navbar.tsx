@@ -1224,6 +1224,8 @@ export function Navbar() {
   const pathname = usePathname();
   // Landing pages (/lp/...) keep the header minimal: logo + sign up only
   const isLandingPage = pathname?.startsWith("/lp/") ?? false;
+  // The partner program page (/partners) shows the logo and account/sign-up only: no nav links or menus
+  const hideNavLinks = isLandingPage || pathname?.replace(/\/+$/, "") === "/partners";
   const [lpHeaderHidden, setLpHeaderHidden] = useState(false);
   useEffect(() => {
     if (!isLandingPage) {
@@ -1497,7 +1499,7 @@ export function Navbar() {
             {/* CHANGED: Hamburger button moved here, to the left of the logo, mobile-only */}
             <div className="flex items-center gap-1 sm:gap-2">
               <button
-                className={`${isLandingPage ? "hidden" : "md:hidden"} p-2 text-gray-800 relative w-10 h-10 flex items-center justify-center`}
+                className={`${hideNavLinks ? "hidden" : "md:hidden"} p-2 text-gray-800 relative w-10 h-10 flex items-center justify-center`}
                 onClick={() => {
                   setActiveMenu(null);
                   setProfileMenuOpen(false);
@@ -1553,7 +1555,7 @@ export function Navbar() {
 
             {/* Desktop Navigation */}
             <nav
-              className={`hidden items-center gap-1 ${isLandingPage ? "" : "md:flex"}`}
+              className={`hidden items-center gap-1 ${hideNavLinks ? "" : "md:flex"}`}
               ref={desktopTriggerRef}
             >
               {programsMenu.length > 0 && (
@@ -1735,7 +1737,7 @@ export function Navbar() {
               )}
 
               {/* Mobile Programs button - direct button, same style as desktop */}
-              {!isLandingPage && programsMenu.length > 0 && (
+              {!hideNavLinks && programsMenu.length > 0 && (
                 <button
                   ref={mobileTriggerRef}
                   onClick={(e) => toggle("program", e)}

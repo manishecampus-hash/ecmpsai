@@ -374,7 +374,7 @@ export default function SignupPage() {
                 <div className="relative aspect-[1943/756] w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="https://ecampus-admin-ui.b-cdn.net/ecampus-images/Online%20Degree%20Signup_%20%E2%82%B920%2C000%20Off.png"
+                    src="https://ecampus-admin-ui.b-cdn.net/ecampus-images/signup-image.png"
                     alt="Sign up and get up to ₹20,000 off on your online degree. Create your free account to explore top UGC online degrees, compare fees, and get exclusive offers."
                     className="absolute top-0 h-auto max-w-none select-none"
                     style={{ left: "-2.06%", width: "102.06%" }}

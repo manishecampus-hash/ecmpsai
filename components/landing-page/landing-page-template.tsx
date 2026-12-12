@@ -37,7 +37,7 @@ import LpWhyEcampus from "./lp-why-ecampus";
 import { DBA_FEE_PLANS } from "./lp-fee-data";
 import LpMbaFeeStructure from "./lp-mba-fee-structure";
 import { MBA_FEE_PLANS } from "./lp-mba-fee-data";
-import { GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
+import { GlaAbout, GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
 import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES } from "./gla-online-data";
 import { getUniLp, UNI_FEE_CARD_TITLES } from "./university-lp-data";
 import { UniEligibility, UniPrograms, UniRankings } from "./university-lp-extras";
@@ -231,7 +231,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   const subHeaderItems = (
     isGla
       ? [
-          data.highlights && { id: "lp-compare", label: "Key Highlights" },
+          { id: "lp-about", label: "About" },
           { id: "programs", label: "Programs" },
           { id: "lp-rankings", label: "Rankings" },
           { id: "lp-fees", label: "Fees" },
@@ -352,8 +352,15 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
 
       {/* 2. Trust / Statistics — hidden for now */}
 
+      {/* GLA: "About GLA Online" (as on gla.ecampusapp.com) in place of the comparison table */}
+      {isGla && (
+        <div id="lp-about" className="scroll-mt-28">
+          <GlaAbout />
+        </div>
+      )}
+
       {/* 3. Key Highlights / Comparison — shown lower down on the MBA page */}
-      {!isMba && data.highlights && (
+      {!isMba && !isGla && data.highlights && (
         <div id="lp-compare" className="scroll-mt-28">
           <LandingPageHighlights highlights={data.highlights} formCourses={formCourses} copy={highlightsCopy} tight={isDba} />
         </div>

@@ -24,13 +24,52 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 2. Canonical domain redirect
-  const host = request.headers.get("host")?.split(":")[0] || "";
+  // 2. Canonical & subdomain routing
+  const hostHeader =
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    "";
+  const host = hostHeader.split(":")[0].toLowerCase();
+
   if (host === "ecampusapp.com") {
+    if (pathname === "/partners" || pathname.startsWith("/partners/")) {
+      const strippedPath =
+        pathname === "/partners" ? "/" : pathname.slice("/partners".length);
+      return NextResponse.redirect(
+        `https://partners.ecampusapp.com${strippedPath}${search}`,
+        308
+      );
+    }
     return NextResponse.redirect(
       `https://www.ecampusapp.com${pathname}${search}`,
       308
     );
+  }
+
+  if (
+    host === "www.ecampusapp.com" &&
+    (pathname === "/partners" || pathname.startsWith("/partners/"))
+  ) {
+    const strippedPath =
+      pathname === "/partners" ? "/" : pathname.slice("/partners".length);
+    return NextResponse.redirect(
+      `https://partners.ecampusapp.com${strippedPath}${search}`,
+      308
+    );
+  }
+
+  if (host === "partners.ecampusapp.com" || host === "partners.localhost") {
+    if (pathname === "/partners" || pathname.startsWith("/partners/")) {
+      const cleanUrl = request.nextUrl.clone();
+      cleanUrl.pathname =
+        pathname === "/partners" ? "/" : pathname.slice("/partners".length);
+      return NextResponse.redirect(cleanUrl, 308);
+    }
+
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname =
+      pathname === "/" ? "/partners" : `/partners${pathname}`;
+    return NextResponse.rewrite(rewriteUrl);
   }
 
   // 3. Extract and verify Access Token

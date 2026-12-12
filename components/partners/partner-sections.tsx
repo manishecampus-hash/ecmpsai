@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { usePartnerPath } from "@/lib/partner-routes";
 import {
   MotionConfig,
   animate,
@@ -342,6 +343,7 @@ function SectionHeading({
 /* ---------- Page sections ---------- */
 
 export function PartnerSections() {
+  const loginHref = usePartnerPath("/login");
   return (
     <MotionConfig reducedMotion="user">
       {/* Headline stats */}
@@ -783,7 +785,7 @@ export function PartnerSections() {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
               <a
-                href="/partners/login"
+                href={loginHref}
                 className="inline-flex items-center gap-2 rounded-full border border-white/60 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10"
               >
                 Partner Login

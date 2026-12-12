@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "eCampus Partner Program | Start Your EdTech Business With Zero Investment",
   description:
     "Join the eCampus Partner Program with zero investment. Guide students to 100+ UGC-approved online universities, track applications in real time, and earn monthly payouts.",
-  alternates: { canonical: "https://www.ecampusapp.com/partners" },
+  alternates: { canonical: "https://partners.ecampusapp.com" },
 };
 
 const PARTNER_FAQS = [

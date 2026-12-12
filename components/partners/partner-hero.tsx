@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { usePartnerPath } from "@/lib/partner-routes";
 import {
   ArrowRight,
   BadgeCheck,
@@ -371,6 +372,7 @@ function Dropdown({
 }
 
 export function PartnerHero() {
+  const loginHref = usePartnerPath("/login");
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -544,7 +546,7 @@ export function PartnerHero() {
 
             <div style={delay(540)} className={`${ENTER} mt-5 flex flex-wrap items-center gap-2.5`}>
               <a
-                href="/partners/login"
+                href={loginHref}
                 className="group inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700"
               >
                 Partner Login

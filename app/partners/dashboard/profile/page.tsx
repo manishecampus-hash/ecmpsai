@@ -3,6 +3,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getPartnerPath, usePartnerPath } from "@/lib/partner-routes";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -60,6 +61,8 @@ function resizeImageToDataUrl(file: File): Promise<string> {
 
 export default function PartnerProfilePage() {
   const router = useRouter();
+  const dashboardHref = usePartnerPath("/dashboard");
+  const profileHref = usePartnerPath("/dashboard/profile");
   const [partner, setPartner] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -109,7 +112,7 @@ export default function PartnerProfilePage() {
   useEffect(() => {
     const token = localStorage.getItem("ecampus_partner_token");
     if (!token) {
-      router.replace("/partners/login");
+      router.replace(getPartnerPath("/login"));
       return;
     }
 
@@ -124,7 +127,7 @@ export default function PartnerProfilePage() {
       .catch(() => {
         localStorage.removeItem("ecampus_partner_token");
         localStorage.removeItem("ecampus_partner");
-        router.replace("/partners/login");
+        router.replace(getPartnerPath("/login"));
       })
       .finally(() => setLoading(false));
   }, [router]);
@@ -272,7 +275,7 @@ export default function PartnerProfilePage() {
   const handleLogout = () => {
     localStorage.removeItem("ecampus_partner_token");
     localStorage.removeItem("ecampus_partner");
-    router.push("/partners/login");
+    router.push(getPartnerPath("/login"));
   };
 
   if (loading) {
@@ -295,13 +298,13 @@ export default function PartnerProfilePage() {
         </div>
         <nav className="flex-1 space-y-1 p-4">
           <Link
-            href="/partners/dashboard"
+            href={dashboardHref}
             className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
           >
             <LayoutDashboard className="h-4 w-4" /> Dashboard
           </Link>
           <Link
-            href="/partners/dashboard/profile"
+            href={profileHref}
             className="flex items-center gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700"
           >
             <User className="h-4 w-4" /> Account &amp; Profile
@@ -323,7 +326,7 @@ export default function PartnerProfilePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <Link
-                href="/partners/dashboard"
+                href={dashboardHref}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-red-600 md:hidden mb-2"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard

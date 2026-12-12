@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getPartnerPath, usePartnerPath } from "@/lib/partner-routes";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +22,7 @@ const FRONTEND_API =
 
 export default function PartnerLoginPage() {
   const router = useRouter();
+  const backHref = usePartnerPath("/");
   const [mode, setMode] = useState<"login" | "forgot" | "reset">("login");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -57,7 +59,7 @@ export default function PartnerLoginPage() {
 
       localStorage.setItem("ecampus_partner_token", data.token);
       localStorage.setItem("ecampus_partner", JSON.stringify(data.partner));
-      router.push("/partners/dashboard");
+      router.push(getPartnerPath("/dashboard"));
     } catch (err: any) {
       setError(err?.message || "Login failed. Please try again.");
     } finally {
@@ -136,7 +138,7 @@ export default function PartnerLoginPage() {
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <Link
-            href="/partners"
+            href={backHref}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-red-600"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Partners

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getPartnerPath, usePartnerPath } from "@/lib/partner-routes";
 import {
   AlertCircle,
   ArrowRight,
@@ -24,13 +25,15 @@ const FRONTEND_API =
 
 export default function PartnerDashboardPage() {
   const router = useRouter();
+  const dashboardHref = usePartnerPath("/dashboard");
+  const profileHref = usePartnerPath("/dashboard/profile");
   const [partner, setPartner] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("ecampus_partner_token");
     if (!token) {
-      router.replace("/partners/login");
+      router.replace(getPartnerPath("/login"));
       return;
     }
 
@@ -46,7 +49,7 @@ export default function PartnerDashboardPage() {
       .catch(() => {
         localStorage.removeItem("ecampus_partner_token");
         localStorage.removeItem("ecampus_partner");
-        router.replace("/partners/login");
+        router.replace(getPartnerPath("/login"));
       })
       .finally(() => setLoading(false));
   }, [router]);
@@ -54,7 +57,7 @@ export default function PartnerDashboardPage() {
   const handleLogout = () => {
     localStorage.removeItem("ecampus_partner_token");
     localStorage.removeItem("ecampus_partner");
-    router.push("/partners/login");
+    router.push(getPartnerPath("/login"));
   };
 
   if (loading) {
@@ -77,13 +80,13 @@ export default function PartnerDashboardPage() {
         </div>
         <nav className="flex-1 space-y-1 p-4">
           <Link
-            href="/partners/dashboard"
+            href={dashboardHref}
             className="flex items-center gap-2.5 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700"
           >
             <LayoutDashboard className="h-4 w-4" /> Dashboard
           </Link>
           <Link
-            href="/partners/dashboard/profile"
+            href={profileHref}
             className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
           >
             <User className="h-4 w-4" /> Account &amp; Profile
@@ -133,7 +136,7 @@ export default function PartnerDashboardPage() {
             </div>
             <div className="flex items-center gap-2">
               <Link
-                href="/partners/dashboard/profile"
+                href={profileHref}
                 className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
               >
                 Account Profile <ArrowRight className="h-3.5 w-3.5" />
@@ -163,7 +166,7 @@ export default function PartnerDashboardPage() {
                 </div>
               </div>
               <Link
-                href="/partners/dashboard/profile"
+                href={profileHref}
                 className="rounded-full bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
               >
                 Verify Now
@@ -196,7 +199,7 @@ export default function PartnerDashboardPage() {
                 </span>
               ) : (
                 <Link
-                  href="/partners/dashboard/profile"
+                  href={profileHref}
                   className="mt-1.5 inline-block text-[11px] font-semibold text-amber-700 hover:underline"
                 >
                   Pending Verification →
@@ -213,7 +216,7 @@ export default function PartnerDashboardPage() {
                 {partner.profileVerified ? "Verified Partner" : "Pending Verification"}
               </p>
               <Link
-                href="/partners/dashboard/profile"
+                href={profileHref}
                 className="mt-1.5 inline-block text-[11px] font-semibold text-red-600 hover:underline"
               >
                 Manage Profile →

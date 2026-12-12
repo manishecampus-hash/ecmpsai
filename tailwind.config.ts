@@ -131,6 +131,13 @@ const config: Config = {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    // `lp:` — applies only on the polished single-university landing pages (GLA, CU, VGU), incl. their
+    // popups, which render in a portal. The wrapper class is set in landing-page-template.tsx.
+    require('tailwindcss/plugin')(({ addVariant }: { addVariant: (name: string, def: string[]) => void }) => {
+      addVariant('lp', [':root:has(.lp-polish) &', '.lp-polish &']);
+    }),
+  ],
 };
 export default config;

@@ -84,7 +84,7 @@ function ProgramCard({ p, index, universityName }: { p: UniProgram; index: numbe
               </dd>
             </div>
           </dl>
-          <ApplyNowButton className="group/btn inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 text-[13px] font-bold text-red-700 transition-colors duration-200 hover:border-red-600 hover:bg-red-600 hover:text-white">
+          <ApplyNowButton className="group/btn inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 text-[13px] font-bold text-red-700 transition-colors duration-200 hover:border-red-600 hover:bg-red-600 hover:text-white lp:border-red-600 lp:bg-red-600 lp:text-white lp:hover:border-red-700 lp:hover:bg-red-700">
             Apply
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
           </ApplyNowButton>

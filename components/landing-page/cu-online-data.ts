@@ -1,4 +1,5 @@
 import { toFeePlans, type UniFeeRow, type UniLpConfig, type UniProgram } from "./university-lp-types";
+import { CU_BADGE_LOGO } from "./uni-lp-logos";
 
 // /lp/cu-online — Chandigarh University Online.
 // Programmes, fees, eligibility and admission steps: cu.ecampusapp.com.
@@ -48,12 +49,17 @@ export const CU_LP: UniLpConfig = {
   fullName: "Chandigarh University Online",
   location: "Chandigarh University, Mohali",
   // Same logo as the /universities/chandigarh-university-online page (CMS logoUrl)
-  badgeLogo: {
-    src: "https://ecampus-admin-ui.b-cdn.net/blogs/cu-online-1794552460204-2l4t7d.png",
-    alt: "Chandigarh University Online",
-    width: 1920,
-    height: 1080,
-    crop: { left: 5.26, top: 13.89, width: 93.49, height: 71.39 },
+  badgeLogo: CU_BADGE_LOGO,
+  // As on cu.ecampusapp.com
+  about: {
+    layout: "split",
+    title: "Chandigarh University Online",
+    paragraphs: [
+      "Chandigarh University \u2013 CU Online is a leading Indian institution offering UGC entitled online degree programs designed for working professionals and students seeking flexible, industry-relevant education. The University has been accredited with the prestigious A+ grade by the National Assessment and Accreditation Council (NAAC), reflecting its commitment to academic and professional excellence.",
+      "Chandigarh University Online has become the youngest and only private university in India to secure an A+ grade in the first cycle of the accreditation process, and remains the only state private university of Punjab to be accredited by NAAC. With AI-powered learning, industry expert mentors, and UGC entitled online degrees, CU Online empowers students across India to learn without boundaries.",
+    ],
+    image: "https://cu.ecampusapp.com/wp-content/uploads/2026/07/chandigarh-university-page.webp",
+    imageAlt: "Chandigarh University campus",
   },
   programs: PROGRAMS,
   programsHeading: "CU Online *UG & PG Programs*",
@@ -90,6 +96,8 @@ export const CU_LP: UniLpConfig = {
   ],
   admissionDescription: "Begin your journey in 4 simple steps. No entrance exam or campus visit required.",
   // Values as on the cu.ecampusapp.com form (CRM naming)
+  heroIntro:
+    "Explore UGC-entitled online {courses} programmes from NAAC A+ accredited Chandigarh University. Compare courses, fees and eligibility, with free guidance to help you take the next step.",
   formCourses: [
     "BBA",
     "BCA",

@@ -55,7 +55,7 @@ export function LandingPageFaq({ faqSection, formCourses }: LandingPageFaqProps)
       <button
         type="button"
         onClick={() => setApplyOpen(true)}
-        className="group mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
+        className="group mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-semibold text-red-700 transition-colors hover:bg-red-600 hover:text-white lp:bg-red-600 lp:text-white lp:hover:bg-red-700"
       >
         Talk to a Counsellor
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -65,7 +65,8 @@ export function LandingPageFaq({ faqSection, formCourses }: LandingPageFaqProps)
 
   return (
     <LpSection className="border-t border-slate-100">
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      {/* grid-cols-1 keeps the column inside the screen on phones (the GLA page's heading is one line, cut with "…") */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* LEFT COLUMN: header & help card */}
         <div className="flex flex-col items-center text-center lg:sticky lg:top-24 lg:col-span-4 lg:items-start lg:text-left">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/60 bg-slate-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900">
@@ -73,11 +74,11 @@ export function LandingPageFaq({ faqSection, formCourses }: LandingPageFaqProps)
             FAQ
           </span>
 
-          <h2 className="mt-2 text-[22px] font-extrabold leading-tight tracking-[-0.5px] text-gray-900 sm:text-3xl lg:text-4xl">
+          <h2 className="mt-2 text-[22px] font-extrabold leading-tight tracking-[-0.5px] text-gray-900 sm:text-3xl lg:text-4xl lp:w-full lp:truncate lp:pb-0.5">
             <HighlightedTitle text={sectionHeading} fallbackLastWord highlightClassName="text-red-500" />
           </h2>
 
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 lp:line-clamp-2">
             Quick answers on eligibility, curriculum &amp; format.
           </p>
 

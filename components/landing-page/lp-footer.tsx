@@ -18,7 +18,8 @@ export default function LpFooter({ tollFree = false }: { tollFree?: boolean }) {
         {tollFree ? (
           <a
             href={`tel:${TOLL_FREE.tel}`}
-            className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"
+            // GLA / CU / VGU pages: solid at rest (darker on hover)
+            className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white lp:border-red-600 lp:bg-red-600 lp:text-white lp:hover:border-red-700 lp:hover:bg-red-700"
           >
             <Phone className="h-4 w-4" />
             <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-80">Toll Free:</span>
@@ -27,7 +28,7 @@ export default function LpFooter({ tollFree = false }: { tollFree?: boolean }) {
         ) : (
           <a
             href="tel:+919355907564"
-            className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white lp:border-red-600 lp:bg-red-600 lp:text-white lp:hover:border-red-700 lp:hover:bg-red-700"
           >
             <Phone className="h-4 w-4" /> Call us: 93559 07564
           </a>

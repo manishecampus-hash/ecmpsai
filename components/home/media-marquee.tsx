@@ -71,7 +71,7 @@ export function MediaMarquee({
         </span>
         <h2
           id="in-the-news"
-          className="mt-2 px-5 text-center text-[23px] font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl"
+          className="mt-2 px-5 text-center text-[23px] font-bold tracking-tight text-gray-900 sm:text-3xl md:text-4xl lp:truncate lp:pb-0.5"
         >
           Our Journey, Their <span className="text-red-500">Headlines</span>
         </h2>

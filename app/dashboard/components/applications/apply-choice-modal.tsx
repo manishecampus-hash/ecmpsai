@@ -11,7 +11,23 @@ import { backdropMotion, dialogMotion } from "../motion";
 import { applyTo, type ApplyTarget } from "./applied-store";
 
 const APPLICATIONS = "/dashboard/applications";
+const FRONTEND_API =
+  process.env.NEXT_PUBLIC_ECAMPUS_FRONTEND_API_URL || "http://localhost:5000";
 type Choice = "single" | "ai";
+
+function isGlaProgramSupported(university?: string, program?: string): boolean {
+  if (!university || !/\bgla\b/i.test(university)) return false;
+  const norm = String(program || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  return (
+    norm.includes("bba") ||
+    norm.includes("mba") ||
+    norm.includes("bca") ||
+    norm.includes("bcom") ||
+    norm.includes("mca")
+  );
+}
 
 // "1-Click Apply" popup. "Only this university" applies straight away and opens My Applications;
 // "AI Apply" hands the job to the agent, which applies one university at a time in Work mode.
@@ -29,6 +45,9 @@ export default function ApplyChoiceModal({
   const agent = useAgent();
   const [choice, setChoice] = useState<Choice>("single");
   const [sending, setSending] = useState(false);
+  const [studentInfo, setStudentInfo] = useState<any>(null);
+  const [dobInput, setDobInput] = useState("");
+  const [applyError, setApplyError] = useState<string | null>(null);
   // Rendered on <body> so the dark backdrop covers the whole screen (sidebar and top bar too)
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -38,6 +57,26 @@ export default function ApplyChoiceModal({
     if (!target) return;
     setChoice("single");
     setSending(false);
+    setApplyError(null);
+
+    try {
+      const saved = localStorage.getItem("ecampus_student");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        setStudentInfo(parsed);
+        setDobInput(parsed?.dob || "");
+      }
+    } catch {}
+
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          setStudentInfo(data.user);
+          if (data.user.dob) setDobInput(data.user.dob);
+        }
+      })
+      .catch(() => {});
   }, [target]);
 
   useEffect(() => {
@@ -50,16 +89,65 @@ export default function ApplyChoiceModal({
   const picks = similar.slice(0, 3);
   const total = choice === "ai" ? picks.length + 1 : 1;
   const agentBusy = Boolean(agent?.runningTask);
+  const hasGlaTarget = Boolean(
+    target &&
+      (isGlaProgramSupported(target.university, target.program) ||
+        (choice === "ai" &&
+          picks.some((p) => isGlaProgramSupported(p.university, p.program))))
+  );
+  const needsDobForGla = hasGlaTarget && !String(studentInfo?.dob || "").trim();
+
+  const submitGlaStudentLead = async (t: ApplyTarget) => {
+    if (!isGlaProgramSupported(t.university, t.program)) return null;
+    const dobValue = String(dobInput || studentInfo?.dob || "").trim();
+    if (!dobValue) {
+      throw new Error("Please enter your Date of Birth to apply to GLA University.");
+    }
+    const res = await fetch(`${FRONTEND_API}/partners/student-leads/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        studentId: studentInfo?.id || "",
+        studentName: studentInfo?.full_name || studentInfo?.name || "",
+        dob: dobValue,
+        email: studentInfo?.email || "",
+        mobile: studentInfo?.phone_e164 || studentInfo?.phone || "",
+        state: studentInfo?.state || "",
+        city: "0",
+        universityName: t.university,
+        courseName: t.program,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.message || "Failed to submit application to GLA University.");
+    }
+    return data;
+  };
 
   const applySingle = async (t: ApplyTarget) => {
+    setApplyError(null);
     setSending(true);
-    await new Promise((r) => setTimeout(r, 500));
-    applyTo(t);
-    onClose();
-    router.push(APPLICATIONS);
+    try {
+      if (isGlaProgramSupported(t.university, t.program)) {
+        await submitGlaStudentLead(t);
+      } else {
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      applyTo(t);
+      onClose();
+      router.push(APPLICATIONS);
+    } catch (err: any) {
+      setApplyError(err?.message || "Could not submit application.");
+      setSending(false);
+    }
   };
 
   const applyWithAI = (t: ApplyTarget) => {
+    if (needsDobForGla && !dobInput.trim()) {
+      setApplyError("Please enter your Date of Birth to apply to GLA University.");
+      return;
+    }
     const list = [t, ...picks];
     const started = agent?.runScript({
       prompt: `AI Apply: ${t.program} at ${t.university}${picks.length ? ` and ${picks.length} similar ${picks.length === 1 ? "university" : "universities"}` : ""}`,
@@ -68,6 +156,9 @@ export default function ApplyChoiceModal({
       steps: list.map((p) => ({
         title: `Applying to ${p.university}`,
         run: () => {
+          if (isGlaProgramSupported(p.university, p.program)) {
+            void submitGlaStudentLead(p).catch(() => {});
+          }
           const res = applyTo(p, true);
           return res.status === "applied"
             ? { ok: true, title: `Applied to ${p.university}`, detail: p.program }
@@ -83,7 +174,12 @@ export default function ApplyChoiceModal({
     onClose();
     // No agent here (or it's busy with another task): apply directly instead
     if (!started) {
-      list.forEach((p) => applyTo(p, true));
+      list.forEach((p) => {
+        if (isGlaProgramSupported(p.university, p.program)) {
+          void submitGlaStudentLead(p).catch(() => {});
+        }
+        applyTo(p, true);
+      });
       router.push(APPLICATIONS);
     }
   };
@@ -175,6 +271,26 @@ export default function ApplyChoiceModal({
                 )}
               </OptionCard>
             </div>
+
+            {needsDobForGla && (
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+                <label className="mb-1 block text-xs font-bold text-amber-900">
+                  Date of Birth (Required for GLA University) *
+                </label>
+                <input
+                  type="date"
+                  value={dobInput}
+                  onChange={(e) => setDobInput(e.target.value)}
+                  className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-red-500 focus:outline-none"
+                />
+              </div>
+            )}
+
+            {applyError && (
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                {applyError}
+              </div>
+            )}
 
             <button
               type="button"

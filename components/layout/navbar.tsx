@@ -1226,9 +1226,19 @@ export function Navbar() {
   const pathname = usePathname();
   // Landing pages (/lp/...) keep the header minimal: logo + sign up only
   const isLandingPage = pathname?.startsWith("/lp/") ?? false;
-  // The partner program page (/partners) shows only the logo (plus the account menu when logged in):
-  // no nav links, menus or Sign Up button
-  const isPartnersPage = pathname?.replace(/\/+$/, "") === "/partners";
+  // The partner program pages (/partners* or partners.* subdomain) show only the logo:
+  // no nav links, menus, student Sign Up button, or student session profile
+  const [onPartnersSubdomain, setOnPartnersSubdomain] = useState(false);
+  useEffect(() => {
+    setOnPartnersSubdomain(
+      typeof window !== "undefined" &&
+        window.location.hostname.toLowerCase().startsWith("partners.")
+    );
+  }, []);
+  const isPartnersPage =
+    onPartnersSubdomain ||
+    pathname === "/partners" ||
+    (pathname?.startsWith("/partners/") ?? false);
   const hideNavLinks = isLandingPage || isPartnersPage;
   // GLA landing page: the co-branded GLA × eCampus banner sits in the navbar
   const isGlaLanding = /^\/lp\/[^/]*gla/i.test(pathname ?? "");
@@ -1638,8 +1648,8 @@ export function Navbar() {
                   <span className="whitespace-nowrap">1800-123-1570</span>
                 </a>
               )}
-              {/* Account menu — "Hi, name" pill on desktop, avatar on phones (far right) */}
-              {student ? (
+              {/* Account menu — hidden on all partner pages */}
+              {isPartnersPage ? null : student ? (
                 <div
                   ref={profileMenuRef}
                   className={`relative ${isLandingPage ? "hidden sm:block" : "block max-sm:order-last"}`}
@@ -1739,7 +1749,7 @@ export function Navbar() {
                     )}
                   </AnimatePresence>
                 </div>
-              ) : isPartnersPage ? null : (
+              ) : (
                 // Sign Up sits in the header on phones too (same as desktop). Landing pages keep
                 // their call button on phones, so their "Apply Now" stays sm+ only.
                 <div className={`${isLandingPage ? "hidden sm:flex" : "flex"} items-center`}>

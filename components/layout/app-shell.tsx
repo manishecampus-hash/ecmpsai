@@ -1,13 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
+import { isPartnersSubdomain } from "@/lib/partner-routes";
 
-// Dashboard has its own sidebar/topbar shell — skip the marketing navbar there.
+// Dashboard & Partner Portal have their own sidebar/topbar shell — skip the marketing navbar there.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [onPartnersSubdomain, setOnPartnersSubdomain] = useState(false);
+
+  useEffect(() => {
+    setOnPartnersSubdomain(isPartnersSubdomain());
+  }, []);
+
   const isDashboard = pathname?.startsWith("/dashboard");
+  const isPartnerPortal =
+    pathname?.startsWith("/partners/dashboard") ||
+    pathname?.startsWith("/partners/login") ||
+    (onPartnersSubdomain &&
+      (pathname?.startsWith("/dashboard") || pathname?.startsWith("/login")));
 
   // Global interception: open sign-up popup anywhere a user attempts to download/view a brochure if not signed in
   useEffect(() => {
@@ -29,6 +41,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       // (its "Download Brochure" submit button); [data-brochure-lead] = buttons that open that popup.
       if (
         window.location.pathname.startsWith("/lp/") ||
+        window.location.pathname.startsWith("/partners") ||
+        isPartnersSubdomain() ||
         target.closest("[data-lead-form]") ||
         target.closest("[data-brochure-lead]")
       ) {
@@ -73,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  if (isDashboard) {
+  if (isDashboard || isPartnerPortal) {
     return <>{children}</>;
   }
 

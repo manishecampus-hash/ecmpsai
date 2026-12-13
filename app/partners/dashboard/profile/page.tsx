@@ -9,6 +9,7 @@ import {
   BadgeCheck,
   Camera,
   CheckCircle2,
+  ClipboardList,
   Handshake,
   KeyRound,
   LayoutDashboard,
@@ -62,6 +63,7 @@ function resizeImageToDataUrl(file: File): Promise<string> {
 export default function PartnerProfilePage() {
   const router = useRouter();
   const dashboardHref = usePartnerPath("/dashboard");
+  const leadsHref = usePartnerPath("/dashboard/leads");
   const profileHref = usePartnerPath("/dashboard/profile");
   const [partner, setPartner] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -302,6 +304,12 @@ export default function PartnerProfilePage() {
             className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
           >
             <LayoutDashboard className="h-4 w-4" /> Dashboard
+          </Link>
+          <Link
+            href={leadsHref}
+            className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          >
+            <ClipboardList className="h-4 w-4" /> Leads
           </Link>
           <Link
             href={profileHref}

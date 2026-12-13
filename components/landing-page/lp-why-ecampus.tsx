@@ -37,6 +37,10 @@ const ACCENTS: Record<Accent, { chip: string; line: string; glow: string }> = {
 };
 
 interface WhyEcampusCopy {
+  /** Small label above the heading (default "The eCampus Advantage") */
+  eyebrow?: string;
+  /** Keep each card's text to one line (cut with "…" if it doesn't fit) */
+  oneLineText?: boolean;
   heading: string;
   description: string;
   stats: { end: number; prefix?: string; suffix?: string; label: string }[];
@@ -90,6 +94,8 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
     cta: "Talk to an MBA Expert",
   },
   gla: {
+    eyebrow: "The eCampus Edu Advantage",
+    oneLineText: true,
     heading: "Why Choose GLA Online with *eCampus*?",
     description: "Compare, choose and enrol in the right GLA University Online programme, with expert help at every step.",
     stats: [
@@ -99,15 +105,15 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
       { end: 100, suffix: "%", label: "Online, study from anywhere" },
     ],
     benefits: [
-      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "See the duration, semester fee and total cost of every GLA Online programme in one place." },
-      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Counsellors help you choose between BBA, BCA, B.Com, MBA and MCA based on your goals." },
-      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "We guide you through the eligibility check, documents and application, step by step." },
-      { icon: CalendarCheck2, accent: "violet", title: "Easy EMI Options", text: "Pay your fee in simple monthly instalments, so cost never delays your degree." },
-      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume building, interview preparation and access to the university's placement assistance." },
-      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "All fees & durations in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Find the right programme for you." },
+      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "Guided documents & application." },
+      { icon: CalendarCheck2, accent: "violet", title: "Easy EMI Options", text: "Pay in easy monthly instalments." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume & interview prep support." },
+      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "Help from admission to degree." },
     ],
     ctaTitle: "Not sure which GLA Online programme is right for you?",
-    ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
+    ctaPoints: ["Free career counselling", "Eligibility check"],
     cta: "Talk to a GLA Expert",
   },
   cu: {
@@ -128,7 +134,7 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
       { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
     ],
     ctaTitle: "Not sure which CU Online programme is right for you?",
-    ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
+    ctaPoints: ["Free career counselling", "Eligibility check"],
     cta: "Talk to a CU Expert",
   },
   vgu: {
@@ -149,7 +155,7 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
       { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
     ],
     ctaTitle: "Not sure which VGU Online programme is right for you?",
-    ctaPoints: ["Free career counselling", "Eligibility check", "No obligation"],
+    ctaPoints: ["Free career counselling", "Eligibility check"],
     cta: "Talk to a VGU Expert",
   },
 };
@@ -179,7 +185,7 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu
         <LpHeading
           eyebrow={
             <>
-              <Sparkles className="h-3.5 w-3.5" /> The eCampus Advantage
+              <Sparkles className="h-3.5 w-3.5" /> {c.eyebrow ?? "The eCampus Advantage"}
             </>
           }
           heading={c.heading}
@@ -192,7 +198,7 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu
             {c.stats.map((s, i) => (
               <div
                 key={s.label}
-                className={`flex flex-col-reverse px-4 py-4 text-center sm:py-5 ${i % 2 === 1 ? "border-l border-slate-100" : ""} ${i > 1 ? "border-t border-slate-100 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
+                className={`flex flex-col-reverse justify-end px-4 py-4 text-center sm:py-5 ${i % 2 === 1 ? "border-l border-slate-100" : ""} ${i > 1 ? "border-t border-slate-100 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
               >
                 <dt className="mt-1.5 text-[11.5px] font-semibold text-slate-500 sm:text-xs">{s.label}</dt>
                 <dd className="text-[24px] font-black leading-none tracking-tight text-slate-900 sm:text-[28px]">
@@ -210,23 +216,29 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu
             return (
               <LpReveal key={title} delay={i * 0.06}>
                 <div
-                  className={`lp-why-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 sm:p-6 ${a.glow}`}
+                  className={`lp-why-card group relative flex h-full items-start gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 sm:flex-col sm:items-stretch sm:gap-0 sm:p-6 ${a.glow}`}
                 >
                   {/* accent line grows in on hover */}
                   <span
                     aria-hidden
                     className={`absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r transition-transform duration-500 ease-out group-hover:scale-x-100 ${a.line}`}
                   />
-                  <div className="flex items-start justify-between">
-                    <span className={`lp-why-icon flex h-12 w-12 items-center justify-center rounded-xl ring-1 ${a.chip}`}>
-                      <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
+                  {/* Phones: the number sits in the card's corner; sm+: beside the icon */}
+                  <span className="absolute right-4 top-4 text-xs font-bold tabular-nums text-slate-300 transition-colors duration-300 group-hover:text-slate-400 sm:hidden">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="flex shrink-0 items-start justify-between">
+                    <span className={`lp-why-icon flex h-11 w-11 items-center justify-center rounded-xl ring-1 sm:h-12 sm:w-12 ${a.chip}`}>
+                      <Icon className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={2} />
                     </span>
-                    <span className="text-xs font-bold tabular-nums text-slate-300 transition-colors duration-300 group-hover:text-slate-400">
+                    <span className="hidden text-xs font-bold tabular-nums text-slate-300 transition-colors duration-300 group-hover:text-slate-400 sm:inline">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-[15.5px] font-bold leading-snug text-slate-900 sm:text-base">{title}</h3>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600">{text}</p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="pr-6 text-[15.5px] font-bold leading-snug text-slate-900 sm:mt-4 sm:pr-0 sm:text-base">{title}</h3>
+                    <p className={`mt-1 text-[13.5px] leading-relaxed text-slate-600 sm:mt-1.5 ${c.oneLineText ? "truncate" : ""}`}>{text}</p>
+                  </div>
                 </div>
               </LpReveal>
             );

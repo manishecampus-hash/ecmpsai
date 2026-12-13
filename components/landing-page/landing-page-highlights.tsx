@@ -223,7 +223,7 @@ export function LandingPageHighlights({ highlights, formCourses, copy: copyOverr
       {/* Lead prompt */}
       <div className="mt-10 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4 md:mt-16">
         <p className="text-sm font-medium text-slate-600">{copy.promptText}</p>
-        <ApplyNowButton courses={formCourses} className="group inline-flex h-10 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-5 text-sm font-bold text-red-700 transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white">
+        <ApplyNowButton courses={formCourses} className="group inline-flex h-10 items-center gap-2 rounded-full border border-red-200 bg-red-50 px-5 text-sm font-bold text-red-700 transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white lp:border-red-600 lp:bg-red-600 lp:text-white lp:hover:border-red-700 lp:hover:bg-red-700">
           {copy.promptCta}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </ApplyNowButton>

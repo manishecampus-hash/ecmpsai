@@ -1,4 +1,5 @@
 import type { MbaFeePlan } from "./lp-mba-fee-data";
+import type { LpAboutData } from "./lp-about";
 
 // Types and helpers for the single-university landing pages (/lp/cu-online, /lp/vgu-online).
 // Kept apart from university-lp-data.ts (the lookup) so the per-university data files can import them.
@@ -53,6 +54,8 @@ export interface UniLpConfig {
     height: number;
     crop?: { left: number; top: number; width: number; height: number };
   };
+  /** "About <University> Online" section, laid out as on the university's eCampus microsite */
+  about: LpAboutData;
   programs: UniProgram[];
   programsHeading: string;
   programsDescription: string;
@@ -68,6 +71,11 @@ export interface UniLpConfig {
   admissionDescription: string;
   /** Course dropdown values for every form on the page, in the CRM's naming format */
   formCourses: string[];
+  /**
+   * Hero sentence under the heading. `{courses}` is replaced with the readable list of exactly the form's courses.
+   * Plain text, not a function: this config is passed to client components, and functions can't be sent to them.
+   */
+  heroIntro: string;
   /** Wording for the CMS "Key Highlights" comparison block */
   highlightsCopy: {
     leadSubtitle: string;

@@ -630,6 +630,7 @@ import AnimatedDrawer from "@/components/AnimatedDrawer";
 import { BOTTOM_NAV_LINKS, BOTTOM_NAV_AI_LINK } from "../BottomNav";
 import { performLogout } from "@/components/auth/auth-context";
 import { GLA_BRAND_BANNER } from "@/components/landing-page/gla-online-data";
+import { CroppedLogo, uniLogoForPath } from "@/components/landing-page/uni-lp-logos";
 
 // The auth modal is dynamically imported so initial bundle remains lightweight.
 const SignupModal = dynamic(() => import("@/components/layout/signup-modal").then((m) => m.SignupModal), { ssr: false });
@@ -1231,6 +1232,8 @@ export function Navbar() {
   const hideNavLinks = isLandingPage || isPartnersPage;
   // GLA landing page: the co-branded GLA × eCampus banner sits in the navbar
   const isGlaLanding = /^\/lp\/[^/]*gla/i.test(pathname ?? "");
+  // CU / VGU landing pages: the university logo from the hero's "Accelerate Your Career" pill
+  const uniLandingLogo = uniLogoForPath(pathname);
   const [lpHeaderHidden, setLpHeaderHidden] = useState(false);
   useEffect(() => {
     if (!isLandingPage) {
@@ -1572,6 +1575,9 @@ export function Navbar() {
                   />
                 </div>
               )}
+              {uniLandingLogo && (
+                <CroppedLogo logo={uniLandingLogo} priority className="h-10 sm:h-12" />
+              )}
             </div>
 
             {/* Desktop Navigation */}
@@ -1621,15 +1627,15 @@ export function Navbar() {
               {/* Landing pages: call button */}
               {isLandingPage && (
                 <a
-                  href="tel:+919355907564"
-                  aria-label="Call 93559 07564"
-                  className="group inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 py-1 pl-1 pr-3.5 text-[13px] font-bold text-red-700 transition-colors duration-200 hover:border-red-600 hover:bg-red-600 hover:text-white sm:text-sm"
+                  href="tel:18001231570"
+                  aria-label="Call 1800-123-1570"
+                  className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-200 bg-red-50 py-1 pl-1 pr-2.5 text-[12px] font-bold text-red-700 transition-colors duration-200 hover:border-red-600 hover:bg-red-600 hover:text-white sm:gap-2 sm:pr-3.5 sm:text-sm"
                 >
-                  <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-white transition-colors group-hover:bg-white group-hover:text-red-600">
+                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white transition-colors group-hover:bg-white group-hover:text-red-600 sm:h-8 sm:w-8">
                     <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-red-500/40 [animation-duration:2.2s]" />
-                    <Phone className="relative h-4 w-4" />
+                    <Phone className="relative h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
-                  <span className="whitespace-nowrap tabular-nums">93559 07564</span>
+                  <span className="whitespace-nowrap">1800-123-1570</span>
                 </a>
               )}
               {/* Account menu — "Hi, name" pill on desktop, avatar on phones (far right) */}

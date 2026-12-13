@@ -138,6 +138,10 @@ export const GLA_FEE_PLANS: MbaFeePlan[] = FEE_ORDER.flatMap((id) => GLA_PROGRAM
  */
 export const GLA_FORM_COURSES = GLA_FEE_PLANS.map((p) => (p.code ?? p.id).replace(/\./g, "").toUpperCase());
 
+/** Hero sentence under the heading; `courses` is the readable list of exactly the form's courses */
+export const glaHeroIntro = (courses: string) =>
+  `Explore ${courses} through online study. Compare the right level, course content, tuition and admission requirements for your goals, with guidance to help you take the next step.`;
+
 export const GLA_FEE_CARD_TITLES = {
   oneTime: "Total Programme Fee",
   annual: "Yearly Fee",

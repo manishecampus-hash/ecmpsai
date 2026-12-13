@@ -52,11 +52,14 @@ export function LpHeading({
           {eyebrow}
         </p>
       )}
-      <h2 className="whitespace-nowrap text-[clamp(20px,5vw,22px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:whitespace-normal sm:text-4xl">
+      {/* Phones: a heading that fits stays on one line; a longer one wraps (balanced) instead of running off-screen */}
+      {/* GLA / CU / VGU pages: always one line, cut with "…" if it doesn't fit */}
+      <h2 className="text-balance text-[clamp(20px,5vw,22px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lp:truncate lp:pb-0.5">
         <HighlightedTitle text={heading} fallbackLastWord highlightClassName="text-red-600" />
       </h2>
       {description && (
-        <p className={`mx-auto mt-3 max-w-2xl leading-relaxed text-slate-600 sm:text-base ${descriptionClassName}`}>
+        // GLA / CU / VGU pages: at most 2 lines, the rest cut with "…"
+        <p className={`mx-auto mt-3 max-w-2xl leading-relaxed text-slate-600 sm:text-base lp:line-clamp-2 ${descriptionClassName}`}>
           {description}
         </p>
       )}
@@ -115,6 +118,7 @@ export function LogoMarquee({
   size = "md",
   showNames = false,
   compact = false,
+  uniform = false,
 }: {
   /** `scale` (optional, per logo): enlarges a logo whose file has wide transparent margins */
   logos: { logo: string; name?: string; scale?: number }[];
@@ -124,12 +128,16 @@ export function LogoMarquee({
   showNames?: boolean;
   /** With `showNames`: shorter tiles and strip padding (e.g. CU / VGU rankings) */
   compact?: boolean;
+  /** Same-size tiles with every logo fitted into the same box (company logos of mixed shapes) */
+  uniform?: boolean;
 }) {
   const tile = showNames
     ? compact
       ? "h-[104px] w-40 flex-col gap-2 py-3 sm:h-28 sm:w-44"
       : "h-36 w-44 flex-col gap-3 py-4 sm:h-40 sm:w-52"
-    : size === "sm" ? "h-16 w-32 sm:h-[72px] sm:w-36" : "h-20 w-40 sm:h-24 sm:w-48";
+    : uniform
+      ? "h-20 w-40 overflow-hidden shadow-[0_6px_18px_-14px_rgba(15,23,42,0.35)] sm:h-24 sm:w-48"
+      : size === "sm" ? "h-16 w-32 sm:h-[72px] sm:w-36" : "h-20 w-40 sm:h-24 sm:w-48";
   const img = showNames
     ? compact ? "max-h-11 sm:max-h-12" : "max-h-16 sm:max-h-[72px]"
     : size === "sm" ? "max-h-9 sm:max-h-10" : "max-h-12 sm:max-h-14";
@@ -153,14 +161,27 @@ export function LogoMarquee({
                 key={`${copy}-${i}`}
                 className={`flex shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-white px-4 transition-colors hover:border-red-200 ${tile}`}
               >
-                <Image
-                  src={p.logo}
-                  alt={copy === 0 ? p.name || "" : ""}
-                  width={160}
-                  height={64}
-                  className={`h-auto w-auto max-w-full object-contain ${img}`}
-                  style={p.scale ? { transform: `scale(${p.scale})` } : undefined}
-                />
+                {uniform ? (
+                  <span className="relative block h-11 w-28 sm:h-12 sm:w-32">
+                    <Image
+                      src={p.logo}
+                      alt={copy === 0 ? p.name || "" : ""}
+                      fill
+                      sizes="128px"
+                      className="object-contain"
+                      style={p.scale ? { transform: `scale(${p.scale})` } : undefined}
+                    />
+                  </span>
+                ) : (
+                  <Image
+                    src={p.logo}
+                    alt={copy === 0 ? p.name || "" : ""}
+                    width={160}
+                    height={64}
+                    className={`h-auto w-auto max-w-full object-contain ${img}`}
+                    style={p.scale ? { transform: `scale(${p.scale})` } : undefined}
+                  />
+                )}
                 {showNames && p.name && (
                   <span className="text-center text-[12.5px] font-semibold leading-tight text-slate-700 sm:text-[13px]">
                     {p.name}

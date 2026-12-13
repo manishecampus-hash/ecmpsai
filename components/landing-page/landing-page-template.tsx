@@ -38,7 +38,9 @@ import { DBA_FEE_PLANS } from "./lp-fee-data";
 import LpMbaFeeStructure from "./lp-mba-fee-structure";
 import { MBA_FEE_PLANS } from "./lp-mba-fee-data";
 import { GlaAbout, GlaNumbers, GlaPlacements, GlaPrograms, GlaRankings } from "./gla-online-extras";
-import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES } from "./gla-online-data";
+import { LpAbout } from "./lp-about";
+import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURSES, glaHeroIntro } from "./gla-online-data";
+import { courseListText } from "./lp-course-names";
 import { getUniLp, UNI_FEE_CARD_TITLES } from "./university-lp-data";
 import { UniEligibility, UniPrograms, UniRankings } from "./university-lp-extras";
 
@@ -70,8 +72,10 @@ interface LandingPageTemplateProps {
  * GLA Online: page-scoped theme in GLA's official colours (see .lp-theme-gla in app/globals.css).
  * `contents` keeps the wrapper out of the layout; other landing pages get no wrapper at all.
  */
-function ThemeScope({ gla, children }: { gla: boolean; children: React.ReactNode }) {
-  return gla ? <div className="lp-theme-gla contents">{children}</div> : <>{children}</>;
+function ThemeScope({ gla, polish, children }: { gla: boolean; polish: boolean; children: React.ReactNode }) {
+  // lp-polish (GLA / CU / VGU): one-line headings, near-black text, dark section bar, solid buttons — see the `lp:` variant
+  const cls = [gla && "lp-theme-gla", polish && "lp-polish"].filter(Boolean).join(" ");
+  return cls ? <div className={`${cls} contents`}>{children}</div> : <>{children}</>;
 }
 
 export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: LandingPageTemplateProps) {
@@ -115,6 +119,10 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       : data.hero && (isGla || uni)
         ? {
             ...data.hero,
+            // The hero names exactly the courses in the page's form (built from the same list), not the CMS text
+            subHeading: isGla
+              ? glaHeroIntro(courseListText(GLA_FORM_COURSES))
+              : uni!.heroIntro.replace("{courses}", courseListText(uni!.formCourses)),
             trustLabel: "UGC-Entitled Degrees",
             secondaryCtaText: undefined, // the inline form takes the right-hand side
           }
@@ -244,6 +252,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         ]
       : uni
       ? [
+          { id: "lp-about", label: "About" },
           data.highlights && { id: "lp-compare", label: "Key Highlights" },
           { id: "programs", label: "Programs" },
           { id: "lp-rankings", label: "Rankings" },
@@ -293,7 +302,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       // GLA / CU / VGU: the list holds whole programmes, not specialisations
       coursePlaceholder={isGla || uni ? "Select Course" : undefined}
     >
-      <ThemeScope gla={isGla}>
+      <ThemeScope gla={isGla} polish={isGla || !!uni}>
       <style>{LP_REVEAL_CSS}</style>
 
       {/* Preview Bar Banner if in preview mode */}
@@ -316,8 +325,10 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           formCourses={formCourses}
           aside={isMba || isDba || isGla || uni ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla || !!uni} /> : undefined}
           compact={isDba || isMba || isGla || !!uni}
-          badgeLogo={uni?.badgeLogo}
-          badgeTight={!!uni}
+          // GLA / CU / VGU: tighter space between the navbar and the heading
+          badgeTight={isGla || !!uni}
+          // GLA / CU / VGU: no "Accelerate Your Career" pill — the university logo / banner is in the navbar
+          hideTag={isGla || !!uni}
         />
       )}
 
@@ -356,6 +367,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       {isGla && (
         <div id="lp-about" className="scroll-mt-28">
           <GlaAbout />
+        </div>
+      )}
+
+      {/* CU / VGU: "About <University> Online" (as on cu / vgu.ecampusapp.com), right after the hero like GLA's */}
+      {uni && (
+        <div id="lp-about" className="scroll-mt-28">
+          <LpAbout data={uni.about} />
         </div>
       )}
 
@@ -438,6 +456,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
               steps={GLA_ADMISSION_STEPS}
               heading="GLA Online *Admission Process*"
               description="Begin your journey in 5 simple steps."
+              stepLabels={false}
             />
           </div>
         </>
@@ -531,6 +550,12 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
                 roleLabel: "MBA Counsellor",
                 description: "Get one-on-one guidance from experienced mentors to choose the right university and specialisation.",
               }
+            : isGla
+              ? {
+                  roleLabel: "",
+                  round: true,
+                  description: "Get one-on-one guidance from experienced advisors to choose the right GLA Online programme.",
+                }
             : uni
               ? {
                   roleLabel: "Programme Counsellor",

@@ -1,4 +1,5 @@
 import { toFeePlans, type UniFeeRow, type UniLpConfig, type UniProgram } from "./university-lp-types";
+import { VGU_BADGE_LOGO } from "./uni-lp-logos";
 
 // /lp/vgu-online — Vivekananda Global University Online, Jaipur.
 // Programmes, fees, eligibility and admission steps: vgu.ecampusapp.com.
@@ -42,12 +43,24 @@ export const VGU_LP: UniLpConfig = {
   shortName: "VGU Online",
   fullName: "Vivekananda Global University Online",
   location: "Vivekananda Global University, Jaipur",
-  badgeLogo: {
-    src: "https://ecampus-admin-ui.b-cdn.net/blogs/20-1786943010266-im1sdn.svg",
-    alt: "Vivekananda Global University Online",
-    width: 118,
-    height: 43,
-    crop: { left: 23.64, top: 12.97, width: 52.21, height: 72.8 },
+  badgeLogo: VGU_BADGE_LOGO,
+  // As on vgu.ecampusapp.com
+  about: {
+    layout: "points",
+    centerIntro: true,
+    title: "VGU Online",
+    paragraphs: [
+      "VGU Online offers flexible, UGC-entitled online degree programs designed for the needs of today\u2019s ambitious learners. Backed by Vivekananda Global University\u2019s legacy of holistic education, VGU Online delivers industry-relevant curriculum, experienced faculty, and a seamless digital learning experience \u2014 empowering students and working professionals to upskill, earn nationally recognized qualifications, and accelerate their careers from anywhere in India.",
+    ],
+    points: [
+      "UGC-recognized Courses from Vivekananda Global University, a NAAC A+ accredited university.",
+      "Offers equal credibility and career prospects as on-campus programs.",
+      "Scholarships available for meritorious students, defense personnel, government employees, and differently-abled learners.",
+      "Extensive placement support including resume building, interview coaching, and job drives.",
+      "Access to a global alumni network for professional growth and networking.",
+    ],
+    image: "https://vgu.ecampusapp.com/wp-content/uploads/2026/03/7_20230309122609_0-1024x576.jpg",
+    imageAlt: "Vivekananda Global University campus, Jaipur",
   },
   programs: PROGRAMS,
   programsHeading: "VGU Online *UG & PG Programs*",
@@ -79,6 +92,8 @@ export const VGU_LP: UniLpConfig = {
   ],
   admissionDescription: "Begin your journey in 5 simple steps. No entrance exam or campus visit required.",
   // Values as on the vgu.ecampusapp.com form (CRM naming)
+  heroIntro:
+    "Explore UGC-entitled online {courses} programmes from NAAC A+ accredited Vivekananda Global University, Jaipur. Compare courses, fees and eligibility, with free guidance for your next step.",
   formCourses: ["BBA", "BCA", "BA", "MBA", "MBA-IF", "MCA", "MSc", "MA_English", "MA_(Journalism_&_Mass_Communication)"],
   highlightsCopy: {
     leadSubtitle: "Programme length",

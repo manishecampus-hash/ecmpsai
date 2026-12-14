@@ -51,12 +51,20 @@ export const CU_LP: UniLpConfig = {
   // Same logo as the /universities/chandigarh-university-online page (CMS logoUrl)
   badgeLogo: CU_BADGE_LOGO,
   // As on cu.ecampusapp.com
+  // Same "points" layout as the GLA / VGU pages; the points use facts shown elsewhere on this page
   about: {
-    layout: "split",
-    title: "Chandigarh University Online",
+    layout: "points",
+    centerIntro: true,
+    title: "CU Online",
     paragraphs: [
       "Chandigarh University \u2013 CU Online is a leading Indian institution offering UGC entitled online degree programs designed for working professionals and students seeking flexible, industry-relevant education. The University has been accredited with the prestigious A+ grade by the National Assessment and Accreditation Council (NAAC), reflecting its commitment to academic and professional excellence.",
-      "Chandigarh University Online has become the youngest and only private university in India to secure an A+ grade in the first cycle of the accreditation process, and remains the only state private university of Punjab to be accredited by NAAC. With AI-powered learning, industry expert mentors, and UGC entitled online degrees, CU Online empowers students across India to learn without boundaries.",
+    ],
+    points: [
+      "UGC-entitled online degrees from Chandigarh University, a NAAC A+ accredited university.",
+      "Youngest and only private university in India to secure an A+ grade in its first NAAC cycle.",
+      "Ranked #19 in India by NIRF 2025 and #1 private university in India in QS World 2025.",
+      "AI-powered learning with guidance from industry expert mentors.",
+      "Placement support including resume building, mock interviews and access to 400+ hiring partners.",
     ],
     image: "https://cu.ecampusapp.com/wp-content/uploads/2026/07/chandigarh-university-page.webp",
     imageAlt: "Chandigarh University campus",

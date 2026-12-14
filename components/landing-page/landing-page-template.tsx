@@ -254,7 +254,6 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       : uni
       ? [
           { id: "lp-about", label: "About" },
-          data.highlights && { id: "lp-compare", label: "Key Highlights" },
           { id: "programs", label: "Programs" },
           { id: "lp-rankings", label: "Rankings" },
           { id: "lp-fees", label: "Fees" },
@@ -380,8 +379,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         </div>
       )}
 
-      {/* 3. Key Highlights / Comparison — shown lower down on the MBA page */}
-      {!isMba && !isGla && data.highlights && (
+      {/* 3. Key Highlights / Comparison (admin panel content) — shown lower down on the MBA page;
+          hidden on GLA / CU / VGU, which show only their static "About" section */}
+      {!isMba && !isGla && !uni && data.highlights && (
         <div id="lp-compare" className="scroll-mt-28">
           <LandingPageHighlights highlights={data.highlights} formCourses={formCourses} copy={highlightsCopy} tight={isDba} />
         </div>
@@ -562,6 +562,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
             : uni
               ? {
                   roleLabel: "Programme Counsellor",
+                  round: true, // circular photos, same as the GLA page
                   description: `Get one-on-one guidance from experienced advisors to choose the right ${uni.shortName} programme.`,
                 }
               : {})}

@@ -42,6 +42,8 @@ interface WhyEcampusCopy {
   /** Keep each card's text to one line (cut with "…" if it doesn't fit) */
   oneLineText?: boolean;
   heading: string;
+  /** Shorter heading for phones & tablets, where the full one would be cut with "…" */
+  mobileHeading?: string;
   description: string;
   stats: { end: number; prefix?: string; suffix?: string; label: string }[];
   benefits: { icon: LucideIcon; accent: Accent; title: string; text: string }[];
@@ -96,7 +98,8 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
   gla: {
     eyebrow: "The eCampus Edu Advantage",
     oneLineText: true,
-    heading: "Why Choose GLA Online with *eCampus*?",
+    heading: "Why Choose GLA Online with *eCampus Edu*?",
+    mobileHeading: "Why Choose *eCampus Edu*?",
     description: "Compare, choose and enrol in the right GLA University Online programme, with expert help at every step.",
     stats: [
       { end: 5, label: "Online UG & PG programmes" },
@@ -117,7 +120,10 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
     cta: "Talk to a GLA Expert",
   },
   cu: {
-    heading: "Why Choose CU Online with *eCampus*?",
+    eyebrow: "The eCampus Edu Advantage",
+    oneLineText: true,
+    heading: "Why Choose CU Online with *eCampus Edu*?",
+    mobileHeading: "Why Choose *eCampus Edu*?",
     description: "Compare, choose and enrol in the right Chandigarh University Online programme, with expert help at every step.",
     stats: [
       { end: 10, label: "Online UG & PG programmes" },
@@ -126,19 +132,22 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
       { end: 100, suffix: "%", label: "Online, study from anywhere" },
     ],
     benefits: [
-      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "See the duration, semester fee and total cost of every CU Online programme and certification track in one place." },
-      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Counsellors help you choose between BBA, BCA, BA JMC, MBA, MCA, MA and M.Sc based on your goals." },
-      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "We guide you through the eligibility check, documents and application, step by step." },
-      { icon: CalendarCheck2, accent: "violet", title: "Easy EMI Options", text: "Pay your fee in simple monthly instalments, so cost never delays your degree." },
-      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume building, mock interviews and access to the university's 400+ hiring partners." },
-      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "All fees & durations in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Find the right programme for you." },
+      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "Guided documents & application." },
+      { icon: CalendarCheck2, accent: "violet", title: "Easy EMI Options", text: "Pay in easy monthly instalments." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Access to 400+ hiring partners." },
+      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "Help from admission to degree." },
     ],
     ctaTitle: "Not sure which CU Online programme is right for you?",
     ctaPoints: ["Free career counselling", "Eligibility check"],
     cta: "Talk to a CU Expert",
   },
   vgu: {
-    heading: "Why Choose VGU Online with *eCampus*?",
+    eyebrow: "The eCampus Edu Advantage",
+    oneLineText: true,
+    heading: "Why Choose VGU Online with *eCampus Edu*?",
+    mobileHeading: "Why Choose *eCampus Edu*?",
     description: "Compare, choose and enrol in the right Vivekananda Global University Online programme, with expert help at every step.",
     stats: [
       { end: 9, label: "Online UG & PG programmes" },
@@ -147,12 +156,12 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
       { end: 100, suffix: "%", label: "Online, study from anywhere" },
     ],
     benefits: [
-      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "See the duration, semester fee and total cost of every VGU Online programme in one place." },
-      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Counsellors help you choose between BBA, BCA, BA, MBA, MBA-IF, MCA, MA and M.Sc based on your goals." },
-      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "We guide you through the eligibility check, documents and application, step by step." },
-      { icon: BadgeIndianRupee, accent: "violet", title: "Scholarships & Easy EMI", text: "Merit, defence and government-employee scholarships, plus no-cost EMI on your fee." },
-      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume building, interview coaching and access to the university's placement drives." },
-      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "A dedicated student-success team for exams, LMS access and queries, from admission to degree." },
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "All fees & durations in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Find the right programme for you." },
+      { icon: FileCheck2, accent: "amber", title: "Hassle-free Admission", text: "Guided documents & application." },
+      { icon: BadgeIndianRupee, accent: "violet", title: "Scholarships & Easy EMI", text: "Scholarships plus no-cost EMI." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Placement & Career Support", text: "Resume & interview prep support." },
+      { icon: GraduationCap, accent: "rose", title: "Support Till You Graduate", text: "Help from admission to degree." },
     ],
     ctaTitle: "Not sure which VGU Online programme is right for you?",
     ctaPoints: ["Free career counselling", "Eligibility check"],
@@ -189,6 +198,7 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu
             </>
           }
           heading={c.heading}
+          mobileHeading={c.mobileHeading}
           description={c.description}
         />
 
@@ -210,7 +220,8 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu
         </LpReveal>
 
         {/* Benefit cards */}
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+        {/* grid-cols-1 (minmax(0,1fr)): one-line titles are cut with "…" instead of widening the cards past the screen */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
           {c.benefits.map(({ icon: Icon, accent, title, text }, i) => {
             const a = ACCENTS[accent];
             return (
@@ -236,7 +247,7 @@ export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="pr-6 text-[15.5px] font-bold leading-snug text-slate-900 sm:mt-4 sm:pr-0 sm:text-base">{title}</h3>
+                    <h3 className={`pr-6 text-[15.5px] font-bold leading-snug text-slate-900 sm:mt-4 sm:pr-0 sm:text-base ${c.oneLineText ? "truncate" : ""}`}>{title}</h3>
                     <p className={`mt-1 text-[13.5px] leading-relaxed text-slate-600 sm:mt-1.5 ${c.oneLineText ? "truncate" : ""}`}>{text}</p>
                   </div>
                 </div>

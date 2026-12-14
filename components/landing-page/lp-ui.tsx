@@ -36,8 +36,11 @@ export function LpHeading({
   eyebrow,
   descriptionClassName = "text-[15px]",
   className,
+  mobileHeading,
 }: {
   heading: string;
+  /** Shorter heading for phones & tablets (below lg), when `heading` would be cut with "…" there */
+  mobileHeading?: string;
   description?: React.ReactNode;
   eyebrow?: React.ReactNode;
   /** Mobile-only sizing/wrapping for the description (sm and up always use text-base) */
@@ -55,7 +58,18 @@ export function LpHeading({
       {/* Phones: a heading that fits stays on one line; a longer one wraps (balanced) instead of running off-screen */}
       {/* GLA / CU / VGU pages: always one line, cut with "…" if it doesn't fit */}
       <h2 className="text-balance text-[clamp(20px,5vw,22px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lp:truncate lp:pb-0.5">
-        <HighlightedTitle text={heading} fallbackLastWord highlightClassName="text-red-600" />
+        {mobileHeading ? (
+          <>
+            <span className="lg:hidden">
+              <HighlightedTitle text={mobileHeading} fallbackLastWord highlightClassName="text-red-600" />
+            </span>
+            <span className="hidden lg:inline">
+              <HighlightedTitle text={heading} fallbackLastWord highlightClassName="text-red-600" />
+            </span>
+          </>
+        ) : (
+          <HighlightedTitle text={heading} fallbackLastWord highlightClassName="text-red-600" />
+        )}
       </h2>
       {description && (
         // GLA / CU / VGU pages: at most 2 lines, the rest cut with "…"
@@ -168,6 +182,7 @@ export function LogoMarquee({
                       alt={copy === 0 ? p.name || "" : ""}
                       fill
                       sizes="128px"
+                      loading="eager"
                       className="object-contain"
                       style={p.scale ? { transform: `scale(${p.scale})` } : undefined}
                     />
@@ -178,6 +193,8 @@ export function LogoMarquee({
                     alt={copy === 0 ? p.name || "" : ""}
                     width={160}
                     height={64}
+                    // Eager: lazy loading waits until a tile slides into view, so phones showed empty tiles
+                    loading="eager"
                     className={`h-auto w-auto max-w-full object-contain ${img}`}
                     style={p.scale ? { transform: `scale(${p.scale})` } : undefined}
                   />

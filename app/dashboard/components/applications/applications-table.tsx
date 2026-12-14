@@ -202,7 +202,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
   return (
     <section className="rounded-2xl border border-gray-200 bg-white shadow-sm">
       {/* Toolbar — desktop: rows + status on the left, search on the right; phones: status, then search + rows */}
-      <div className="flex flex-col gap-3 border-b border-gray-100 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-gray-200 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <div className="hidden lg:block">
             <PageSizeSelect
@@ -297,8 +297,8 @@ export default function ApplicationsTable({ applications }: { applications: Appl
       {/* Table: scrolls sideways on small screens, and up/down (sticky header) when there are many rows */}
       <div className="overflow-x-auto overscroll-x-contain [scrollbar-width:thin] md:max-h-[calc(100vh-300px)] md:min-h-[200px] md:overflow-y-auto">
         <table className="w-full min-w-[1080px] border-separate border-spacing-0 text-left text-[13px]">
-          <thead className="text-[11px] font-semibold text-gray-500">
-            <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:z-20 [&>th]:border-b [&>th]:border-gray-200 [&>th]:bg-gray-50 [&>th]:px-3 [&>th]:py-2.5 sm:[&>th]:px-4 sm:[&>th]:py-3">
+          <thead className="text-[11px] font-semibold text-gray-600">
+            <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:z-20 [&>th]:border-b [&>th]:border-r [&>th]:border-gray-200 [&>th]:border-b-gray-300 [&>th]:bg-gray-100 [&>th]:px-3 [&>th]:py-2.5 [&>th:last-child]:border-r-0 sm:[&>th]:px-4 sm:[&>th]:py-3">
               <SortHeader label="University" sortKey="university" sort={sort} onSort={onSort} />
               <SortHeader label="Program" sortKey="program" sort={sort} onSort={onSort} />
               <SortHeader label="Status" sortKey="status" sort={sort} onSort={onSort} />
@@ -318,7 +318,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25, delay: Math.min(i, 10) * 0.025 }}
-                  className="group [&>td]:border-b [&>td]:border-gray-100 [&>td]:px-3 [&>td]:py-2.5 [&>td]:align-middle sm:[&>td]:px-4 sm:[&>td]:py-3 [&>td]:transition-colors hover:[&>td]:bg-[#fdf5f5]"
+                  className="group [&>td]:border-b [&>td]:border-r [&>td]:border-gray-200 [&>td]:bg-white [&>td]:px-3 [&>td]:py-2.5 [&>td]:align-middle [&>td:last-child]:border-r-0 even:[&>td]:bg-gray-50/70 sm:[&>td]:px-4 sm:[&>td]:py-3 [&>td]:transition-colors hover:[&>td]:bg-[#fdf5f5]"
                 >
                   <td>
                     <div className="flex w-[170px] items-center gap-2.5 sm:w-auto sm:min-w-[200px] sm:max-w-[260px]">
@@ -410,7 +410,7 @@ export default function ApplicationsTable({ applications }: { applications: Appl
       </div>
 
       {/* Footer: count + pagination */}
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 px-4 py-3 sm:flex-row">
+      <div className="relative -mt-px flex flex-col items-center justify-between gap-3 border-t border-gray-200 px-4 py-3 sm:flex-row">
         <p className="text-xs text-gray-500">
           {rows.length === 0 ? (
             "No entries"

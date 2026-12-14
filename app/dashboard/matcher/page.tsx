@@ -902,6 +902,8 @@ export default function AIDegreeMatcherPage() {
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [whyMatchOpen, setWhyMatchOpen] = useState(false);
+  // Mobile only: the AI recommendation banner can be closed; not saved, so it comes back after a refresh
+  const [aiBannerClosed, setAiBannerClosed] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   const studentRef = useRef<StudentProfile>(student);
@@ -1581,13 +1583,17 @@ export default function AIDegreeMatcherPage() {
             </button>
           </motion.div> */}
 
-          {/* AI recommendation banner */}
-          <motion.div {...fadeUp(0.12)} className="mb-2 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 sm:mb-5 sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-start gap-2.5">
+          {/* AI recommendation banner — on mobile it can be closed (hidden until the next refresh); desktop always shows it */}
+          <motion.div
+            {...fadeUp(0.12)}
+            className={`mb-2 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 sm:mb-5 sm:px-5 ${aiBannerClosed ? "hidden lg:block" : ""}`}
+          >
+            {/* One row: the title shrinks (cut with "…") so "Why this match?" and ✕ stay beside it on phones */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
                 <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
-                <div>
-                  <p className="text-sm font-bold text-gray-900">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-gray-900">
                     {resumeOverride ? "AI Recommended from Your Resume" : "AI Recommended for You"}
                   </p>
                   {resumeOverride && (
@@ -1607,20 +1613,32 @@ export default function AIDegreeMatcherPage() {
                   )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setWhyMatchOpen((v) => !v)}
-                className="whitespace-nowrap text-xs font-semibold text-red-600 hover:underline"
-              >
-                Why this match?{" "}
-                <motion.span
-                  animate={{ rotate: whyMatchOpen ? -90 : 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="inline-block"
+              <div className="flex flex-shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setWhyMatchOpen((v) => !v)}
+                  className="whitespace-nowrap text-xs font-semibold text-red-600 hover:underline"
                 >
-                  →
-                </motion.span>
-              </button>
+                  Why this match?{" "}
+                  <motion.span
+                    animate={{ rotate: whyMatchOpen ? -90 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-block"
+                  >
+                    →
+                  </motion.span>
+                </button>
+                {/* Mobile only: close the banner */}
+                <button
+                  type="button"
+                  onClick={() => setAiBannerClosed(true)}
+                  aria-label="Close AI recommendation"
+                  // -my-1.5: the 32px tap area overlaps the padding instead of making the 20px row taller
+                  className="-my-1.5 -mr-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-red-100 hover:text-gray-800 active:scale-95 lg:hidden"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
             <AnimatePresence initial={false}>
               {whyMatchOpen && (

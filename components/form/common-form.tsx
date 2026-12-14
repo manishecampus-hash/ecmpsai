@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/select";
 import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { DEFAULT_FORM_COURSES } from "@/data/form-courses";
-import { usePageCoursePlaceholder } from "@/components/form/apply-now-modal";
+import { usePageCoursePlaceholder, usePageLeadSource } from "@/components/form/apply-now-modal";
+import { DEFAULT_LEAD_SOURCE } from "@/lib/lead-sources";
 import { cn } from "@/lib/utils";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -137,6 +138,7 @@ export function ApplicationForm({
   submitLabel = "Apply Now",
   submitIcon,
   compact = false,
+  leadSource,
 }: {
   onSubmit?: (data: LeadData) => void;
   onBack?: () => void;
@@ -163,9 +165,13 @@ export function ApplicationForm({
    * so a landing-page hero can show the next section on the first screen. Fields & submission are unchanged.
    */
   compact?: boolean;
+  /** CRM lead source for this form; otherwise the page's (ApplyFormStyleProvider), otherwise the default */
+  leadSource?: string;
 }) {
   const A = variant === "assured" || variant === "lp";
   const pagePlaceholder = usePageCoursePlaceholder();
+  const pageLeadSource = usePageLeadSource();
+  const crmSource = leadSource || pageLeadSource || DEFAULT_LEAD_SOURCE;
   const placeholder =
     coursePlaceholder ?? pagePlaceholder ?? (courses?.length ? "Choose Specialisation" : "Select Course");
   const isLp = variant === "lp";
@@ -352,7 +358,7 @@ export function ApplicationForm({
       leadFormData.append("course", formData.course);
       leadFormData.append("state", formData.state);
       leadFormData.append("no_of_users", "0");
-      leadFormData.append("source", "ECAMPUS NEW WB");
+      leadFormData.append("source", crmSource);
       leadFormData.append("campaign_name", utm_campaign);
       leadFormData.append("medium", utm_medium);
       leadFormData.append("utm_source", utm_source);

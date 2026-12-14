@@ -24,27 +24,40 @@ const ApplyFormCoursesContext = createContext<string[] | undefined>(undefined);
 /** Page-wide course dropdown placeholder (e.g. "Select Course" when the page's list holds whole programmes) */
 const ApplyFormPlaceholderContext = createContext<string | undefined>(undefined);
 
+/** Page-wide CRM lead source (e.g. "GLA ECAMPUS LP"); forms fall back to the default source when unset */
+const ApplyFormLeadSourceContext = createContext<string | undefined>(undefined);
+
 /** Course dropdown placeholder set by the page's ApplyFormStyleProvider, if any */
 export function usePageCoursePlaceholder() {
   return useContext(ApplyFormPlaceholderContext);
+}
+
+/** CRM lead source set by the page's ApplyFormStyleProvider, if any */
+export function usePageLeadSource() {
+  return useContext(ApplyFormLeadSourceContext);
 }
 
 export function ApplyFormStyleProvider({
   value,
   courses,
   coursePlaceholder,
+  leadSource,
   children,
 }: {
   value: ApplyFormStyle;
   courses?: string[];
   /** Placeholder for every form on the page (defaults to "Choose Specialisation" when `courses` is given) */
   coursePlaceholder?: string;
+  /** CRM lead source for every form on the page (inline and popup); omit to keep the default source */
+  leadSource?: string;
   children: React.ReactNode;
 }) {
   return (
     <ApplyFormStyleContext.Provider value={value}>
       <ApplyFormCoursesContext.Provider value={courses}>
-        <ApplyFormPlaceholderContext.Provider value={coursePlaceholder}>{children}</ApplyFormPlaceholderContext.Provider>
+        <ApplyFormPlaceholderContext.Provider value={coursePlaceholder}>
+          <ApplyFormLeadSourceContext.Provider value={leadSource}>{children}</ApplyFormLeadSourceContext.Provider>
+        </ApplyFormPlaceholderContext.Provider>
       </ApplyFormCoursesContext.Provider>
     </ApplyFormStyleContext.Provider>
   );

@@ -26,6 +26,7 @@ import {
 } from "./landing-page-mba-extras";
 import { LP_REVEAL_CSS } from "./lp-ui";
 import { ApplyFormStyleProvider } from "@/components/form/apply-now-modal";
+import { getLpLeadSource } from "@/lib/lead-sources";
 import DbaGiftButton from "./dba-gift-button";
 import { getFormCourses } from "@/data/form-courses";
 import MbaHeroForm from "./mba-hero-form";
@@ -301,6 +302,8 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       courses={formCourses}
       // GLA / CU / VGU: the list holds whole programmes, not specialisations
       coursePlaceholder={isGla || uni ? "Select Course" : undefined}
+      // GLA / CU / VGU landing pages send their own CRM source; every other page keeps the default
+      leadSource={getLpLeadSource(data.slug)}
     >
       <ThemeScope gla={isGla} polish={isGla || !!uni}>
       <style>{LP_REVEAL_CSS}</style>

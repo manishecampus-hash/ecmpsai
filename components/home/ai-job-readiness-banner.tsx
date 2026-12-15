@@ -18,18 +18,7 @@ const ROLE_SHIFTS = [
 const CYCLE_MS = 4200;
 const TYPE_START_MS = 850;
 const TYPE_STEP_MS = 42;
-const AGENT_PATH = "/dashboard/agent";
-
-function isLoggedIn() {
-  try {
-    const raw = localStorage.getItem("ecampus_student");
-    if (!raw) return false;
-    const s = JSON.parse(raw);
-    return Boolean(s && (s.id || s.phone || s.email));
-  } catch {
-    return false;
-  }
-}
+const ASSESSMENT_PATH = "/will-ai-takes-my-jobs";
 
 // Typewriter for the new role; shows the whole text at once when motion is reduced or off screen
 function useTypewriter(text: string, enabled: boolean) {
@@ -85,9 +74,9 @@ export default function AiJobReadinessBanner() {
   const typed = useTypewriter(shift.to, playing);
   const typing = playing && typed.length < shift.to.length;
 
-  // Signed-in students go straight to the agent; everyone else signs up first and lands there after
+  // Opens the "Will AI take my job?" questionnaire
   const start = () => {
-    router.push(isLoggedIn() ? AGENT_PATH : `/signup?returnUrl=${encodeURIComponent(AGENT_PATH)}`);
+    router.push(ASSESSMENT_PATH);
   };
 
   return (

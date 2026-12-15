@@ -523,21 +523,6 @@ export function Footer({ flush = false }: { flush?: boolean } = {}) {
             </span>
             <span className="whitespace-nowrap text-[14px] font-extrabold text-white">1800-123-1570</span>
           </a>
-
-          <a
-            href="https://wa.me/919355907564"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={contactPillClass}
-          >
-            <span className={`${iconChipClass} h-8 w-8 rounded-full`}>
-              <MessageCircle className="h-3.5 w-3.5" />
-            </span>
-            <span className="whitespace-nowrap text-[12.5px] font-semibold uppercase tracking-wider text-slate-400">
-              WhatsApp:
-            </span>
-            <span className="whitespace-nowrap text-[14px] font-extrabold text-white">93559 07564</span>
-          </a>
         </div>
       </div>
 

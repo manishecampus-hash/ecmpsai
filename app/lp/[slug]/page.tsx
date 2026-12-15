@@ -6,6 +6,7 @@ import LandingPageTemplate, {
 } from "@/components/landing-page/landing-page-template";
 import type { MbaCourseData } from "@/components/landing-page/landing-page-mba-extras";
 import type { MediaArticle } from "@/components/home/media-marquee";
+import { lpFaviconForPath } from "@/components/landing-page/lp-favicons";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -89,18 +90,18 @@ export async function generateMetadata({
   const ogTitle = seo?.ogTitle || title;
   const ogDescription = seo?.ogDescription || description;
   const ogImage = seo?.ogImage || "/dba/after.png";
-  // GLA landing page shows the GLA University crest as its favicon; every other page keeps the eCampus one
+  const lpFavicon = lpFaviconForPath(slug) ?? lpFaviconForPath((data as any).slug);
   const isGla = !/mba|dba/i.test(slug) && /gla/i.test((data as any).slug || slug);
 
   return {
     title,
     description,
     keywords: seo?.metaKeywords,
-    ...(isGla && {
+    ...(lpFavicon && {
       icons: {
-        icon: [{ url: "/favicons/gla-icon.png", type: "image/png", sizes: "256x256" }],
-        shortcut: "/favicons/gla-icon.png",
-        apple: "/favicons/gla-apple-icon.png",
+        icon: [{ url: lpFavicon.icon, ...(isGla && { type: "image/png", sizes: "256x256" }) }],
+        shortcut: lpFavicon.shortcut,
+        apple: lpFavicon.apple,
       },
     }),
     alternates: {

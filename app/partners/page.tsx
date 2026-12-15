@@ -49,7 +49,7 @@ export default function PartnersPage() {
     <main className="bg-white">
       <PartnerHero />
       <PartnerSections />
-      <div className="border-t border-slate-100 pt-8 sm:pt-12">
+      <div className="border-t border-slate-100 pt-6 sm:pt-8">
         <FAQ
           items={PARTNER_FAQS}
           headingClassName="whitespace-nowrap text-[clamp(12px,4.2vw,24px)] font-extrabold leading-tight tracking-tight text-slate-900 sm:whitespace-normal sm:text-3xl md:text-4xl"

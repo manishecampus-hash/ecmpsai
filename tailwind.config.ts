@@ -111,6 +111,16 @@ const config: Config = {
           '60%, 100%': { transform: 'translateX(300%)' },
         },
         // Moves a short dash along an SVG path drawn with pathLength=1000 and dasharray summing to 1000
+        // Soft pulse for a background glow
+        'glow-breathe': {
+          '0%, 100%': { opacity: '0.65' },
+          '50%': { opacity: '1' },
+        },
+        // Slanted light band that crosses a banner, then rests
+        'cta-sweep': {
+          '0%': { transform: 'translateX(0) skewX(-12deg)' },
+          '55%, 100%': { transform: 'translateX(650%) skewX(-12deg)' },
+        },
         'dash-travel': {
           from: { strokeDashoffset: '1000' },
           to: { strokeDashoffset: '0' },

@@ -9,7 +9,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
+import { Noto_Sans_Devanagari } from "next/font/google";
 import { usePartnerPath } from "@/lib/partner-routes";
 import {
   ArrowRight,
@@ -19,9 +20,6 @@ import {
   Building2,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
-  UserPlus,
-  Users,
   Loader2,
   Lock,
   Mail,
@@ -36,6 +34,13 @@ import {
 } from "lucide-react";
 import { indianStates } from "@/data/indian-states";
 import FlowingLines from "@/components/about/flowing-lines";
+
+/* Devanagari face for the Hindi line in the heading (the site fonts are Latin-only) */
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["600", "700"],
+  display: "swap",
+});
 
 const PARTNER_TYPES = [
   "Educator / Teacher",
@@ -83,18 +88,18 @@ const INITIAL_FORM: FormState = {
 };
 
 const VALUE_PROPS = [
-  { icon: Wallet, title: "Zero Investment", desc: "Free onboarding, zero franchise fee" },
-  { icon: BadgeCheck, title: "On-Time Monthly Payouts", desc: "Transparent ledger & direct transfers" },
-  { icon: Building2, title: "100+ Top Universities", desc: "UGC, NAAC A+ & AICTE approved" },
-  { icon: ShieldCheck, title: "Dedicated RM & CRM", desc: "End-to-end sales & tech support" },
+  { icon: Wallet, title: "Zero Investment" },
+  { icon: BadgeCheck, title: "On-Time Monthly Payouts" },
+  { icon: Building2, title: "100+ Top Universities" },
+  { icon: ShieldCheck, title: "Dedicated RM & CRM" },
 ];
 
 const PARTNER_INITIALS = [
-  { initials: "RS", color: "bg-red-600" },
-  { initials: "PN", color: "bg-slate-800" },
-  { initials: "AV", color: "bg-red-500" },
+  { initials: "RS", color: "bg-slate-800" },
+  { initials: "PN", color: "bg-slate-600" },
+  { initials: "AV", color: "bg-slate-500" },
   { initials: "SK", color: "bg-slate-600" },
-  { initials: "MG", color: "bg-red-700" },
+  { initials: "MG", color: "bg-slate-700" },
 ];
 
 /* Who the program is for: cycled in the hero (same groups as the Eligibility section) */
@@ -131,13 +136,6 @@ function RotatingWord() {
   );
 }
 
-/* Three-step summary under the CTAs (full steps live in How It Works) */
-const QUICK_STEPS = [
-  { icon: UserPlus, title: "Register", desc: "Approved in 24h" },
-  { icon: Users, title: "Refer Students", desc: "100+ universities" },
-  { icon: Wallet, title: "Earn Monthly", desc: "Direct bank payouts" },
-];
-
 /* Wide curves that sweep across the hero (1440×640 viewBox, like FlowingLines) */
 const HERO_SWEEP_LINES = [
   "M-40 250 C 260 170, 500 350, 780 270 S 1200 150, 1480 210",
@@ -150,6 +148,12 @@ const HERO_SWEEP_LINES = [
 const ENTER =
   "animate-in fade-in slide-in-from-bottom-4 fill-mode-backwards duration-700 ease-out motion-reduce:animate-none";
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
+
+/* Each row of the folded part slides in after the panel opens */
+const MORE_ITEM: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+};
 
 /* Shared field chrome: icon + control inside one bordered box that lights up on focus */
 const fieldBox =
@@ -378,9 +382,12 @@ export function PartnerHero() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedName, setSubmittedName] = useState<string | null>(null);
+  /* The form starts short (name, mobile, email); the rest opens on the arrow or once typing starts */
+  const [expanded, setExpanded] = useState(false);
 
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    if (!expanded) setExpanded(true);
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
     if (submitError) setSubmitError(null);
   };
@@ -413,7 +420,11 @@ export function PartnerHero() {
     e.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      // Missing details may sit in the folded part: open it so the errors are visible
+      setExpanded(true);
+      return;
+    }
 
     setSubmitting(true);
     setSubmitError(null);
@@ -443,6 +454,7 @@ export function PartnerHero() {
 
       setSubmittedName(form.fullName.trim());
       setForm(INITIAL_FORM);
+      setExpanded(false);
     } catch (err: any) {
       setSubmitError(err?.message || "Something went wrong. Please try again.");
     } finally {
@@ -452,7 +464,7 @@ export function PartnerHero() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="relative border-b border-slate-100 bg-white pb-8 pt-6 sm:pb-10 sm:pt-8 lg:pb-12 lg:pt-8">
+      <section className="relative border-b border-slate-100 bg-white pb-8 pt-6 sm:pb-8 sm:pt-8 lg:pb-10 lg:pt-8">
         {/* Background: the site's flowing red lines (same component as the About and Invite & Earn pages) */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
           <FlowingLines
@@ -463,9 +475,9 @@ export function PartnerHero() {
           <FlowingLines className="[mask-image:linear-gradient(to_right,transparent_20%,black_65%)]" />
         </div>
 
-        <div className="relative mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 lg:px-8">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 lg:px-8">
           {/* Left: Copy & Value Props */}
-          <div className="lg:pt-3">
+          <div className="min-w-0 lg:pt-3">
             <span
               style={delay(0)}
               className={`${ENTER} inline-flex items-center gap-1.5 rounded-full border border-red-100 bg-red-50/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900`}
@@ -480,42 +492,29 @@ export function PartnerHero() {
 
             <h1
               style={delay(80)}
-              className={`${ENTER} mt-4 text-[26px] font-bold leading-tight tracking-tight text-slate-900 sm:text-[32px] lg:text-[38px] lg:leading-[1.15]`}
+              className={`${ENTER} mt-4 text-[30px] font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-[38px] lg:text-[46px]`}
             >
-              Start Your Own EdTech Business.{" "}
-              <span className="text-red-500">
-                Empower Students &amp;{" "}
-                <span className="relative inline-block whitespace-nowrap">
-                  Earn Monthly.
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 200 12"
-                    preserveAspectRatio="none"
-                    className="absolute -bottom-1.5 left-0 h-2.5 w-full text-red-300"
-                  >
-                    <motion.path
-                      d="M2 9 C 50 2, 120 2, 198 7"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 1.1, delay: 0.7, ease: "easeInOut" }}
-                    />
-                  </svg>
+              Launch Your Own{" "}
+              <span className="block whitespace-nowrap text-red-500">Education Business</span>
+              {/* Hindi line for local audiences */}
+              <span
+                lang="hi"
+                className={`${devanagari.className} mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[19px] font-bold leading-snug tracking-normal text-slate-800 sm:text-[23px] lg:text-[26px]`}
+              >
+                <span>छात्रों का भविष्य बनाएं,</span>
+                <span className="relative inline-flex items-center rounded-lg bg-red-600 px-2.5 py-0.5 text-white shadow-[0_6px_16px_-6px_rgba(220,38,38,0.6)]">
+                  हर महीने कमाएं
                 </span>
               </span>
             </h1>
 
             <p
               style={delay(160)}
-              className={`${ENTER} mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7`}
+              className={`${ENTER} mt-4 max-w-xl truncate text-sm leading-6 text-slate-600 sm:overflow-visible sm:whitespace-normal sm:text-[15px] sm:leading-7`}
             >
-              Join India&apos;s fast-growing higher education partner network with{" "}
-              <strong className="font-semibold text-slate-900">zero investment</strong>. Guide
-              learners to 100+ UGC-approved online degrees and certifications, backed by
-              eCampus&apos;s AI Degree Finder, CRM, and on-time monthly payouts.
+              Become an admission partner for 100+ UGC-approved online universities.{" "}
+              <strong className="font-semibold text-slate-900">Zero investment</strong>, monthly
+              payouts.
             </p>
 
             <p
@@ -526,23 +525,18 @@ export function PartnerHero() {
               Ideal for <RotatingWord />
             </p>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              {VALUE_PROPS.map(({ icon: Icon, title, desc }, i) => (
-                <div
+            <ul className="mt-5 grid max-w-[540px] grid-cols-2 gap-2">
+              {VALUE_PROPS.map(({ icon: Icon, title }, i) => (
+                <li
                   key={title}
                   style={delay(240 + i * 70)}
-                  className={`${ENTER} group flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-red-200 hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]`}
+                  className={`${ENTER} inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[12.5px] font-semibold leading-4 text-slate-800 transition-colors duration-200 hover:border-red-200 sm:px-3 sm:text-[13px]`}
                 >
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors duration-300 group-hover:bg-red-500 group-hover:text-white sm:h-9 sm:w-9">
-                    <Icon className="h-[18px] w-[18px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold leading-4 text-slate-900 sm:text-[13px]">{title}</p>
-                    <p className="hidden text-[11px] leading-4 text-slate-500 sm:block">{desc}</p>
-                  </div>
-                </div>
+                  <Icon className="h-4 w-4 flex-shrink-0 text-red-600" />
+                  {title}
+                </li>
               ))}
-            </div>
+            </ul>
 
             <div style={delay(540)} className={`${ENTER} mt-5 flex flex-wrap items-center gap-2.5`}>
               <a
@@ -561,17 +555,23 @@ export function PartnerHero() {
               </a>
             </div>
 
-            <div style={delay(620)} className={`${ENTER} mt-5 flex items-center gap-3`}>
-              <div className="flex -space-x-2">
+            <div
+              style={delay(620)}
+              className={`${ENTER} mt-5 inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white/90 py-1.5 pl-1.5 pr-4 shadow-[0_2px_8px_rgba(15,23,42,0.05)]`}
+            >
+              <div className="flex -space-x-1">
                 {PARTNER_INITIALS.map(({ initials, color }, i) => (
                   <span
                     key={initials}
                     style={delay(700 + i * 90)}
-                    className={`animate-in zoom-in-50 fade-in fill-mode-backwards duration-500 motion-reduce:animate-none transition-transform hover:z-10 hover:-translate-y-1 relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-[10px] font-bold text-white ${color}`}
+                    className={`animate-in zoom-in-50 fade-in fill-mode-backwards duration-500 motion-reduce:animate-none transition-transform hover:z-10 hover:-translate-y-1 relative flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold tracking-wide text-white ring-2 ring-white shadow-[0_2px_6px_rgba(15,23,42,0.18)] ${color}`}
                   >
                     {initials}
                   </span>
                 ))}
+                <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-600 ring-2 ring-white">
+                  +3k
+                </span>
               </div>
               <p className="text-xs leading-5 text-slate-600">
                 Trusted by <strong className="text-slate-900">3,500+</strong> partners across{" "}
@@ -579,30 +579,6 @@ export function PartnerHero() {
               </p>
             </div>
 
-            <div
-              style={delay(760)}
-              className={`${ENTER} mt-6 hidden items-center gap-2 rounded-xl border border-dashed border-red-200 bg-red-50/40 p-3 lg:flex`}
-            >
-              {QUICK_STEPS.map(({ icon: Icon, title, desc }, i) => (
-                <div key={title} className="flex flex-1 items-center gap-2">
-                  <div className="group flex flex-1 items-center gap-2.5">
-                    <span className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white text-red-500 shadow-sm ring-1 ring-red-100 transition-colors duration-300 group-hover:bg-red-500 group-hover:text-white">
-                      <Icon className="h-4 w-4" />
-                      <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] font-bold text-white">
-                        {i + 1}
-                      </span>
-                    </span>
-                    <div>
-                      <p className="text-[13px] font-bold leading-4 text-slate-900">{title}</p>
-                      <p className="text-[11px] leading-4 text-slate-500">{desc}</p>
-                    </div>
-                  </div>
-                  {i < QUICK_STEPS.length - 1 && (
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-red-300" />
-                  )}
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Right: Partner Registration Form */}
@@ -689,6 +665,10 @@ export function PartnerHero() {
                   ) : (
                     <motion.form
                       key="form"
+                      onFocus={(e) => {
+                        // Clicking into any field opens the rest of the form (the toggle handles itself)
+                        if (!(e.target as HTMLElement).closest("[data-form-toggle]")) setExpanded(true);
+                      }}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
@@ -757,7 +737,58 @@ export function PartnerHero() {
                         <FieldError message={errors.email} />
                       </div>
 
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      {/* Toggle for the remaining details: a slim divider with a pill */}
+                      <div className="flex items-center gap-2">
+                        <span className="h-px flex-1 bg-gradient-to-r from-transparent to-slate-200" />
+                        <button
+                          type="button"
+                          data-form-toggle
+                          onClick={() => setExpanded((v) => !v)}
+                          aria-expanded={expanded}
+                          aria-controls="partner-form-more"
+                          className={`group inline-flex h-7 items-center gap-1.5 rounded-full border pl-3 pr-1 text-[11px] font-semibold transition-colors duration-300 ${
+                            expanded
+                              ? "border-slate-200 bg-white text-slate-600 hover:text-red-600"
+                              : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          }`}
+                        >
+                          {expanded ? "Fewer details" : "State, City & Profession"}
+                          <span
+                            className={`flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-300 ${
+                              expanded ? "bg-slate-100 text-slate-600" : "bg-red-600 text-white"
+                            }`}
+                          >
+                            <ChevronDown
+                              className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                                expanded ? "rotate-180" : "motion-safe:animate-bounce"
+                              }`}
+                            />
+                          </span>
+                        </button>
+                        <span className="h-px flex-1 bg-gradient-to-l from-transparent to-slate-200" />
+                      </div>
+
+                      <AnimatePresence initial={false}>
+                        {expanded && (
+                          <motion.div
+                            id="partner-form-more"
+                            key="more"
+                            initial={{ height: 0, opacity: 0, overflow: "hidden" }}
+                            animate={{
+                              height: "auto",
+                              opacity: 1,
+                              transitionEnd: { overflow: "visible" },
+                            }}
+                            exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+                            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                          >
+                            <motion.div
+                              initial="hidden"
+                              animate="show"
+                              variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }}
+                              className="space-y-3 pt-0.5"
+                            >
+                      <motion.div variants={MORE_ITEM} className="grid gap-3 sm:grid-cols-2">
                         <div>
                           <FieldLabel>State *</FieldLabel>
                           <Dropdown
@@ -787,9 +818,9 @@ export function PartnerHero() {
                           </div>
                           <FieldError message={errors.city} />
                         </div>
-                      </div>
+                      </motion.div>
 
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <motion.div variants={MORE_ITEM} className="grid gap-3 sm:grid-cols-2">
                         <div>
                           <FieldLabel>Partner Type / Profession *</FieldLabel>
                           <Dropdown
@@ -815,9 +846,9 @@ export function PartnerHero() {
                             />
                           </div>
                         </div>
-                      </div>
+                      </motion.div>
 
-                      <div>
+                      <motion.div variants={MORE_ITEM}>
                         <FieldLabel>Preferred Working Model</FieldLabel>
                         <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
                           {WORKING_MODELS.map((model) => {
@@ -865,13 +896,17 @@ export function PartnerHero() {
                             );
                           })}
                         </div>
-                      </div>
+                      </motion.div>
+                            </motion.div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       <motion.button
                         type="submit"
                         disabled={submitting}
                         whileTap={{ scale: 0.98 }}
-                        className="group flex h-11 w-full items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-6 text-sm font-bold text-red-600 transition-all duration-300 hover:border-red-700 hover:bg-red-700 hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(185,28,28,0.6)] disabled:opacity-60"
+                        className="group flex h-11 w-full items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-6 text-sm font-bold text-red-600 transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white hover:shadow-[0_8px_20px_-8px_rgba(220,38,38,0.6)] disabled:opacity-60"
                       >
                         {submitting ? (
                           <>

@@ -612,8 +612,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       <LpDisclaimer />
 
       {/* 10. Slim landing-page footer (no menu columns) */}
-      {/* GLA: toll-free number instead of the mobile number */}
-      <LpFooter tollFree={isGla} />
+      <LpFooter />
 
       {/* Every landing page: floating gift button (bottom-left) opens the Apply form */}
       <DbaGiftButton courses={formCourses} />

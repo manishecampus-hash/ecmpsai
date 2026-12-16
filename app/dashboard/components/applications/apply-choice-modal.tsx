@@ -35,10 +35,12 @@ function isGlaProgramSupported(university?: string, program?: string): boolean {
 export default function ApplyChoiceModal({
   target,
   similar = [],
+  initialChoice = "single",
   onClose,
 }: {
   target: ApplyTarget | null;
   similar?: ApplyTarget[];
+  initialChoice?: Choice;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -55,7 +57,7 @@ export default function ApplyChoiceModal({
   // Fresh state each time it opens for a program
   useEffect(() => {
     if (!target) return;
-    setChoice("single");
+    setChoice(initialChoice);
     setSending(false);
     setApplyError(null);
 
@@ -77,7 +79,7 @@ export default function ApplyChoiceModal({
         }
       })
       .catch(() => { });
-  }, [target]);
+  }, [target, initialChoice]);
 
   useEffect(() => {
     if (!target) return;

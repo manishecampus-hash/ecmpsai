@@ -139,7 +139,7 @@ export default function AgentPanel() {
 
   const threads = useMemo(() => (tasks ?? []).map(asThread), [tasks]);
   if (!agent) return null;
-  const { start, retry, respond, stop, rename, remove, setActiveId, setOpen } = agent;
+  const { start, retry, respond, stop, rename, remove, setActiveId, setOpen, openApplyChoice } = agent;
   const busy = Boolean(runningTask);
 
   const onScroll = () => {
@@ -296,6 +296,7 @@ export default function AgentPanel() {
                         run={r}
                         onRunAgain={isLast && !busy ? () => retry(active.id) : undefined}
                         onFollowup={isLast && !busy ? (q) => run(q, active.id) : undefined}
+                        onApplyChoice={isLast && !busy ? (choice) => r.applyContext && openApplyChoice(r.applyContext, choice) : undefined}
                       />
                     )}
                     {isLast && r.status === "stopped" && !r.answer && !busy && (
@@ -555,7 +556,7 @@ function StepRow({ step, waiting }: { step: AgentStep; waiting: boolean }) {
 }
 
 // ── The report from eCampus AI, streamed in once the work is done, with suggested next tasks ──
-function Report({ run, onRunAgain, onFollowup }: { run: AgentRun; onRunAgain?: () => void; onFollowup?: (q: string) => void }) {
+function Report({ run, onRunAgain, onFollowup, onApplyChoice }: { run: AgentRun; onRunAgain?: () => void; onFollowup?: (q: string) => void; onApplyChoice?: (choice: "single" | "ai") => void }) {
   const [copied, setCopied] = useState(false);
   const writing = run.status === "running";
   const text = stripFollowups(run.answer, writing);
@@ -601,7 +602,27 @@ function Report({ run, onRunAgain, onFollowup }: { run: AgentRun; onRunAgain?: (
             )}
           </div>
         )}
-        {!writing && onFollowup && (run.followups?.length ?? 0) > 0 && (
+        {!writing && run.applyContext && onApplyChoice ? (
+          <div className="mt-3 flex flex-col items-start gap-1.5">
+            <p className="mb-0.5 text-[12.5px] font-medium text-[#3d4352]">Would you like me to apply to:</p>
+            <button
+              type="button"
+              onClick={() => onApplyChoice("ai")}
+              className="group inline-flex max-w-full items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-left text-[12.5px] text-[#1B2230] transition hover:border-red-200 hover:bg-red-50/50"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5 flex-shrink-0 text-[#8f8f8f] group-hover:text-red-600" aria-hidden />
+              <span>This university and similar universities</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onApplyChoice("single")}
+              className="group inline-flex max-w-full items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3 py-1.5 text-left text-[12.5px] text-[#1B2230] transition hover:border-red-200 hover:bg-red-50/50"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5 flex-shrink-0 text-[#8f8f8f] group-hover:text-red-600" aria-hidden />
+              <span>Only this university</span>
+            </button>
+          </div>
+        ) : !writing && onFollowup && (run.followups?.length ?? 0) > 0 && (
           <div className="mt-3 flex flex-col items-start gap-1.5">
             {run.followups!.slice(0, 3).map((q) => (
               <button

@@ -7,6 +7,7 @@ import { readSubmittedApplications, type SubmittedApplication } from "@/componen
 import { REFERRAL_STEPS, readBankDetails, readReferrals, type BankDetails, type Referral } from "../invite-earn/referral-store";
 import { inr, monthlyEmi } from "../emi/emi-math";
 import type { StudentProfile } from "../../types";
+import type { ApplyTarget } from "../applications/applied-store";
 
 export type StepKind = "open" | "read" | "check" | "calc" | "act" | "write" | "think" | "click" | "type" | "select" | "scroll";
 export type StepStatus = "pending" | "running" | "done" | "skipped";
@@ -47,6 +48,8 @@ export interface AgentRun {
   steps: AgentStep[];
   answer: string;
   followups?: string[];
+  /** Application details used for the fit-check follow-up choices. */
+  applyContext?: { target: ApplyTarget; similar: ApplyTarget[] };
   startedAt: number;
   finishedAt?: number;
 }

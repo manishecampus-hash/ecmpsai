@@ -299,10 +299,10 @@ export default function ApplicationsTable({ applications }: { applications: Appl
         <table className="w-full min-w-[1080px] border-separate border-spacing-0 text-left text-[13px]">
           <thead className="text-[11px] font-semibold text-gray-600">
             <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:z-20 [&>th]:border-b [&>th]:border-r [&>th]:border-gray-200 [&>th]:border-b-gray-300 [&>th]:bg-gray-100 [&>th]:px-3 [&>th]:py-2.5 [&>th:last-child]:border-r-0 sm:[&>th]:px-4 sm:[&>th]:py-3">
-              <SortHeader label="University" sortKey="university" sort={sort} onSort={onSort} />
-              <SortHeader label="Program" sortKey="program" sort={sort} onSort={onSort} />
               <SortHeader label="Status" sortKey="status" sort={sort} onSort={onSort} />
               <SortHeader label="Applied on" sortKey="appliedAt" sort={sort} onSort={onSort} />
+              <SortHeader label="University" sortKey="university" sort={sort} onSort={onSort} />
+              <SortHeader label="Program" sortKey="program" sort={sort} onSort={onSort} />
               <th scope="col" className="uppercase tracking-wide">Fees</th>
               <SortHeader label="Match" sortKey="match" sort={sort} onSort={onSort} />
               <th scope="col" className="uppercase tracking-wide">Applied via</th>
@@ -321,6 +321,22 @@ export default function ApplicationsTable({ applications }: { applications: Appl
                   className="group [&>td]:border-b [&>td]:border-r [&>td]:border-gray-200 [&>td]:bg-white [&>td]:px-3 [&>td]:py-2.5 [&>td]:align-middle [&>td:last-child]:border-r-0 even:[&>td]:bg-gray-50/70 sm:[&>td]:px-4 sm:[&>td]:py-3 [&>td]:transition-colors hover:[&>td]:bg-[#fdf5f5]"
                 >
                   <td>
+                    <span
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-bold ${
+                        ok ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100" : "bg-red-50 text-red-700 ring-1 ring-red-100"
+                      }`}
+                    >
+                      {ok ? <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> : <AlertCircle className="h-3 w-3" aria-hidden />}
+                      {ok ? "Applied" : a.note ?? "Couldn't apply"}
+                    </span>
+                  </td>
+
+                  <td className="whitespace-nowrap">
+                    <span className={`block font-medium ${ok ? "text-gray-800" : "text-red-600"}`}>{formatDate(a.appliedAt)}</span>
+                    <span className="block text-[11px] text-gray-400">{formatTime(a.appliedAt)}</span>
+                  </td>
+
+                  <td>
                     <div className="flex w-[170px] items-center gap-2.5 sm:w-auto sm:min-w-[200px] sm:max-w-[260px]">
                       <span className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-lg sm:h-9 sm:w-9 bg-gray-100 ring-1 ring-gray-200">
                         {a.image ? (
@@ -337,22 +353,6 @@ export default function ApplicationsTable({ applications }: { applications: Appl
                     <span title={a.program} className={`line-clamp-2 min-w-[180px] max-w-[260px] leading-snug ${ok ? "text-gray-700" : "text-red-600"}`}>
                       {a.program}
                     </span>
-                  </td>
-
-                  <td>
-                    <span
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-bold ${
-                        ok ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100" : "bg-red-50 text-red-700 ring-1 ring-red-100"
-                      }`}
-                    >
-                      {ok ? <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> : <AlertCircle className="h-3 w-3" aria-hidden />}
-                      {ok ? "Applied" : a.note ?? "Couldn't apply"}
-                    </span>
-                  </td>
-
-                  <td className="whitespace-nowrap">
-                    <span className={`block font-medium ${ok ? "text-gray-800" : "text-red-600"}`}>{formatDate(a.appliedAt)}</span>
-                    <span className="block text-[11px] text-gray-400">{formatTime(a.appliedAt)}</span>
                   </td>
 
                   <td className={`whitespace-nowrap font-semibold ${ok ? "text-gray-900" : "text-red-600"}`}>{a.fee || <span className="text-gray-300">—</span>}</td>

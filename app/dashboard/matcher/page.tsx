@@ -1492,7 +1492,7 @@ export default function AIDegreeMatcherPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [filtersOpen]);
 
-  // "Is this for me?" opens the eCampus AI chat with a question about this program
+  // "Is this for me?" asks the eCampus Agent to assess the program in Work mode.
   const agent = useAgent();
   const [applyFor, setApplyFor] = useState<UniversityListing | null>(null);
   const closeApply = useCallback(() => setApplyFor(null), []);
@@ -1507,10 +1507,17 @@ export default function AIDegreeMatcherPage() {
       .slice(0, 3)
       .map(listingToTarget);
   }, [applyFor, sorted]);
-  const askIsThisForMe = (u: UniversityListing) =>
-    agent?.openChat({
-      q: `Is the ${u.program} at ${u.name} (₹${u.fee.toLocaleString("en-IN")}/year) right for me? Based on my profile, tell me how well it fits, and compare it with similar universities on fees, eligibility, accreditation and career outcomes.`,
-    });
+  const askIsThisForMe = (u: UniversityListing) => {
+    const seen = new Set([u.name]);
+    const similar = sorted
+      .filter((item) => !seen.has(item.name) && seen.add(item.name))
+      .slice(0, 3)
+      .map(listingToTarget);
+    agent?.startWork(
+      `Is the ${u.program} at ${u.name} (₹${u.fee.toLocaleString("en-IN")}/year) right for me? Based on my profile, tell me how well it fits, and compare it with similar universities on fees, eligibility, accreditation and career outcomes. Do not start an application until I choose.`,
+      { target: listingToTarget(u), similar },
+    );
+  };
 
   const feePct = ((maxFee - MIN_FEE) / (MAX_FEE - MIN_FEE)) * 100;
 

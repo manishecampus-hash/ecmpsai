@@ -49,11 +49,12 @@ export default function Recommendations({ student: propStudent }: Recommendation
       .map(toTarget);
   };
 
-  // "Is this for me?" opens the eCampus AI chat with a question about this program
+  // "Is this for me?" asks the eCampus Agent to assess the program in Work mode.
   const askAboutRecommendation = (rec: RecommendationItem) =>
-    agent?.openChat({
-      q: `Is the ${rec.title} at ${rec.university} (${rec.fee}/year) right for me? Based on my profile, tell me how well it fits, and compare it with similar universities on fees, eligibility, accreditation and career outcomes.`,
-    });
+    agent?.startWork(
+      `Is the ${rec.title} at ${rec.university} (${rec.fee}/year) right for me? Based on my profile, tell me how well it fits, and compare it with similar universities on fees, eligibility, accreditation and career outcomes. Do not start an application until I choose.`,
+      { target: toTarget(rec), similar: similarTo(rec) },
+    );
 
   const fetchRecommendations = useCallback(async (currentStudent?: StudentProfile) => {
     try {

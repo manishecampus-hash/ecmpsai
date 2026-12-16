@@ -176,7 +176,7 @@ export default function WalletChip({
           >
             <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-lg">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold text-gray-500">Scholarship cashback</p>
+                <p className="text-xs font-semibold text-gray-500">New user cashback</p>
                 <p className="text-base font-bold text-gray-900">₹{amount.toLocaleString("en-IN")}</p>
               </div>
               <div className="my-3 border-t border-gray-100" />

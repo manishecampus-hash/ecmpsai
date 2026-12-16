@@ -26,6 +26,8 @@ import {
 } from "./agent-engine";
 import AgentPanel from "./agent-panel";
 import AgentChat from "./agent-chat";
+import ApplyChoiceModal from "../applications/apply-choice-modal";
+import type { ApplyTarget } from "../applications/applied-store";
 
 // The eCampus Agent for the whole dashboard, in two modes (like ChatGPT):
 // - Chat: the student's AI chat (what used to be My Chat), full screen.
@@ -63,7 +65,8 @@ interface AgentState {
   /** New task, or a follow-up in `taskId` */
   start: (prompt: string, taskId?: string | null) => void;
   /** Switches to Work and starts a new task (from the chat) */
-  startWork: (prompt: string) => void;
+  startWork: (prompt: string, applyContext?: AgentRun["applyContext"]) => void;
+  openApplyChoice: (context: { target: ApplyTarget; similar: ApplyTarget[] }, choice: "single" | "ai") => void;
   /** Runs the task's last message again */
   retry: (taskId: string) => void;
   respond: (approve: boolean) => void;
@@ -135,6 +138,7 @@ export default function AgentShell({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<AgentTask[]>([]);
   const tasksRef = useRef<AgentTask[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [applyDialog, setApplyDialog] = useState<{ target: ApplyTarget; similar: ApplyTarget[]; choice: "single" | "ai" } | null>(null);
 
   const liveRef = useRef<LiveRun | null>(null);
   const dashRef = useRef<HTMLDivElement>(null);
@@ -518,7 +522,7 @@ export default function AgentShell({ children }: { children: ReactNode }) {
   const runningTask = tasks.find((t) => isLive(lastRun(t))) ?? null;
 
   const begin = useCallback(
-    (prompt: string, taskId: string | null, replaceLast: boolean) => {
+    (prompt: string, taskId: string | null, replaceLast: boolean, applyContext?: AgentRun["applyContext"]) => {
       const text = prompt.trim();
       if (!text || liveRef.current) return;
       const ctx = readAgentContext();
@@ -530,6 +534,7 @@ export default function AgentShell({ children }: { children: ReactNode }) {
         status: "running",
         steps: [],
         answer: "",
+        applyContext,
         startedAt: now,
       };
       const existing = taskId ? tasksRef.current.find((t) => t.id === taskId) : undefined;
@@ -567,18 +572,25 @@ export default function AgentShell({ children }: { children: ReactNode }) {
   const start = useCallback((prompt: string, taskId: string | null = null) => begin(prompt, taskId, false), [begin]);
 
   const startWork = useCallback(
-    (prompt: string) => {
+    (prompt: string, applyContext?: AgentRun["applyContext"]) => {
       setMode("work");
       setOpen(true);
-      begin(prompt, null, false);
+      begin(prompt, null, false, applyContext);
     },
     [begin, setMode, setOpen],
+  );
+
+  const openApplyChoice = useCallback(
+    (context: { target: ApplyTarget; similar: ApplyTarget[] }, choice: "single" | "ai") => {
+      setApplyDialog({ ...context, choice });
+    },
+    [],
   );
 
   const retry = useCallback(
     (taskId: string) => {
       const run = lastRun(tasksRef.current.find((t) => t.id === taskId));
-      if (run) begin(run.prompt, taskId, true);
+      if (run) begin(run.prompt, taskId, true, run.applyContext);
     },
     [begin],
   );
@@ -713,6 +725,7 @@ export default function AgentShell({ children }: { children: ReactNode }) {
     runningTask,
     start,
     startWork,
+    openApplyChoice,
     retry,
     respond,
     stop,
@@ -783,6 +796,13 @@ export default function AgentShell({ children }: { children: ReactNode }) {
         {/* Chat mode: docked on the right beside the dashboard (full screen on phones / tablets). Stays mounted once
             opened so an answer keeps streaming while the student looks at Work. */}
         <AgentChat visible={chatVisible} />
+
+      <ApplyChoiceModal
+        target={applyDialog?.target ?? null}
+        similar={applyDialog?.similar ?? []}
+        initialChoice={applyDialog?.choice}
+        onClose={() => setApplyDialog(null)}
+      />
 
         {/* Closed while a task runs: a pill with what the agent is doing, to bring it back */}
         <AnimatePresence>

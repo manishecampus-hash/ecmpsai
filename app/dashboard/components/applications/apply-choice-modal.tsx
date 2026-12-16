@@ -1,4 +1,4 @@
-"use client";
+r"use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -66,7 +66,7 @@ export default function ApplyChoiceModal({
         setStudentInfo(parsed);
         setDobInput(parsed?.dob || "");
       }
-    } catch {}
+    } catch { }
 
     fetch("/api/auth/me", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
@@ -76,7 +76,7 @@ export default function ApplyChoiceModal({
           if (data.user.dob) setDobInput(data.user.dob);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [target]);
 
   useEffect(() => {
@@ -91,9 +91,9 @@ export default function ApplyChoiceModal({
   const agentBusy = Boolean(agent?.runningTask);
   const hasGlaTarget = Boolean(
     target &&
-      (isGlaProgramSupported(target.university, target.program) ||
-        (choice === "ai" &&
-          picks.some((p) => isGlaProgramSupported(p.university, p.program))))
+    (isGlaProgramSupported(target.university, target.program) ||
+      (choice === "ai" &&
+        picks.some((p) => isGlaProgramSupported(p.university, p.program))))
   );
   const needsDobForGla = hasGlaTarget && !String(studentInfo?.dob || "").trim();
 
@@ -157,7 +157,7 @@ export default function ApplyChoiceModal({
         title: `Applying to ${p.university}`,
         run: () => {
           if (isGlaProgramSupported(p.university, p.program)) {
-            void submitGlaStudentLead(p).catch(() => {});
+            void submitGlaStudentLead(p).catch(() => { });
           }
           const res = applyTo(p, true);
           return res.status === "applied"
@@ -176,7 +176,7 @@ export default function ApplyChoiceModal({
     if (!started) {
       list.forEach((p) => {
         if (isGlaProgramSupported(p.university, p.program)) {
-          void submitGlaStudentLead(p).catch(() => {});
+          void submitGlaStudentLead(p).catch(() => { });
         }
         applyTo(p, true);
       });
@@ -346,16 +346,14 @@ function OptionCard({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`relative flex w-full items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition ${
-        selected
+      className={`relative flex w-full items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition ${selected
           ? "border-red-500 bg-red-50/40 shadow-[0_10px_24px_-18px_rgba(220,38,38,0.8)]"
           : "border-gray-100 bg-white hover:border-gray-200"
-      }`}
+        }`}
     >
       <span
-        className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl transition-colors ${
-          selected ? "bg-red-600 text-white" : "bg-gray-100 text-gray-500"
-        }`}
+        className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl transition-colors ${selected ? "bg-red-600 text-white" : "bg-gray-100 text-gray-500"
+          }`}
       >
         {icon}
       </span>
@@ -370,9 +368,8 @@ function OptionCard({
         {children}
       </span>
       <span
-        className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition ${
-          selected ? "border-red-500 bg-red-500" : "border-gray-300"
-        }`}
+        className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition ${selected ? "border-red-500 bg-red-500" : "border-gray-300"
+          }`}
       >
         {selected && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
       </span>

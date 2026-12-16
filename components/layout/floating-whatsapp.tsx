@@ -56,6 +56,9 @@ export function FloatingWhatsApp({
   return (
     <div
       data-floating-whatsapp
+      // Browser extensions / injected widgets add inline margin-bottom & max-height to fixed
+      // bottom-right elements before React hydrates; the component sets no style itself.
+      suppressHydrationWarning
       className={`fixed ${bottomPositionClass} ${
         // The phone AI chat is full screen — the button would sit on top of the message box.
         // The AI call page (/ai-call) is a fixed-size call screen — the button would cover its controls.

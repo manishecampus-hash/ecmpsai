@@ -16,12 +16,13 @@ import { ApplyNowModal } from "@/components/form/apply-now-modal";
  */
 
 const SEEN_KEY = "ecampus_scroll_signup_seen";
-const DELAY_MS = 30_000; // 1 minute
+/** The popup opens once, 30 seconds after the page loads */
+const DELAY_MS = 30_000;
 /** Re-check interval while another popup is open */
 const RETRY_MS = 2000;
 /** Auth pages — the visitor is already signing up / logging in, so no nudge here.
  *  /ai-call — a popup would interrupt a live voice call. */
-const HIDDEN_PATHS = ["/login", "/signup", "/verify-phone", "/ai-call"];
+const HIDDEN_PATHS = ["/login", "/signup", "/verify-phone", "/ai-call", "/will-ai-takes-my-jobs"];
 
 const POINTS = [
   "Check your scholarship eligibility",
@@ -77,27 +78,11 @@ export default function ScrollSignupPopup() {
       setOpen(true);
     };
 
-    const onMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 10) {
-        show();
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        show();
-      }
-    };
-
     const timer = window.setTimeout(show, DELAY_MS);
-    document.addEventListener("mouseleave", onMouseLeave);
-    document.addEventListener("visibilitychange", onVisibilityChange);
 
     function cleanup() {
       window.clearTimeout(timer);
       window.clearTimeout(retry);
-      document.removeEventListener("mouseleave", onMouseLeave);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
     }
     return cleanup;
   }, [isDashboard, pathname]);

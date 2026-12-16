@@ -94,7 +94,7 @@ export const VGU_LP: UniLpConfig = {
   // Values as on the vgu.ecampusapp.com form (CRM naming)
   heroIntro:
     "Explore UGC-entitled online {courses} programmes from NAAC A+ accredited Vivekananda Global University, Jaipur. Compare courses, fees and eligibility, with free guidance for your next step.",
-  formCourses: ["BBA", "BCA", "BA", "MBA", "MBA-IF", "MCA", "MSc", "MA_English", "MA_(Journalism_&_Mass_Communication)"],
+  formCourses: ["BBA", "BCA", "BA", "MBA", "MCA", "MA English", "MA JMC", "MSc Mathematics"],
   highlightsCopy: {
     leadSubtitle: "Programme length",
     otherSubtitle: "Fee overview",

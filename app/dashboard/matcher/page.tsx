@@ -40,6 +40,9 @@ import {
   IndianRupee,
   Award,
   BadgeCheck,
+  ArrowDownWideNarrow,
+  RotateCcw,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 
@@ -436,6 +439,13 @@ const cardVariants: Variants = {
 };
 
 // Cards/chips gliding into their new place after filtering or sorting
+const SORT_OPTIONS: { value: SortKey; label: string; icon: LucideIcon }[] = [
+  { value: "match", label: "AI Match Score", icon: Sparkles },
+  { value: "rating", label: "Highest Rated", icon: Star },
+  { value: "fee", label: "Lowest Fees", icon: IndianRupee },
+  { value: "popular", label: "Most Popular", icon: TrendingUp },
+];
+
 const LAYOUT_SPRING = { type: "spring", stiffness: 380, damping: 38, mass: 0.8 } as const;
 
 const MODE_ICONS: Record<Mode, LucideIcon> = {
@@ -902,6 +912,8 @@ export default function AIDegreeMatcherPage() {
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [whyMatchOpen, setWhyMatchOpen] = useState(false);
+  // Mobile only: the AI recommendation banner can be closed; not saved, so it comes back after a refresh
+  const [aiBannerClosed, setAiBannerClosed] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
 
   const studentRef = useRef<StudentProfile>(student);
@@ -1287,12 +1299,122 @@ export default function AIDegreeMatcherPage() {
       window.removeEventListener("resize", measure);
     };
   }, []);
+  // Mobile/tablet: the controls bar pins to the top while the cards scroll beneath it.
+  // Scrolling down tucks it into a floating button (top-right); tapping the button
+  // brings it back, and it tucks away again on the next scroll.
+  const [isCompact, setIsCompact] = useState(false); // below lg
+  const [isPhone, setIsPhone] = useState(false); // below sm
+  const [controlsTucked, setControlsTucked] = useState(false);
+  const [controlsStuck, setControlsStuck] = useState(false);
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const controlsPanelRef = useRef<HTMLDivElement>(null);
+  const sortMenuRef = useRef<HTMLDivElement>(null);
+  const reopenAnchorRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const lg = window.matchMedia("(max-width: 1023.98px)");
+    const sm = window.matchMedia("(max-width: 639.98px)");
+    const sync = () => {
+      setIsCompact(lg.matches);
+      setIsPhone(sm.matches);
+    };
+    sync();
+    lg.addEventListener("change", sync);
+    sm.addEventListener("change", sync);
+    return () => {
+      lg.removeEventListener("change", sync);
+      sm.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || !isCompact) {
+      setControlsTucked(false);
+      setControlsStuck(false);
+      return;
+    }
+    let lastY = main.scrollTop;
+    let downTravel = 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const col = resultsTopRef.current;
+      if (!col) return;
+      const y = main.scrollTop;
+      const delta = y - lastY;
+      lastY = y;
+      downTravel = delta > 0 ? downTravel + delta : 0;
+      // How far the results column has scrolled up past the top of the scroll area
+      const past = main.getBoundingClientRect().top - col.getBoundingClientRect().top;
+      setControlsStuck(past > 0);
+      // Near the top: the bar sits in its normal place, always open
+      if (past < 48) {
+        reopenAnchorRef.current = null;
+        setControlsTucked(false);
+        return;
+      }
+      // Don't tuck it away while the user is typing in it or using its menus
+      if (controlsPanelRef.current?.contains(document.activeElement)) return;
+      if (reopenAnchorRef.current !== null) {
+        // Re-opened from the button: let it settle, then tuck again once they scroll on
+        if (Math.abs(y - reopenAnchorRef.current) > 56) {
+          reopenAnchorRef.current = null;
+          setControlsTucked(true);
+        }
+        return;
+      }
+      if (downTravel > 24) setControlsTucked(true);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    main.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      main.removeEventListener("scroll", onScroll);
+    };
+  }, [isCompact]);
+
+  const showControls = () => {
+    reopenAnchorRef.current = mainRef.current?.scrollTop ?? 0;
+    setControlsTucked(false);
+  };
+
+  useEffect(() => {
+    if (controlsTucked) setSortMenuOpen(false);
+  }, [controlsTucked]);
+
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target as Node)) setSortMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSortMenuOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [sortMenuOpen]);
+
+  // Circle centred on the floating button, used to fold the controls bar into it
+  const fabCircle = (r: number) => `circle(${r}px at right ${isPhone ? 38 : 30}px top 34px)`;
+  const openRadius = isPhone ? 560 : 1300;
+
+  const sortLabel = SORT_OPTIONS.find((o) => o.value === sortBy)?.label ?? "AI Match Score";
+
   const goToPage = (n: number) => {
     if (n === currentPage) return;
     setPage(n);
     // Bring the top of the results back into view if the user has scrolled past it
     const el = resultsTopRef.current;
-    if (el && el.getBoundingClientRect().top < 0) {
+    const mainTop = mainRef.current?.getBoundingClientRect().top ?? 0;
+    if (el && el.getBoundingClientRect().top < mainTop) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
@@ -1581,13 +1703,17 @@ export default function AIDegreeMatcherPage() {
             </button>
           </motion.div> */}
 
-          {/* AI recommendation banner */}
-          <motion.div {...fadeUp(0.12)} className="mb-2 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 sm:mb-5 sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-start gap-2.5">
+          {/* AI recommendation banner — on mobile it can be closed (hidden until the next refresh); desktop always shows it */}
+          <motion.div
+            {...fadeUp(0.12)}
+            className={`mb-2 rounded-2xl border border-red-100 bg-red-50/60 px-4 py-3.5 sm:mb-5 sm:px-5 ${aiBannerClosed ? "hidden lg:block" : ""}`}
+          >
+            {/* One row: the title shrinks (cut with "…") so "Why this match?" and ✕ stay beside it on phones */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5">
                 <Sparkles className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600" />
-                <div>
-                  <p className="text-sm font-bold text-gray-900">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-gray-900">
                     {resumeOverride ? "AI Recommended from Your Resume" : "AI Recommended for You"}
                   </p>
                   {resumeOverride && (
@@ -1607,20 +1733,32 @@ export default function AIDegreeMatcherPage() {
                   )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setWhyMatchOpen((v) => !v)}
-                className="whitespace-nowrap text-xs font-semibold text-red-600 hover:underline"
-              >
-                Why this match?{" "}
-                <motion.span
-                  animate={{ rotate: whyMatchOpen ? -90 : 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="inline-block"
+              <div className="flex flex-shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setWhyMatchOpen((v) => !v)}
+                  className="whitespace-nowrap text-xs font-semibold text-red-600 hover:underline"
                 >
-                  →
-                </motion.span>
-              </button>
+                  Why this match?{" "}
+                  <motion.span
+                    animate={{ rotate: whyMatchOpen ? -90 : 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="inline-block"
+                  >
+                    →
+                  </motion.span>
+                </button>
+                {/* Mobile only: close the banner */}
+                <button
+                  type="button"
+                  onClick={() => setAiBannerClosed(true)}
+                  aria-label="Close AI recommendation"
+                  // -my-1.5: the 32px tap area overlaps the padding instead of making the 20px row taller
+                  className="-my-1.5 -mr-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-red-100 hover:text-gray-800 active:scale-95 lg:hidden"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
             <AnimatePresence initial={false}>
               {whyMatchOpen && (
@@ -1663,9 +1801,50 @@ export default function AIDegreeMatcherPage() {
             </aside>
 
             {/* Results */}
-            <div className="min-w-0 flex-1 space-y-4">
-              <div className="relative z-20 -mx-2 space-y-2.5 border-b border-gray-200/80 bg-[#f9fafb] px-2 pb-3 pt-1 sm:pt-6 lg:sticky lg:-top-6">
-                <div ref={resultsTopRef} className="relative z-10 flex scroll-mt-4 items-center justify-between gap-2">
+            <div ref={resultsTopRef} className="min-w-0 flex-1 scroll-mt-4 space-y-4">
+              {/* Controls bar — sticky on every size; below lg it tucks into a floating button while scrolling */}
+              <div
+                className={`sticky -top-4 z-20 -mx-4 sm:-top-6 sm:-mx-2 ${controlsTucked ? "pointer-events-none" : ""}`}
+              >
+                <motion.div
+                  ref={controlsPanelRef}
+                  initial={false}
+                  // Folds into / unfolds out of the floating button: a circle centred on the button
+                  // closes down to the button's own size, with a slight scale and fade
+                  // The clip is dropped once open, so the search/sort menus can hang below the bar
+                  animate={
+                    controlsTucked
+                      ? { clipPath: [fabCircle(openRadius), fabCircle(22)], opacity: 0, scale: 0.97 }
+                      : {
+                          clipPath: [fabCircle(22), fabCircle(openRadius)],
+                          opacity: 1,
+                          scale: 1,
+                          transitionEnd: { clipPath: "none" },
+                        }
+                  }
+                  transition={
+                    controlsTucked
+                      ? {
+                          clipPath: { duration: 0.5, ease: [0.65, 0, 0.35, 1] },
+                          scale: { duration: 0.5, ease: [0.65, 0, 0.35, 1] },
+                          opacity: { duration: 0.2, delay: 0.32, ease: "easeOut" },
+                        }
+                      : {
+                          clipPath: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                          scale: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                          opacity: { duration: 0.12, ease: "easeOut" },
+                        }
+                  }
+                  style={{
+                    transformOrigin: isPhone ? "calc(100% - 38px) 34px" : "calc(100% - 30px) 34px",
+                    willChange: "clip-path, opacity, transform",
+                  }}
+                  aria-hidden={controlsTucked || undefined}
+                  className={`space-y-2.5 border-b border-gray-200/80 bg-[#f9fafb]/95 px-4 pb-3 pt-3 backdrop-blur-sm transition-shadow duration-300 sm:px-2 sm:pt-6 lg:bg-[#f9fafb] lg:backdrop-blur-none ${
+                    controlsStuck ? "shadow-[0_12px_24px_-16px_rgba(15,23,42,0.35)]" : ""
+                  }`}
+                >
+                <div className="relative z-10 flex items-center justify-between gap-2">
                 <p className="min-w-0 text-xs text-gray-500 sm:flex-shrink-0 sm:text-sm">
                   {sorted.length > 0 && (
                     <>
@@ -1704,54 +1883,62 @@ export default function AIDegreeMatcherPage() {
                 </button>
               </div>
 
-              {/* University Filter Dropdown + Degree/Certifications Toggle + Sort by */}
-              <div className="relative z-10 flex flex-wrap items-center gap-2.5">
-                <div className="w-full sm:w-auto sm:min-w-[210px] sm:max-w-xs sm:flex-1">
+              {/* University search (half) + Degree/Certifications toggle (half) on phones; Sort by joins them from sm */}
+              <div className="relative z-20 flex items-center gap-2 sm:flex-wrap sm:gap-2.5">
+                <div className="min-w-0 flex-1 sm:min-w-[210px] sm:max-w-xs">
                   <UniversityFilterDropdown
                     universities={universities}
                     value={selectedUniversity}
                     onChange={setSelectedUniversity}
-                    placeholder="Filter by university (type or select)..."
+                    placeholder={isPhone ? "University..." : "Filter by university (type or select)..."}
+                    menuClassName="w-[calc(100vw-2rem)] sm:right-0 sm:w-auto"
                   />
                 </div>
 
-                {/* Degree / Certifications toggle + Sort by: one line on mobile */}
-                <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:gap-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
                 <div
                   role="tablist"
                   aria-label="Program type"
-                  className="inline-flex h-9 flex-shrink-0 items-center rounded-xl border border-gray-200 bg-gray-50 p-0.5 sm:h-10 sm:p-1"
+                  className="flex h-10 w-full min-w-0 items-center rounded-xl border border-gray-200 bg-gray-50 p-0.5 sm:inline-flex sm:w-auto sm:flex-shrink-0 sm:p-1"
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={effectiveCourseKind === "Degree"}
-                    onClick={() => setCourseKind("Degree")}
-                    className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
-                      effectiveCourseKind === "Degree"
-                        ? "bg-white text-red-600 shadow-sm"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    Degree{degreeCount > 0 ? ` (${degreeCount})` : ""}
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={effectiveCourseKind === "Certification"}
-                    onClick={() => setCourseKind("Certification")}
-                    className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
-                      effectiveCourseKind === "Certification"
-                        ? "bg-white text-red-600 shadow-sm"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    Certifications{certCount > 0 ? ` (${certCount})` : ""}
-                  </button>
+                  {([
+                    { kind: "Degree", label: "Degree", full: "Degree", count: degreeCount },
+                    { kind: "Certification", label: "Certificate", full: "Certifications", count: certCount },
+                  ] as const).map((t) => {
+                    const active = effectiveCourseKind === t.kind;
+                    return (
+                      <button
+                        key={t.kind}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setCourseKind(t.kind)}
+                        className={`relative flex h-full min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-1 text-[11px] font-semibold transition sm:flex-none sm:px-3 sm:text-xs ${
+                          active ? "bg-white text-red-600 shadow-sm" : "text-gray-600 hover:text-gray-900"
+                        }`}
+                      >
+                        <span className="truncate sm:hidden">{t.label}</span>
+                        <span className="hidden sm:inline">
+                          {t.full}
+                          {t.count > 0 ? ` (${t.count})` : ""}
+                        </span>
+                        {/* Phones: the count rides as a small badge so the label fits half the row */}
+                        {t.count > 0 && (
+                          <span
+                            className={`ml-1 flex h-4 min-w-[1rem] flex-shrink-0 items-center justify-center rounded-full px-1 text-[9px] font-bold sm:hidden ${
+                              active ? "bg-red-600 text-white" : "bg-gray-200 text-gray-600"
+                            }`}
+                          >
+                            {t.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Sort by */}
-                <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 text-[11px] sm:flex-none sm:text-sm">
+                {/* Sort by — full dropdown from sm; phones use the icon in the row below */}
+                <div className="ml-auto hidden min-w-0 flex-1 items-center justify-end gap-1.5 text-sm sm:flex sm:flex-none">
                   <span className="flex-shrink-0 whitespace-nowrap text-gray-500">Sort by</span>
                   <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
                     <Dropdown
@@ -1759,17 +1946,228 @@ export default function AIDegreeMatcherPage() {
                       value={sortBy}
                       onChange={(v) => setSortBy(v as SortKey)}
                       align="right"
-                      options={[
-                        { value: "match", label: "AI Match Score" },
-                        { value: "rating", label: "Highest Rated" },
-                        { value: "fee", label: "Lowest Fees" },
-                        { value: "popular", label: "Most Popular" },
-                      ]}
+                      options={SORT_OPTIONS.map(({ value, label }) => ({ value, label }))}
                     />
                   </div>
                 </div>
                 </div>
               </div>
+
+              {/* Phones: [Clear all | active chips (scroll sideways)] on the left, "Sort" + icon on the right */}
+              <div className="relative z-10 flex items-center gap-2.5 sm:hidden">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  {activeChips.length > 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleClearAll}
+                        className="inline-flex h-7 flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gray-200 bg-white pl-2 pr-2.5 text-[11px] font-semibold text-gray-700 shadow-sm transition active:scale-95 active:bg-gray-50"
+                      >
+                        <RotateCcw className="h-3 w-3 text-red-500" strokeWidth={2.5} />
+                        Clear all
+                      </button>
+                      <span aria-hidden className="h-5 w-px flex-shrink-0 bg-gray-200" />
+                      <div className="-my-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1 pr-5 [-webkit-mask-image:linear-gradient(to_right,#000_82%,transparent)] [mask-image:linear-gradient(to_right,#000_82%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <AnimatePresence initial={false} mode="popLayout">
+                          {activeChips.map((chip) => (
+                            <motion.button
+                              layout
+                              key={chip.key}
+                              type="button"
+                              onClick={chip.onRemove}
+                              aria-label={`Remove filter: ${chip.label}`}
+                              initial={{ opacity: 0, scale: 0.9 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.9 }}
+                              transition={{ duration: 0.15, layout: LAYOUT_SPRING }}
+                              className="inline-flex h-7 flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 pl-2.5 pr-1.5 text-[11px] font-semibold text-red-700 transition-colors active:bg-red-100"
+                            >
+                              {chip.label}
+                              <X className="h-3 w-3" strokeWidth={2.5} />
+                            </motion.button>
+                          ))}
+                        </AnimatePresence>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="flex min-w-0 items-center gap-1.5 text-[11px] text-gray-500">
+                      <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-red-500" />
+                      <span className="truncate">No filters applied — showing all matches</span>
+                    </p>
+                  )}
+                </div>
+
+                <div ref={sortMenuRef} className="relative flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSortMenuOpen((v) => !v)}
+                    aria-label={`Sort results (currently ${sortLabel})`}
+                    aria-haspopup="menu"
+                    aria-expanded={sortMenuOpen}
+                    className="group flex items-center gap-2 border-l border-gray-200 pl-2.5 active:opacity-80"
+                  >
+                    <span className="flex flex-col items-end leading-tight">
+                      <span className={`text-xs font-bold transition-colors ${sortMenuOpen ? "text-red-600" : "text-gray-800"}`}>
+                        Sort
+                      </span>
+                    </span>
+                    <span
+                    className={`relative flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm transition-[box-shadow,border-color,background-color] duration-300 group-active:scale-95 ${
+                      sortMenuOpen
+                        ? "border-transparent bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-[0_6px_16px_-6px_rgba(220,38,38,0.7)]"
+                        : "border-red-100 bg-gradient-to-br from-white via-white to-red-50 text-red-600 shadow-[0_4px_12px_-8px_rgba(220,38,38,0.6)]"
+                    }`}
+                  >
+                    <motion.span
+                      animate={{ rotate: sortMenuOpen ? 180 : 0 }}
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex"
+                    >
+                      <ArrowDownWideNarrow className="h-[18px] w-[18px]" strokeWidth={2.25} />
+                    </motion.span>
+                    <AnimatePresence>
+                      {sortBy !== "match" && (
+                        <motion.span
+                          key="sort-dot"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          exit={{ scale: 0 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 26 }}
+                          className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 ring-2 ring-white"
+                        />
+                      )}
+                    </AnimatePresence>
+                    </span>
+                  </button>
+
+                  <AnimatePresence>
+                    {sortMenuOpen && (
+                      <motion.div
+                        role="menu"
+                        aria-label="Sort by"
+                        initial={{ opacity: 0, y: -8, scale: 0.94 }}
+                        animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }}
+                        exit={{ opacity: 0, y: -6, scale: 0.96, transition: { duration: 0.16, ease: "easeIn" } }}
+                        style={{ transformOrigin: "top right" }}
+                        className="absolute right-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-2xl border border-gray-100 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.28)]"
+                      >
+                        <p className="px-2.5 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                          Sort by
+                        </p>
+                        {SORT_OPTIONS.map((o, i) => {
+                          const active = o.value === sortBy;
+                          const Icon = o.icon;
+                          return (
+                            <motion.button
+                              initial={{ opacity: 0, x: 8 }}
+                              animate={{ opacity: 1, x: 0, transition: { delay: 0.04 + i * 0.04, duration: 0.22, ease: EASE_OUT } }}
+                              key={o.value}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={active}
+                              onClick={() => {
+                                setSortBy(o.value);
+                                setSortMenuOpen(false);
+                              }}
+                              className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                                active ? "bg-red-50 font-semibold text-red-600" : "text-gray-700 active:bg-gray-50"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl transition-colors ${
+                                  active
+                                    ? "bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-[0_4px_10px_-4px_rgba(220,38,38,0.7)]"
+                                    : "bg-gradient-to-br from-gray-50 to-gray-100 text-gray-500 ring-1 ring-inset ring-gray-200/70"
+                                }`}
+                              >
+                                <Icon className="h-4 w-4" strokeWidth={2.25} />
+                              </span>
+                              <span className="flex-1">{o.label}</span>
+                              {active && (
+                                <motion.span
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                                  className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-red-600 text-white"
+                                >
+                                  <Check className="h-3 w-3" strokeWidth={3} />
+                                </motion.span>
+                              )}
+                            </motion.button>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+                </motion.div>
+
+                {/* Floating button the bar tucks into while scrolling (below lg) — tap to bring it back */}
+                <AnimatePresence>
+                  {controlsTucked && (
+                    <motion.button
+                      key="controls-fab"
+                      type="button"
+                      onClick={showControls}
+                      aria-label="Show search, filters and sorting"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1, transition: { duration: 0.2, delay: 0.26 } }}
+                      exit={{ opacity: 0, transition: { duration: 0.14, ease: "easeIn" } }}
+                      whileTap={{ scale: 0.95 }}
+                      style={{ transformOrigin: "calc(100% - 22px) 50%" }}
+                      className="pointer-events-auto absolute right-4 top-3 flex h-11 items-center sm:right-2 lg:hidden"
+                    >
+                      {/* Label pill — slides out from behind the round button so it's clear what it does */}
+                      <motion.span
+                        initial={{ opacity: 0, x: 28, scaleX: 0.6 }}
+                        animate={{ opacity: 1, x: 0, scaleX: 1 }}
+                        transition={{ duration: 0.45, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ transformOrigin: "right center" }}
+                        className="-mr-6 flex h-9 flex-col justify-center rounded-full border border-red-100 bg-white/95 pl-3.5 pr-8 text-left shadow-[0_8px_20px_-10px_rgba(220,38,38,0.55)] backdrop-blur"
+                      >
+                        <span className="whitespace-nowrap text-[11.5px] font-bold leading-tight text-gray-900">
+                          Filters &amp; Sort
+                        </span>
+                        <span className="whitespace-nowrap text-[10px] font-semibold leading-tight text-red-600">
+                          {sorted.length} {sorted.length === 1 ? "university" : "universities"}
+                        </span>
+                      </motion.span>
+
+                      {/* Round button */}
+                      <motion.span
+                        initial={{ scale: 0.6 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: "spring", stiffness: 360, damping: 20, delay: 0.26 }}
+                        className="matcher-fab relative flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 via-red-600 to-red-700 text-white ring-[3px] ring-white"
+                      >
+                        {/* Glossy highlight on the upper half */}
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-x-1 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/45 to-white/0"
+                        />
+                        <motion.span
+                          initial={{ rotate: -35, scale: 0.7 }}
+                          animate={{ rotate: 0, scale: 1 }}
+                          transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.32 }}
+                          className="relative flex"
+                        >
+                          <SlidersHorizontal className="h-5 w-5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]" strokeWidth={2.4} />
+                        </motion.span>
+                        <Sparkles
+                          aria-hidden
+                          className="absolute bottom-1.5 right-1.5 h-2.5 w-2.5 text-amber-200"
+                          strokeWidth={2.5}
+                        />
+                        {activeFilterCount > 0 && (
+                          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white">
+                            {activeFilterCount}
+                          </span>
+                        )}
+                      </motion.span>
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Animated fee: the gradient slowly flows across the amount (CSS only, no layout change) */}
@@ -1783,12 +2181,17 @@ export default function AIDegreeMatcherPage() {
                   color: transparent;
                   animation: matcher-fee-flow 4s linear infinite;
                 }
-                @media (prefers-reduced-motion: reduce) { .matcher-fee { animation: none; } }
+                @keyframes matcher-fab-glow {
+                  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 10px 22px -8px rgba(220,38,38,0.65), 0 0 0 3px rgba(244,63,94,0.35); }
+                  50% { box-shadow: 0 0 0 3px #fff, 0 12px 26px -8px rgba(220,38,38,0.75), 0 0 0 12px rgba(244,63,94,0); }
+                }
+                .matcher-fab { animation: matcher-fab-glow 2.4s ease-in-out infinite; }
+                @media (prefers-reduced-motion: reduce) { .matcher-fee, .matcher-fab { animation: none; } }
               `}</style>
 
               <AnimatePresence initial={false}>
                 {activeChips.length > 0 && (
-                  <motion.div key="active-chips" {...collapse} className="overflow-hidden">
+                  <motion.div key="active-chips" {...collapse} className="hidden overflow-hidden sm:block">
                     <div className="flex flex-wrap items-center gap-2">
                       <AnimatePresence initial={false} mode="popLayout">
                         {activeChips.map((chip) => (

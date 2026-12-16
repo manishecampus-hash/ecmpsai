@@ -1586,7 +1586,7 @@ export function Navbar() {
                 </div>
               )}
               {uniLandingLogo && (
-                <CroppedLogo logo={uniLandingLogo} priority className="h-10 sm:h-12" />
+                <CroppedLogo logo={uniLandingLogo} priority className="h-14 sm:h-[60px]" />
               )}
             </div>
 

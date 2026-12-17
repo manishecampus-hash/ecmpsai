@@ -355,7 +355,10 @@ export function MbaAdmissionJourney({
   description?: string;
   tone?: "white" | "muted";
   heading?: string;
-  /** false: no "Step 01" / "Final Step" line, so each step's title sits at the top */
+  /**
+   * false: no "Step 01" / "Final Step" line, so each step's title sits at the top.
+   * Phones / tablets never show it: the numbered circle already gives the step.
+   */
   stepLabels?: boolean;
 }) {
   const list = steps.filter((s) => s && s.title);
@@ -415,10 +418,10 @@ export function MbaAdmissionJourney({
                 </div>
 
                 {/* text */}
-                <div className={`${stepLabels ? "pt-1.5" : "pt-3.5"} ${isLast ? "pb-0" : "pb-8"} lg:mt-5 lg:pb-0 lg:pt-0`}>
+                <div className={`pt-3.5 ${isLast ? "pb-0" : "pb-8"} lg:mt-5 lg:pb-0 lg:pt-0`}>
                   {stepLabels && (
                   <p
-                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${
+                    className={`hidden items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider lg:inline-flex ${
                       isLast ? "text-emerald-600" : "text-red-600"
                     }`}
                   >
@@ -426,7 +429,7 @@ export function MbaAdmissionJourney({
                     {isLast ? "Final Step" : `Step ${num}`}
                   </p>
                   )}
-                  <h3 className={`${stepLabels ? "mt-1" : ""} text-[15.5px] font-bold leading-snug text-slate-900 sm:text-base`}>{title}</h3>
+                  <h3 className={`${stepLabels ? "lg:mt-1" : ""} text-[15.5px] font-bold leading-snug text-slate-900 sm:text-base`}>{title}</h3>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600 sm:text-sm">{step.description}</p>
                 </div>
               </LpReveal>

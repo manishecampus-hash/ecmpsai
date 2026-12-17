@@ -87,8 +87,8 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   const mba = isMba ? mbaCourse || null : null;
   // GLA University Online page: inline hero form + static programmes, numbers and fee sections
   const isGla = !isDba && !isMba && /gla/i.test(data.slug || data.name || "");
-  // Single-university pages (CU Online, VGU Online): inline hero form, UG & PG programmes, rankings,
-  // fees, eligibility, admission and Why eCampus — data in cu- / vgu-online-data.ts. Default (red) theme.
+  // Single-university pages: inline hero form, UG & PG programmes, rankings, fees, eligibility,
+  // admission and Why eCampus. Their static data is kept in university-specific data modules.
   const uni = !isDba && !isMba && !isGla ? getUniLp(data.slug) ?? getUniLp(data.name) : null;
   // DBA / MBA pages: the form dropdowns list the programme's specialisations instead of all courses
   // Any other landing page (e.g. one added from the admin panel) gets the list matching its slug / name
@@ -299,9 +299,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
     <ApplyFormStyleProvider
       value={isDba || isMba || isGla || uni ? "lp" : "default"}
       courses={formCourses}
-      // GLA / CU / VGU: the list holds whole programmes, not specialisations
+      // University LPs: the list holds whole programmes, not specialisations
       coursePlaceholder={isGla || uni ? "Select Course" : undefined}
-      // GLA / CU / VGU landing pages send their own CRM source; every other page keeps the default
+      // LPs with a configured source send it; other pages keep the default.
       leadSource={getLpLeadSource(data.slug)}
     >
       <ThemeScope gla={isGla} polish={isGla || !!uni}>
@@ -327,9 +327,9 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           formCourses={formCourses}
           aside={isMba || isDba || isGla || uni ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla || !!uni} /> : undefined}
           compact={isDba || isMba || isGla || !!uni}
-          // GLA / CU / VGU: tighter space between the navbar and the heading
+          // University LPs: tighter space between the navbar and the heading
           badgeTight={isGla || !!uni}
-          // GLA / CU / VGU: no "Accelerate Your Career" pill — the university logo / banner is in the navbar
+          // University LPs: the university logo is already in the navbar
           hideTag={isGla || !!uni}
         />
       )}

@@ -21,6 +21,26 @@ const LP_FAVICONS: Record<string, LpFavicon> = {
     shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/gla-favicon.png",
     apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/gla-favicon.png",
   },
+  "smu-online": {
+    icon: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/muj-favicon.png",
+    shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/muj-favicon.png",
+    apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/muj-favicon.png",
+  },
+  "muj-online": {
+    icon: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/muj-favicon.png",
+    shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/muj-favicon.png",
+    apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/muj-favicon.png",
+  },
+  "dypatil-online": {
+    icon: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/dypatil-favicon.png",
+    shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/dypatil-favicon.png",
+    apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/dypatil-favicon.png",
+  },
+  "shoolini-online": {
+    icon: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
+    shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
+    apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
+  },
 };
 
 /** Return the university favicon for an LP path or slug, if one is configured. */

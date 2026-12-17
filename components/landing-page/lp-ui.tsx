@@ -134,8 +134,11 @@ export function LogoMarquee({
   compact = false,
   uniform = false,
 }: {
-  /** `scale` (optional, per logo): enlarges a logo whose file has wide transparent margins */
-  logos: { logo: string; name?: string; scale?: number }[];
+  /**
+   * `scale` (optional, per logo): enlarges a logo whose file has wide transparent margins.
+   * `stat`: shown as large text in place of the artwork for a badge that has no logo file (e.g. "801+").
+   */
+  logos: { logo?: string; name?: string; scale?: number; stat?: string }[];
   speed?: number;
   size?: "sm" | "md";
   /** Show each logo's name underneath it (taller tiles) */
@@ -175,7 +178,9 @@ export function LogoMarquee({
                 key={`${copy}-${i}`}
                 className={`flex shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-white px-4 transition-colors hover:border-red-200 ${tile}`}
               >
-                {uniform ? (
+                {!p.logo ? (
+                  <span className="flex h-11 items-center text-[26px] font-black leading-none tracking-tight text-red-600 sm:h-12">{p.stat}</span>
+                ) : uniform ? (
                   <span className="relative block h-11 w-28 sm:h-12 sm:w-32">
                     <Image
                       src={p.logo}

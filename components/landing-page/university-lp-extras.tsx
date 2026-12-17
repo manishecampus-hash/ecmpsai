@@ -6,10 +6,11 @@ import { ArrowRight, ChevronDown, GraduationCap, Info, Sparkles } from "lucide-r
 import { ApplyNowButton } from "@/components/form/apply-now-modal";
 import { LogoMarquee, LpHeading, LpReveal, LpSection } from "./lp-ui";
 import type { UniLevel, UniLpConfig, UniProgram } from "./university-lp-types";
+import { isUniVariant, UniVariantPrograms } from "./university-lp-variants";
 
-// Sections for the single-university landing pages (/lp/cu-online, /lp/vgu-online):
-// UG & PG programmes, rankings & accreditations and eligibility. Same look as the GLA page's
-// programme and rankings sections, in the default landing-page theme. Data: cu- / vgu-online-data.ts.
+// Sections for the single-university landing pages: UG & PG programmes, rankings & accreditations
+// and eligibility. CU / VGU use the GLA-style programme cards below; SMU, MUJ, D. Y. Patil and Shoolini
+// get university-styled programme carousels (university-lp-variants.tsx). Rankings: one shared logo strip.
 
 const inr = new Intl.NumberFormat("en-IN");
 
@@ -70,6 +71,17 @@ function ProgramCard({ p, index, universityName }: { p: UniProgram; index: numbe
           </div>
         )}
 
+        {p.highlights && p.highlights.length > 0 && (
+          <div className="flex min-h-[54px] flex-wrap content-start gap-1.5 px-4 pt-3.5" aria-label="Programme highlights">
+            {p.highlights.slice(0, 3).map((highlight) => (
+              <span key={highlight} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium leading-tight text-slate-600">
+                {highlight}
+              </span>
+            ))}
+            {p.highlights.length > 3 && <span className="px-1 py-1 text-[11px] font-semibold text-slate-500">+{p.highlights.length - 3}</span>}
+          </div>
+        )}
+
         <div className="mt-auto flex items-center justify-between gap-3 px-4 py-3.5">
           <dl className="flex items-center gap-4 text-left">
             <div>
@@ -94,7 +106,12 @@ function ProgramCard({ p, index, universityName }: { p: UniProgram; index: numbe
   );
 }
 
+/** SMU / MUJ / D. Y. Patil / Shoolini: programme carousels styled after each university's own site */
 export function UniPrograms({ uni }: { uni: UniLpConfig }) {
+  return isUniVariant(uni.key) ? <UniVariantPrograms uni={uni} variant={uni.key} /> : <DefaultUniPrograms uni={uni} />;
+}
+
+function DefaultUniPrograms({ uni }: { uni: UniLpConfig }) {
   const [level, setLevel] = useState<UniLevel>("pg");
   // First 3 cards per tab; the rest open with "View more"
   const [expanded, setExpanded] = useState(false);
@@ -216,7 +233,8 @@ const MORE_CSS = `
 /* ───────────────────────── Rankings & accreditations ───────────────────────── */
 
 export function UniRankings({ uni }: { uni: UniLpConfig }) {
-  const logos = uni.accreditations;
+  // Same strip on every university page; a badge without artwork shows its `stat` instead
+  const logos = uni.accreditations.filter((a) => a.logo || a.stat);
   return (
     <LpSection tone="muted">
       <LpHeading heading="Rankings & *Accreditations*" description={uni.rankingsDescription} descriptionClassName="text-[clamp(13px,3.2vw,15px)]" />
@@ -233,7 +251,7 @@ export function UniRankings({ uni }: { uni: UniLpConfig }) {
 
 export function UniEligibility({ uni }: { uni: UniLpConfig }) {
   if (uni.eligibility.length === 0) return null;
-  const two = uni.eligibility.length <= 2;
+  const two = uni.eligibility.length <= 2 || uni.eligibility.length === 4;
   return (
     <LpSection tone="muted">
       <LpHeading
@@ -241,7 +259,7 @@ export function UniEligibility({ uni }: { uni: UniLpConfig }) {
         description="Check the minimum qualification for your programme before you apply."
         descriptionClassName="text-[clamp(13px,3.2vw,15px)]"
       />
-      <div className={`mx-auto grid gap-3 sm:gap-4 ${two ? "max-w-4xl sm:grid-cols-2" : "max-w-6xl sm:grid-cols-2 lg:grid-cols-3"}`}>
+      <div className={`mx-auto grid gap-3 sm:gap-4 ${two ? `${uni.eligibility.length === 4 ? "max-w-5xl" : "max-w-4xl"} sm:grid-cols-2` : "max-w-6xl sm:grid-cols-2 lg:grid-cols-3"}`}>
         {uni.eligibility.map((e, i) => (
           <LpReveal key={e.programme} delay={i * 0.05}>
             <div className="flex h-full gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 transition-colors duration-300 hover:border-red-200 sm:p-5">

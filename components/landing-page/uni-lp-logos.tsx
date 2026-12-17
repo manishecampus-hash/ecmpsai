@@ -10,20 +10,44 @@ export interface CroppableLogo {
 }
 
 export const CU_BADGE_LOGO: CroppableLogo = {
-  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/cu-lp-logo.png",
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/cu-lp.png",
   alt: "Chandigarh University Online",
 };
 
 export const VGU_BADGE_LOGO: CroppableLogo = {
-  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/vgu-lp-logo.png",
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/vgu-lp.png",
   alt: "Vivekananda Global University Online",
 };
 
-/** The university logo for a landing-page path ("/lp/cu-online", "/lp/vgu-online"), if it is one of these pages */
+export const MUJ_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/mju-lp.png",
+  alt: "Manipal University Jaipur Online",
+};
+
+export const SMU_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/smu-lp.png",
+  alt: "Sikkim Manipal University Online",
+};
+
+export const DYPATIL_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/dypatil-lp.png",
+  alt: "D. Y. Patil Online",
+};
+
+export const SHOOLINI_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolini-lp.png",
+  alt: "Shoolini University Online",
+};
+
+/** The university logo for a single-university LP, if the path is configured here. */
 export function uniLogoForPath(pathname?: string | null): CroppableLogo | null {
   const slug = (pathname ?? "").toLowerCase().match(/^\/lp\/([^/?#]+)/)?.[1] ?? "";
   if (slug === "cu-online") return CU_BADGE_LOGO;
   if (slug === "vgu-online") return VGU_BADGE_LOGO;
+  if (slug === "smu-online") return SMU_BADGE_LOGO;
+  if (slug === "muj-online") return MUJ_BADGE_LOGO;
+  if (slug === "dypatil-online") return DYPATIL_BADGE_LOGO;
+  if (slug === "shoolini-online") return SHOOLINI_BADGE_LOGO;
   return null;
 }
 

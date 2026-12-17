@@ -20,6 +20,10 @@ import { DBA_UNIVERSITIES } from "@/data/dba-universities";
 import { AnimatedCounter } from "./animated-counter";
 import { MBA_SPECIALISATIONS } from "./landing-page-mba-extras";
 import { LpHeading, LpReveal, LpSection } from "./lp-ui";
+import { SMU_LP } from "./smu-online-data";
+import { MUJ_LP } from "./muj-online-data";
+import { DYPATIL_LP } from "./dypatil-online-data";
+import { SHOOLINI_LP } from "./shoolini-online-data";
 
 // "Why eCampus" — same layout on the MBA and DBA landing pages, programme-specific copy.
 // Neutral (white / slate) surface; colour comes from soft per-card accents, red is used only for the main CTA.
@@ -52,7 +56,36 @@ interface WhyEcampusCopy {
   cta: string;
 }
 
-const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
+type ProgramKey = "dba" | "mba" | "gla" | "cu" | "vgu" | "smu" | "muj" | "dypatil" | "shoolini";
+
+function singleUniversityCopy(name: string, count: number): WhyEcampusCopy {
+  return {
+    eyebrow: "The eCampus Edu Advantage",
+    oneLineText: true,
+    heading: `Why Choose ${name} with *eCampus Edu*?`,
+    mobileHeading: "Why Choose *eCampus Edu*?",
+    description: `Compare, choose and apply to the right ${name} online programme, with expert help at every step.`,
+    stats: [
+      { end: count, label: "Online UG & PG programmes" },
+      { end: 0, prefix: "₹", label: "Counselling fee" },
+      { end: 100, suffix: "%", label: "Online, study from anywhere" },
+      { end: 1, suffix: ":1", label: "Personal application support" },
+    ],
+    benefits: [
+      { icon: Scale, accent: "blue", title: "Compare Programmes Side by Side", text: "Review courses, fees and eligibility in one place." },
+      { icon: Headphones, accent: "emerald", title: "Free Expert Counselling", text: "Get help choosing a programme that fits your goals." },
+      { icon: FileCheck2, accent: "amber", title: "Guided Admission", text: "Get support with documents and application steps." },
+      { icon: CalendarCheck2, accent: "violet", title: "Flexible Payment Guidance", text: "Understand the available fee and instalment options." },
+      { icon: BriefcaseBusiness, accent: "sky", title: "Career Support", text: "Learn about career guidance and university support." },
+      { icon: GraduationCap, accent: "rose", title: "Support Through Enrolment", text: "Get help from programme selection through admission." },
+    ],
+    ctaTitle: `Not sure which ${name} programme is right for you?`,
+    ctaPoints: ["Free programme guidance", "Eligibility check", "No obligation"],
+    cta: "Talk to a Programme Expert",
+  };
+}
+
+const COPY: Partial<Record<ProgramKey, WhyEcampusCopy>> = {
   dba: {
     heading: "Why Pursue Your DBA with *eCampus*?",
     description: "More than an admission desk. We stay with you from choosing a university to the day you become 'Dr.'",
@@ -167,6 +200,10 @@ const COPY: Record<"dba" | "mba" | "gla" | "cu" | "vgu", WhyEcampusCopy> = {
     ctaPoints: ["Free career counselling", "Eligibility check"],
     cta: "Talk to a VGU Expert",
   },
+  smu: singleUniversityCopy(SMU_LP.shortName, SMU_LP.programs.length),
+  muj: singleUniversityCopy(MUJ_LP.shortName, MUJ_LP.programs.length),
+  dypatil: singleUniversityCopy(DYPATIL_LP.shortName, DYPATIL_LP.programs.length),
+  shoolini: singleUniversityCopy(SHOOLINI_LP.shortName, SHOOLINI_LP.programs.length),
 };
 
 const WHY_CSS = `
@@ -177,8 +214,8 @@ const WHY_CSS = `
   @media (prefers-reduced-motion: reduce) { .lp-why-card:hover .lp-why-icon, .lp-why-cta-sheen { animation: none; } }
 `;
 
-export function LpWhyEcampus({ program }: { program: "dba" | "mba" | "gla" | "cu" | "vgu" }) {
-  const c = COPY[program];
+export function LpWhyEcampus({ program }: { program: ProgramKey }) {
+  const c = COPY[program] ?? COPY.mba!;
 
   return (
     <LpSection className="overflow-hidden">

@@ -1,5 +1,6 @@
 import type { MbaFeePlan } from "./lp-mba-fee-data";
 import type { LpAboutData } from "./lp-about";
+import type { CroppableLogo } from "./uni-lp-logos";
 
 // Types and helpers for the single-university landing pages (/lp/cu-online, /lp/vgu-online).
 // Kept apart from university-lp-data.ts (the lookup) so the per-university data files can import them.
@@ -23,6 +24,29 @@ export interface UniProgram {
   imageHasTitle?: boolean;
   /** Small ribbon on the card, e.g. "Most Popular" */
   tag?: string;
+  /** Official course themes or specialisations shown on the programme card. */
+  highlights?: string[];
+  /** Course thumbnail from the university's own site (wide banner), for the university-styled cards */
+  cardImage?: string;
+  /** Full degree name when it isn't `${degreeOf} ${title}`, e.g. "Master of Business Administration" */
+  degreeName?: string;
+  /** One-line course description, as on the university's site */
+  blurb?: string;
+  /** Short label chip from the university's site, e.g. "In-demand" */
+  cardChip?: string;
+}
+
+/** A ranking / accreditation badge */
+export interface UniAccreditation {
+  name: string;
+  /** Badge artwork; badges without one show their `stat` alone */
+  logo?: string;
+  /** Enlarges a logo whose file has wide transparent margins */
+  scale?: number;
+  /** A short second line (ranking year, scope…) */
+  detail?: string;
+  /** The headline value, e.g. "A+", "#58": shown in the logo strip in place of a missing logo */
+  stat?: string;
 }
 
 /** One row of the university's fee table */
@@ -34,32 +58,27 @@ export interface UniFeeRow {
   label: string;
   total: number;
   perSemester: number;
+  /** Yearly amount when the university publishes one (otherwise total ÷ years) */
+  perYear?: number;
 }
 
 export interface UniLpConfig {
-  key: "cu" | "vgu";
+  key: "cu" | "vgu" | "smu" | "muj" | "dypatil" | "shoolini";
   /** e.g. "CU Online" */
   shortName: string;
   /** e.g. "Chandigarh University Online" — used in image alt text */
   fullName: string;
   location: string;
-  /**
-   * University logo for the hero "Accelerate Your Career" pill (same as GLA's).
-   * `crop` is the visible artwork, in % of the image, so the pill shows the logo without its empty margins.
-   */
-  badgeLogo?: {
-    src: string;
-    alt: string;
-    width: number;
-    height: number;
-    crop?: { left: number; top: number; width: number; height: number };
-  };
+  /** University logo (same files as the navbar logo) */
+  badgeLogo?: CroppableLogo;
   /** "About <University> Online" section, laid out as on the university's eCampus microsite */
   about: LpAboutData;
   programs: UniProgram[];
+  /** Weekly study time shown on the programme cards, as on the university's site (e.g. "15-20 Hours/Week") */
+  studyHours?: string;
   programsHeading: string;
   programsDescription: string;
-  accreditations: { name: string; logo: string; scale?: number }[];
+  accreditations: UniAccreditation[];
   rankingsDescription: string;
   rankingsFootnote: string;
   feePlans: MbaFeePlan[];
@@ -109,7 +128,7 @@ export function toFeePlans(rows: UniFeeRow[], location: string, source: string):
       tabNote: duration,
       duration,
       oneTime: { price: r.total, note: `Complete ${years}-year programme`, ...total },
-      annual: { price: Math.round(r.total / years), per: "/year", note: `${years} years · 2 semesters each`, ...total },
+      annual: { price: r.perYear ?? Math.round(r.total / years), per: "/year", note: `${years} years · 2 semesters each`, ...total },
       semester: { price: r.perSemester, per: "/semester", note: `${semesters} semesters in total`, ...total },
       emi: "EMI option available",
       source,

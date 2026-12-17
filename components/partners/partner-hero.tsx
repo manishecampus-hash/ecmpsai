@@ -69,6 +69,7 @@ interface FormState {
   fullName: string;
   phone: string;
   email: string;
+  pincode: string;
   state: string;
   city: string;
   partnerType: string;
@@ -80,12 +81,31 @@ const INITIAL_FORM: FormState = {
   fullName: "",
   phone: "",
   email: "",
+  pincode: "",
   state: "",
   city: "",
   partnerType: "",
   workingModel: "Lead Only Model",
   organization: "",
 };
+
+function matchIndianState(rawState: string): string {
+  const norm = rawState.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+  if (!norm) return "";
+  if (norm.includes("delhi")) {
+    return indianStates.find((s) => s.toLowerCase().includes("delhi")) || "Delhi";
+  }
+  const exact = indianStates.find(
+    (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "") === norm
+  );
+  if (exact) return exact;
+  return (
+    indianStates.find((s) => {
+      const sn = s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+      return sn.includes(norm) || norm.includes(sn);
+    }) || ""
+  );
+}
 
 const VALUE_PROPS = [
   { icon: Wallet, title: "Zero Investment" },
@@ -384,6 +404,88 @@ export function PartnerHero() {
   const [submittedName, setSubmittedName] = useState<string | null>(null);
   /* The form starts short (name, mobile, email); the rest opens on the arrow or once typing starts */
   const [expanded, setExpanded] = useState(false);
+  const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [pincodeHint, setPincodeHint] = useState<string | null>(null);
+
+  useEffect(() => {
+    const code = form.pincode.trim();
+    if (!/^\d{6}$/.test(code)) {
+      setPincodeLoading(false);
+      setPincodeHint(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setPincodeLoading(true);
+    setPincodeHint(null);
+
+    const apiUrl =
+      process.env.NEXT_PUBLIC_ECAMPUS_FRONTEND_API_URL || "http://localhost:5000";
+
+    const lookupFromZippopotam = async () => {
+      const res = await fetch(`https://api.zippopotam.us/in/${code}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const place = Array.isArray(data?.places) ? data.places[0] : null;
+      if (!place) return null;
+      return {
+        success: true,
+        state: String(place.state || "").trim(),
+        city: String(place["place name"] || "").trim(),
+      };
+    };
+
+    (async () => {
+      let data: { success?: boolean; state?: string; city?: string } | null = null;
+      try {
+        const res = await fetch(`${apiUrl}/partners/pincode/${code}`, {
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          data = await res.json();
+        }
+      } catch (err: any) {
+        if (err?.name === "AbortError") throw err;
+      }
+
+      if (!data?.success) {
+        data = await lookupFromZippopotam();
+      }
+
+      if (controller.signal.aborted) return;
+      if (data?.success && (data.state || data.city)) {
+        const matchedState = data.state ? matchIndianState(data.state) : "";
+        const resolvedCity = data.city || "";
+        setForm((prev) => ({
+          ...prev,
+          state: matchedState || prev.state,
+          city: resolvedCity || prev.city,
+        }));
+        setErrors((prev) => ({
+          ...prev,
+          ...(matchedState ? { state: undefined } : {}),
+          ...(resolvedCity ? { city: undefined } : {}),
+        }));
+        setExpanded(true);
+      } else {
+        setPincodeHint("Pin code not found — please select state & city");
+        setExpanded(true);
+      }
+    })()
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          setPincodeHint("Could not fetch pin code — select state & city manually");
+          setExpanded(true);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPincodeLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [form.pincode]);
 
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -439,6 +541,7 @@ export function PartnerHero() {
           fullName: form.fullName.trim(),
           phone: form.phone.trim(),
           email: form.email.trim(),
+          pincode: form.pincode.trim(),
           state: form.state,
           city: form.city.trim(),
           partnerType: form.partnerType,
@@ -722,19 +825,49 @@ export function PartnerHero() {
                         </div>
                       </div>
 
-                      <div>
-                        <FieldLabel>Email Address *</FieldLabel>
-                        <div className={`${fieldBox} ${borderFor(!!errors.email)}`}>
-                          <Mail className={fieldIcon} />
-                          <input
-                            type="email"
-                            value={form.email}
-                            onChange={(e) => setField("email", e.target.value)}
-                            placeholder="you@example.com"
-                            className={fieldInput}
-                          />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <FieldLabel>Email Address *</FieldLabel>
+                          <div className={`${fieldBox} ${borderFor(!!errors.email)}`}>
+                            <Mail className={fieldIcon} />
+                            <input
+                              type="email"
+                              value={form.email}
+                              onChange={(e) => setField("email", e.target.value)}
+                              placeholder="you@example.com"
+                              className={fieldInput}
+                            />
+                          </div>
+                          <FieldError message={errors.email} />
                         </div>
-                        <FieldError message={errors.email} />
+
+                        <div>
+                          <FieldLabel>Pin Code</FieldLabel>
+                          <div className={`${fieldBox} ${borderFor(false)}`}>
+                            <MapPin className={fieldIcon} />
+                            <input
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={6}
+                              value={form.pincode}
+                              onChange={(e) => {
+                                const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                                setForm((prev) => ({ ...prev, pincode: digits }));
+                                if (submitError) setSubmitError(null);
+                              }}
+                              placeholder="6-digit pin code"
+                              className={fieldInput}
+                            />
+                            {pincodeLoading && (
+                              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-red-600" />
+                            )}
+                          </div>
+                          {pincodeHint && (
+                            <p className="mt-1 text-[11px] font-medium text-amber-600">
+                              {pincodeHint}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
                       {/* Toggle for the remaining details: a slim divider with a pill */}

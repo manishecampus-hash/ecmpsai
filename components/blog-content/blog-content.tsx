@@ -16,6 +16,15 @@ function inlineFormat(text: string) {
     );
 }
 
+// CMS (HTML) blogs ship bare <table> tags. Wrap each one in a horizontal scroll
+// container so a wide table scrolls on its own instead of stretching the page.
+function wrapTables(html: string) {
+  return html.replace(
+    /<table\b[\s\S]*?<\/table>/gi,
+    (table) => `<div class="table-scroll">${table}</div>`,
+  );
+}
+
 function renderParagraph(
   block: Extract<ContentBlock, { type: "paragraph" }>,
   key: number,
@@ -159,7 +168,7 @@ export function BlogContent({ blog }: { blog: Blog }) {
   return (
     <article className="upgrad-content">
       {isHtml ? (
-        <div dangerouslySetInnerHTML={{ __html: sanitizeAutoLinks(blog.content as unknown as string) }} />
+        <div dangerouslySetInnerHTML={{ __html: wrapTables(sanitizeAutoLinks(blog.content as unknown as string)) }} />
       ) : (
         (blog.content as ContentBlock[]).map((block, i) => renderBlock(block, i))
       )}
@@ -168,7 +177,22 @@ export function BlogContent({ blog }: { blog: Blog }) {
         .upgrad-content {
           width: 100%;
           max-width: 900px;
+          min-width: 0;
           color: #111827;
+        }
+
+        /* Wide tables scroll sideways inside this box; the page itself never overflows */
+        .upgrad-content .table-scroll {
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior-x: contain;
+          margin: 20px 0 28px;
+        }
+
+        .upgrad-content .table-scroll > table {
+          margin: 0;
         }
 
         .upgrad-content p,

@@ -487,8 +487,11 @@ export function CarouselBanner({ banners }: { banners?: any[] }) {
     if (banners && banners.length > 0) {
       return banners.map((b: any, idx: number) => ({
         id: b.id || `banner-${idx}`,
-        desktop: b.image || b.desktop,
-        mobile: b.mobileImage || b.image || b.mobile || b.desktop,
+        mediaType: b.mediaType === "video" ? "video" : "image",
+        video: b.video || "",
+        mobileVideo: b.mobileVideo || b.video || "",
+        desktop: b.image || b.desktop || "",
+        mobile: b.mobileImage || b.image || b.mobile || b.desktop || "",
         altText: b.altText || b.title || `eCampus Banner ${idx + 1}`,
         slug: b.isClickable ? (b.redirectUrl || "") : "",
         redirectType: b.redirectType || "relative",
@@ -899,31 +902,71 @@ export function CarouselBanner({ banners }: { banners?: any[] }) {
             {slidesData.map((s, i) => {
               const isExternal = s.redirectType === "external" || (s.slug && s.slug.startsWith("http"));
               const slideAlt = s.altText || s.title || `Desktop Banner ${s.id}`;
-              const imageContent = (
+              const isVideoSlide = s.mediaType === "video" && Boolean(s.video);
+              const slideMediaContent = isVideoSlide ? (
                 <>
                   <div className="img-mobile relative w-full h-full">
-                    <Image
-                      src={s.mobile}
-                      alt={s.altText || s.title || `Mobile Banner ${s.id}`}
-                      fill
-                      priority={i === 0}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      sizes="100vw"
+                    <video
+                      src={s.mobileVideo || s.video}
+                      poster={s.mobile || s.desktop || undefined}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload={i === 0 ? "auto" : "metadata"}
                       className="banner-img"
-                      draggable={false}
+                      aria-label={s.altText || s.title || `Mobile Video Banner ${s.id}`}
                     />
                   </div>
                   <div className="img-desktop relative w-full h-full">
-                    <Image
-                      src={s.desktop}
-                      alt={slideAlt}
-                      fill
-                      priority={i === 0}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      sizes="100vw"
+                    <video
+                      src={s.video}
+                      poster={s.desktop || undefined}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload={i === 0 ? "auto" : "metadata"}
                       className="banner-img"
-                      draggable={false}
+                      aria-label={slideAlt}
                     />
+                  </div>
+                  {s.isDynamic && (
+                    <div className="cb-overlay">
+                      <span className="cb-category">{s.category}</span>
+                      <h3 className="cb-title">{s.title}</h3>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="img-mobile relative w-full h-full">
+                    {s.mobile && (
+                      <Image
+                        src={s.mobile}
+                        alt={s.altText || s.title || `Mobile Banner ${s.id}`}
+                        fill
+                        priority={i === 0}
+                        loading={i === 0 ? "eager" : "lazy"}
+                        sizes="100vw"
+                        className="banner-img"
+                        draggable={false}
+                      />
+                    )}
+                  </div>
+                  <div className="img-desktop relative w-full h-full">
+                    {s.desktop && (
+                      <Image
+                        src={s.desktop}
+                        alt={slideAlt}
+                        fill
+                        priority={i === 0}
+                        loading={i === 0 ? "eager" : "lazy"}
+                        sizes="100vw"
+                        className="banner-img"
+                        draggable={false}
+                      />
+                    )}
                   </div>
                   {s.isDynamic && (
                     <div className="cb-overlay">
@@ -949,7 +992,7 @@ export function CarouselBanner({ banners }: { banners?: any[] }) {
                           position: "relative",
                         }}
                       >
-                        {imageContent}
+                        {slideMediaContent}
                       </a>
                     ) : (
                       <Link
@@ -961,12 +1004,12 @@ export function CarouselBanner({ banners }: { banners?: any[] }) {
                           position: "relative",
                         }}
                       >
-                        {imageContent}
+                        {slideMediaContent}
                       </Link>
                     )
                   ) : (
                     <div style={{ width: "100%", height: "100%", position: "relative" }}>
-                      {imageContent}
+                      {slideMediaContent}
                     </div>
                   )}
                 </div>

@@ -35,7 +35,7 @@ function isGlaProgramSupported(university?: string, program?: string): boolean {
 export default function ApplyChoiceModal({
   target,
   similar = [],
-  initialChoice = "single",
+  initialChoice,
   onClose,
 }: {
   target: ApplyTarget | null;
@@ -45,7 +45,7 @@ export default function ApplyChoiceModal({
 }) {
   const router = useRouter();
   const agent = useAgent();
-  const [choice, setChoice] = useState<Choice>("single");
+  const [choice, setChoice] = useState<Choice>(initialChoice || "single");
   const [sending, setSending] = useState(false);
   const [studentInfo, setStudentInfo] = useState<any>(null);
   const [dobInput, setDobInput] = useState("");
@@ -57,7 +57,7 @@ export default function ApplyChoiceModal({
   // Fresh state each time it opens for a program
   useEffect(() => {
     if (!target) return;
-    setChoice(initialChoice);
+    setChoice(initialChoice || "single");
     setSending(false);
     setApplyError(null);
 
@@ -349,8 +349,8 @@ function OptionCard({
       aria-checked={selected}
       onClick={onSelect}
       className={`relative flex w-full items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition ${selected
-          ? "border-red-500 bg-red-50/40 shadow-[0_10px_24px_-18px_rgba(220,38,38,0.8)]"
-          : "border-gray-100 bg-white hover:border-gray-200"
+        ? "border-red-500 bg-red-50/40 shadow-[0_10px_24px_-18px_rgba(220,38,38,0.8)]"
+        : "border-gray-100 bg-white hover:border-gray-200"
         }`}
     >
       <span

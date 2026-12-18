@@ -15,6 +15,7 @@ import { TableOfContents } from "@/components/blog-content/TableOfContents";
 import { RelatedPosts } from "@/components/blog-content/RealetedPost";
 import { BlogContent } from "@/components/blog-content/blog-content";
 import { BlogAudioPlayer } from "@/components/blog-content/BlogAudioPlayer";
+import { BlogAISummarize } from "@/components/blog-content/BlogAISummarize";
 import { sanitizeAutoLinks } from "@/lib/utils";
 import { ShareSaveButtons } from "@/components/blog-content/ShareSaveButtons";
 import { Footer } from "@/components/layout/footer";
@@ -329,6 +330,11 @@ export default async function BlogDetailsPage({
               />
             </div>
 
+            {/* Summarize with AI tools (below the audio player) */}
+            <div className="mb-6">
+              <BlogAISummarize slug={slug} />
+            </div>
+
             {/* 3. Blog Lead / Excerpt */}
             {blog.description && !isDbBlog && (
               <p className="blog-lead">{blog.description}</p>
@@ -411,6 +417,11 @@ export default async function BlogDetailsPage({
               description={blog.description}
               readTime={blog.readTime}
             />
+          </div>
+
+          {/* Summarize with AI tools (Mobile, below the audio player) */}
+          <div className="mb-1">
+            <BlogAISummarize slug={slug} />
           </div>
 
           {/* 4. Table of Contents (Collapsible on Mobile) */}

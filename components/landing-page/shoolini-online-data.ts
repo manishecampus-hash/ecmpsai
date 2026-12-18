@@ -88,7 +88,8 @@ export const SHOOLINI_LP: UniLpConfig = {
       "Published scholarships on every programme, plus a Pay After Placement plan for MBA, MCA, BBA and BCA.",
       "One free value add-on with every online degree, such as two years of Career Tigers access.",
     ],
-    image: "https://images.shiksha.com/mediadata/images/articles/1601262991phpSiNowM.jpeg",
+    // Local copy of the campus photo from shooliniuniversity.com (the old shiksha.com link refused hotlinking: 403)
+    image: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolini-campus.webp",
     imageAlt: "Shoolini University campus on the Himachal hillside",
   },
   programs: PROGRAMS,

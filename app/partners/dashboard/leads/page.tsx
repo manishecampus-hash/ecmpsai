@@ -215,7 +215,11 @@ export default function PartnerLeadsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-slate-900">{lead.studentName}</div>
-                        <div className="text-[11px] text-slate-500">DOB: {lead.dob}</div>
+                        {lead.dob ? (
+                          <div className="text-[11px] text-slate-500">DOB: {lead.dob}</div>
+                        ) : lead.state ? (
+                          <div className="text-[11px] text-slate-500">{lead.state}</div>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-mono text-xs text-slate-800">{lead.mobile}</div>

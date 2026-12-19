@@ -262,7 +262,10 @@ export function AddLeadModal({
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {universities.map((uni) => {
-                  const hasIntegration = uni.integrationType === "gla";
+                  const hasIntegration =
+                    uni.integrationType === "gla" ||
+                    uni.integrationType === "smu" ||
+                    uni.integrationType === "muj";
                   return (
                     <button
                       key={uni.id}
@@ -301,7 +304,9 @@ export function AddLeadModal({
                 })}
               </div>
             )
-          ) : selectedUni.integrationType !== "gla" ? (
+          ) : selectedUni.integrationType !== "gla" &&
+            selectedUni.integrationType !== "smu" &&
+            selectedUni.integrationType !== "muj" ? (
             <div className="space-y-4">
               <button
                 type="button"
@@ -338,22 +343,26 @@ export function AddLeadModal({
                   required
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
                 >
-                  <option value="">Select GLA University course</option>
+                  <option value="">Select {selectedUni.shortcode || selectedUni.name} course</option>
                   {selectedUni.courses.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
-                      {c.programCode ? ` (${c.programCode})` : " (API not configured)"}
+                      {selectedUni.integrationType === "gla"
+                        ? c.programCode
+                          ? ` (${c.programCode})`
+                          : " (API not configured)"
+                        : ""}
                     </option>
                   ))}
                 </select>
                 {selectedCourse && !selectedCourse.apiSupported && (
                   <p className="mt-1 text-[11px] font-medium text-amber-700">
-                    Note: Only BBA, MBA, BCA, B.Com, and MCA courses have GLA API program codes enabled.
+                    Note: This course does not have an API program code configured.
                   </p>
                 )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className={`grid gap-3 ${selectedUni.integrationType === "gla" ? "sm:grid-cols-2" : ""}`}>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
                     Student Full Name *
@@ -367,18 +376,20 @@ export function AddLeadModal({
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Date of Birth *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
-                  />
-                </div>
+                {selectedUni.integrationType === "gla" && (
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Date of Birth *
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={dob}
+                      onChange={(e) => setDob(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -445,7 +456,7 @@ export function AddLeadModal({
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting to GLA...
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting to {selectedUni.shortcode || selectedUni.name}...
                     </>
                   ) : (
                     <>

@@ -9,6 +9,10 @@ export const LP_LEAD_SOURCES: Record<string, string> = {
   "gla-online": "GLA ECAMPUS LP",
   "cu-online": "CU ECAMPUS LP",
   "vgu-online": "VGU ECAMPUS LP",
+  "smu-online": "SMU ECAMPUS LP",
+  "muj-online": "MUJ ECAMPUS LP",
+  "shoolini-online": "SU ECAMPUS LP",
+  "dypatil-online": "DYP ECAMPUS LP",
 };
 
 /** The CRM source for a landing page slug, or undefined to keep the default */

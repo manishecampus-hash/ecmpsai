@@ -133,15 +133,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const d = toDetail(university, cleanUniversitySlug(slug));
+  const lmsSeo = university.lmsSeoSettings || {};
   const shortName = d.shortcode || d.name;
-  const url = `${SITE_URL}/lms/${d.slug}`;
-  const title = `${d.name} LMS Login | Official Portal – eCampus`;
-  const description = `Log in to the official ${d.name} LMS${d.lmsHost ? ` (${d.lmsHost})` : ""}. Verified link, login steps, password help & FAQs for ${shortName} students.`;
+  const defaultUrl = `${SITE_URL}/lms/${d.slug}`;
+  const url = (lmsSeo.canonicalUrl && String(lmsSeo.canonicalUrl).trim()) || defaultUrl;
+  const title =
+    (lmsSeo.title && String(lmsSeo.title).trim()) ||
+    `${d.name} LMS Login | Official Portal – eCampus`;
+  const description =
+    (lmsSeo.description && String(lmsSeo.description).trim()) ||
+    `Log in to the official ${d.name} LMS${d.lmsHost ? ` (${d.lmsHost})` : ""}. Verified link, login steps, password help & FAQs for ${shortName} students.`;
+  const customKeywords =
+    lmsSeo.keywords && String(lmsSeo.keywords).trim()
+      ? String(lmsSeo.keywords)
+          .split(",")
+          .map((k: string) => k.trim())
+          .filter(Boolean)
+      : null;
+  const allowIndex = lmsSeo.indexing !== false;
 
   return {
     title,
     description,
-    keywords: [
+    keywords: customKeywords || [
       `${d.name} LMS`,
       `${d.name} LMS login`,
       `${shortName} LMS`,
@@ -151,7 +165,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       `${shortName} online login`,
     ],
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
+    robots: { index: allowIndex, follow: allowIndex },
     openGraph: {
       type: "website",
       url,

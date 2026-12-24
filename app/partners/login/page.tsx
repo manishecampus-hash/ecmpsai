@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getPartnerPath, usePartnerPath } from "@/lib/partner-routes";
@@ -8,13 +8,11 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Eye,
-  EyeOff,
   Handshake,
   KeyRound,
   Loader2,
-  Lock,
-  Mail,
+  Phone,
+  RefreshCw,
 } from "lucide-react";
 
 const FRONTEND_API =
@@ -23,111 +21,87 @@ const FRONTEND_API =
 export default function PartnerLoginPage() {
   const router = useRouter();
   const backHref = usePartnerPath("/");
-  const [mode, setMode] = useState<"login" | "forgot" | "reset">("login");
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-
-  const [resetEmail, setResetEmail] = useState("");
+  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const handleLogin = async (e: FormEvent) => {
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const t = setTimeout(() => setResendCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendCooldown]);
+
+  const sendOtpRequest = async () => {
+    const digits = phone.replace(/\D/g, "").slice(-10);
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      setError("Please enter a valid 10-digit registered mobile number.");
+      return;
+    }
+
+    setError(null);
+    setSuccessMsg(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${FRONTEND_API}/partners/login/send-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: digits }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.message || "Could not send OTP.");
+      }
+      setPhone(digits);
+      setStep("otp");
+      setOtp("");
+      setResendCooldown(30);
+      setSuccessMsg(data?.message || `OTP sent to +91-${digits}`);
+    } catch (err: any) {
+      setError(err?.message || "Failed to send OTP. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendOtp = async (e: FormEvent) => {
+    e.preventDefault();
+    await sendOtpRequest();
+  };
+
+  const handleVerifyOtp = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
-    if (!identifier.trim() || !password) {
-      setError("Enter your email / partner code and password.");
+
+    const cleanOtp = otp.replace(/\D/g, "").slice(0, 6);
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setError("Please enter the 6-digit OTP sent to your mobile.");
       return;
     }
 
     setLoading(true);
     try {
-      const res = await fetch(`${FRONTEND_API}/partners/login`, {
+      const res = await fetch(`${FRONTEND_API}/partners/login/verify-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: identifier.trim(), password }),
+        body: JSON.stringify({ phone, otp: cleanOtp }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.message || "Invalid credentials.");
+        throw new Error(data?.message || "Invalid or expired OTP.");
       }
 
       localStorage.setItem("ecampus_partner_token", data.token);
       localStorage.setItem("ecampus_partner", JSON.stringify(data.partner));
       router.push(getPartnerPath("/dashboard"));
     } catch (err: any) {
-      setError(err?.message || "Login failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSendResetOtp = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccessMsg(null);
-    if (!resetEmail.trim()) {
-      setError("Enter your registered partner email.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch(`${FRONTEND_API}/partners/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: resetEmail.trim() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.message || "Failed to send reset OTP.");
-      }
-      setSuccessMsg(data?.message || "OTP sent to your email.");
-      setMode("reset");
-    } catch (err: any) {
-      setError(err?.message || "Failed to send reset OTP.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleResetPassword = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccessMsg(null);
-    if (!otp.trim() || newPassword.trim().length < 8) {
-      setError("Enter the 6-digit OTP and a new password (min 8 characters).");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await fetch(`${FRONTEND_API}/partners/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: resetEmail.trim(),
-          otp: otp.trim(),
-          newPassword: newPassword.trim(),
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.message || "Failed to reset password.");
-      }
-      setSuccessMsg("Password reset successfully! Please log in with your new password.");
-      setIdentifier(resetEmail.trim());
-      setPassword("");
-      setOtp("");
-      setNewPassword("");
-      setMode("login");
-    } catch (err: any) {
-      setError(err?.message || "Failed to reset password.");
+      setError(err?.message || "OTP verification failed.");
     } finally {
       setLoading(false);
     }
@@ -151,178 +125,132 @@ export default function PartnerLoginPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
           <div className="mb-6">
             <h1 className="text-2xl font-extrabold text-slate-900">
-              {mode === "login"
-                ? "Partner Login"
-                : mode === "forgot"
-                ? "Reset Password"
-                : "Enter OTP & New Password"}
+              {step === "phone" ? "Partner OTP Login" : "Verify Mobile OTP"}
             </h1>
             <p className="mt-1 text-xs text-slate-500">
-              {mode === "login"
-                ? "Sign in with your approved partner email, phone, or Partner Code."
-                : mode === "forgot"
-                ? "We will send a 6-digit verification code to your registered email."
-                : `Enter the OTP sent to ${resetEmail}`}
+              {step === "phone"
+                ? "Sign in with your authorized mobile number to access your Partner Dashboard."
+                : `Enter the 6-digit OTP sent via SMS to +91-${phone}.`}
             </p>
           </div>
 
           {error && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
               {error}
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
-              <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-600" />
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
-          {mode === "login" && (
-            <form onSubmit={handleLogin} className="space-y-4">
+          {step === "phone" ? (
+            <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Email / Partner Code / Mobile
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Registered Mobile Number *
                 </label>
-                <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-red-500">
-                  <Mail className="h-4 w-4 text-slate-400" />
+                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100">
+                  <Phone className="h-4 w-4 text-slate-400" />
+                  <span className="ml-2 border-r border-slate-200 pr-2 text-xs font-semibold text-slate-500">
+                    +91
+                  </span>
                   <input
-                    type="text"
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="you@example.com or ECP-XXXXXX"
-                    className="h-full w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    placeholder="10-digit mobile number"
+                    className="w-full bg-transparent px-2.5 py-2.5 text-sm text-slate-900 outline-none"
+                    autoFocus
                   />
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">Password</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("forgot");
-                      setError(null);
-                      setSuccessMsg(null);
-                    }}
-                    className="text-xs font-semibold text-red-600 hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-red-500">
-                  <Lock className="h-4 w-4 text-slate-400" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="h-full w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-red-600 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-60"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign In"}
-                {!loading && <ArrowRight className="h-4 w-4" />}
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Sending OTP...
+                  </>
+                ) : (
+                  <>
+                    Send OTP <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
-          )}
-
-          {mode === "forgot" && (
-            <form onSubmit={handleSendResetOtp} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Registered Email Address
-                </label>
-                <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-red-500">
-                  <Mail className="h-4 w-4 text-slate-400" />
-                  <input
-                    type="email"
-                    value={resetEmail}
-                    onChange={(e) => setResetEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="h-full w-full border-0 bg-transparent text-sm text-slate-900 outline-none"
-                  />
-                </div>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+                <span className="font-mono font-semibold text-slate-700">+91-{phone}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("phone");
+                    setOtp("");
+                    setError(null);
+                    setSuccessMsg(null);
+                  }}
+                  className="font-semibold text-red-600 hover:underline"
+                >
+                  Change number
+                </button>
               </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-red-600 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-60"
-              >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send Reset OTP"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("login")}
-                className="w-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900"
-              >
-                Back to Sign In
-              </button>
-            </form>
-          )}
 
-          {mode === "reset" && (
-            <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  6-Digit OTP
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  6-Digit OTP *
                 </label>
-                <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-red-500">
+                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100">
                   <KeyRound className="h-4 w-4 text-slate-400" />
                   <input
                     type="text"
+                    inputMode="numeric"
                     maxLength={6}
                     value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                    placeholder="123456"
-                    className="h-full w-full border-0 bg-transparent text-sm tracking-widest text-slate-900 outline-none"
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="Enter 6-digit OTP"
+                    className="w-full bg-transparent px-2.5 py-2.5 font-mono text-sm tracking-[0.25em] text-slate-900 outline-none"
+                    autoFocus
                   />
                 </div>
               </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  New Password (min 8 chars)
-                </label>
-                <div className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-red-500">
-                  <Lock className="h-4 w-4 text-slate-400" />
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Enter new password"
-                    className="h-full w-full border-0 bg-transparent text-sm text-slate-900 outline-none"
-                  />
-                </div>
-              </div>
+
               <button
                 type="submit"
                 disabled={loading}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-red-600 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-600 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-60"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Reset Password"}
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Verifying...
+                  </>
+                ) : (
+                  <>
+                    Verify &amp; Sign In <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
-              <button
-                type="button"
-                onClick={() => setMode("login")}
-                className="w-full text-center text-xs font-semibold text-slate-600 hover:text-slate-900"
-              >
-                Back to Sign In
-              </button>
+
+              <div className="flex items-center justify-center pt-1">
+                <button
+                  type="button"
+                  disabled={loading || resendCooldown > 0}
+                  onClick={sendOtpRequest}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 disabled:opacity-50"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : "Resend OTP"}
+                </button>
+              </div>
             </form>
           )}
         </div>

@@ -106,7 +106,7 @@ export const CU_LP: UniLpConfig = {
   // Values as on the cu.ecampusapp.com form (CRM naming)
   heroIntro:
     "Explore UGC-entitled online {courses} programmes from NAAC A+ accredited Chandigarh University. Compare courses, fees and eligibility, with free guidance to help you take the next step.",
-  formCourses: ["BBA", "BCA", "BA JMC", "MA JMC", "MBA", "MCA", "MA", "MSc"],
+  formCourses: ["BA JMC", "BBA", "BCA", "MA", "MA JMC", "MBA", "MCA", "MSC"],
   highlightsCopy: {
     leadSubtitle: "Programme length",
     otherSubtitle: "Fee overview",

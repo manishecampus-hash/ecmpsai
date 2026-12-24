@@ -54,6 +54,8 @@ interface LandingPageHeroProps {
   badgeTight?: boolean;
   /** CU / VGU: no tag pill ("Accelerate Your Career" / logo) above the heading — the logo is in the navbar */
   hideTag?: boolean;
+  /** Icon inside the "Accelerate Your Career" pill in place of the sparkle (SMU / MUJ / D. Y. Patil / Shoolini) */
+  tagIcon?: React.ReactNode;
   /** GLA: a wide co-branded banner image shown as a card in place of the tag pill */
   brandBanner?: {
     src: string;
@@ -73,7 +75,7 @@ const HERO_LINES = [
 const PRIMARY_CTA =
   "lp-hero-cta group inline-flex min-h-[46px] flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-red-600 to-red-500 px-3 py-2.5 text-[clamp(11.5px,3.2vw,14px)] font-bold text-white shadow-[0_12px_28px_-8px_rgb(var(--c-red-500)/0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-red-600 hover:shadow-[0_16px_34px_-8px_rgb(var(--c-red-500)/0.6)] active:translate-y-0 sm:min-h-[54px] sm:flex-none sm:gap-2.5 sm:px-8 sm:py-3.5 sm:text-base";
 
-export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, badgeTight, brandBanner, hideTag }: LandingPageHeroProps) {
+export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, badgeTight, brandBanner, hideTag, tagIcon }: LandingPageHeroProps) {
   const ctaText = hero.primaryCtaText || "Let's Talk About Your Career Goals";
   // Compact (DBA): on mobile the CTA sizes to its text instead of stretching across the screen
   const primaryCta = compact ? cn(PRIMARY_CTA, "flex-none px-6") : PRIMARY_CTA;
@@ -243,7 +245,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, 
               >
                 <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white">
                   <span aria-hidden className="lp-hero-ring absolute inset-0 rounded-full bg-red-500/50" />
-                  <Sparkles className="relative h-3.5 w-3.5" />
+                  {tagIcon ?? <Sparkles className="relative h-3.5 w-3.5" />}
                 </span>
                 <span className="text-[11px] font-extrabold uppercase tracking-normal sm:tracking-wider">
                   Accelerate Your Career

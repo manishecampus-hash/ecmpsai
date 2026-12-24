@@ -44,6 +44,17 @@ import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURS
 import { courseListText } from "./lp-course-names";
 import { getUniLp, UNI_FEE_CARD_TITLES } from "./university-lp-data";
 import { UniEligibility, UniPrograms, UniRankings } from "./university-lp-extras";
+import { isUniVariant } from "./university-lp-accents";
+import { GradCapIcon } from "./lp-brand-icons";
+import {
+  DypLearnBeyond,
+  MujLearnerExperience,
+  ShooliniPayAfterPlacement,
+  ShooliniRecruiters,
+  SmuHeritage,
+  SmuVcMessage,
+  UNI_THEME_CLASS,
+} from "./university-lp-sections";
 
 export interface LandingPageData {
   id?: string;
@@ -73,9 +84,9 @@ interface LandingPageTemplateProps {
  * GLA Online: page-scoped theme in GLA's official colours (see .lp-theme-gla in app/globals.css).
  * `contents` keeps the wrapper out of the layout; other landing pages get no wrapper at all.
  */
-function ThemeScope({ gla, polish, children }: { gla: boolean; polish: boolean; children: React.ReactNode }) {
+function ThemeScope({ theme, polish, children }: { theme?: string; polish: boolean; children: React.ReactNode }) {
   // lp-polish (GLA / CU / VGU): one-line headings, near-black text, dark section bar, solid buttons — see the `lp:` variant
-  const cls = [gla && "lp-theme-gla", polish && "lp-polish"].filter(Boolean).join(" ");
+  const cls = [theme, polish && "lp-polish"].filter(Boolean).join(" ");
   return cls ? <div className={`${cls} contents`}>{children}</div> : <>{children}</>;
 }
 
@@ -90,6 +101,8 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   // Single-university pages: inline hero form, UG & PG programmes, rankings, fees, eligibility,
   // admission and Why eCampus. Their static data is kept in university-specific data modules.
   const uni = !isDba && !isMba && !isGla ? getUniLp(data.slug) ?? getUniLp(data.name) : null;
+  // SMU / MUJ / D. Y. Patil / Shoolini: styled after the university's own site (colours, sections, icons)
+  const uniStyled = !!uni && isUniVariant(uni.key);
   // DBA / MBA pages: the form dropdowns list the programme's specialisations instead of all courses
   // Any other landing page (e.g. one added from the admin panel) gets the list matching its slug / name
   const formCourses = isDba
@@ -304,7 +317,7 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       // LPs with a configured source send it; other pages keep the default.
       leadSource={getLpLeadSource(data.slug)}
     >
-      <ThemeScope gla={isGla} polish={isGla || !!uni}>
+      <ThemeScope theme={isGla ? "lp-theme-gla" : uni ? UNI_THEME_CLASS[uni.key] : undefined} polish={isGla || !!uni}>
       <style>{LP_REVEAL_CSS}</style>
 
       {/* Preview Bar Banner if in preview mode */}
@@ -328,9 +341,11 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           aside={isMba || isDba || isGla || uni ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla || !!uni} /> : undefined}
           compact={isDba || isMba || isGla || !!uni}
           // University LPs: tighter space between the navbar and the heading
-          badgeTight={isGla || !!uni}
+          // (SMU / MUJ / D. Y. Patil / Shoolini keep the "Accelerate Your Career" pill and the usual spacing)
+          badgeTight={isGla || (!!uni && !uniStyled)}
           // University LPs: the university logo is already in the navbar
-          hideTag={isGla || !!uni}
+          hideTag={isGla || (!!uni && !uniStyled)}
+          tagIcon={uniStyled ? <GradCapIcon className="relative h-3.5 w-4" /> : undefined}
         />
       )}
 
@@ -372,6 +387,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         </div>
       )}
 
+      {/* Shoolini: "JEETO CAREER KI RACE" (pay-after-placement, as on shoolini.online), right after the hero */}
+      {uni?.key === "shoolini" && (
+        <div id="lp-pay-after-placement" className="scroll-mt-28">
+          <ShooliniPayAfterPlacement />
+        </div>
+      )}
+
       {/* CU / VGU: "About <University> Online" (as on cu / vgu.ecampusapp.com), right after the hero like GLA's */}
       {uni && (
         <div id="lp-about" className="scroll-mt-28">
@@ -399,6 +421,28 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           <UniversityPrograms formCourses={formCourses} />
         )}
       </div>
+
+      {/* SMU / D. Y. Patil / Shoolini: sections from the university's own site, after the programmes */}
+      {uni?.key === "smu" && (
+        <>
+          <div id="lp-heritage" className="scroll-mt-28">
+            <SmuHeritage />
+          </div>
+          <div id="lp-vc-message" className="scroll-mt-28">
+            <SmuVcMessage />
+          </div>
+        </>
+      )}
+      {uni?.key === "dypatil" && (
+        <div id="lp-beyond-degree" className="scroll-mt-28">
+          <DypLearnBeyond />
+        </div>
+      )}
+      {uni?.key === "shoolini" && (
+        <div id="lp-recruiters" className="scroll-mt-28">
+          <ShooliniRecruiters />
+        </div>
+      )}
 
       {/* CU / VGU: rankings, programme-wise fee structure, eligibility and admission steps */}
       {uni && (
@@ -533,6 +577,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       {!isMba && globalPartners?.logos && globalPartners.logos.length > 0 && (
         <div id="lp-partners" className="scroll-mt-28">
           <LandingPagePartners partners={globalPartners} />
+        </div>
+      )}
+
+      {/* MUJ: "Learner Experience" (learner stories from muj.onlinemanipal.com), before Why eCampus */}
+      {uni?.key === "muj" && (
+        <div id="lp-learners" className="scroll-mt-28">
+          <MujLearnerExperience />
         </div>
       )}
 

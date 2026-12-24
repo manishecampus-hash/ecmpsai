@@ -2,10 +2,12 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, Download, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Download } from "lucide-react";
 import { ApplyNowButton, BrochureButton } from "@/components/form/apply-now-modal";
 import { LpHeading, LpReveal, LpSection } from "./lp-ui";
 import type { UniLevel, UniLpConfig, UniProgram } from "./university-lp-types";
+import { ACCENT, isUniVariant, type Accent, type UniVariantKey } from "./university-lp-accents";
+import { DypCalendarIcon, DypTickIcon, ManipalDurationIcon, ManipalTimeIcon } from "./lp-brand-icons";
 
 // Programme sections for /lp/smu-online, /lp/muj-online, /lp/dypatil-online and /lp/shoolini-online, laid out like
 // each university's own site: "All Programs / Master's Degree / Bachelor's Degree" tabs over a left / right carousel.
@@ -15,9 +17,8 @@ import type { UniLevel, UniLpConfig, UniProgram } from "./university-lp-types";
 //   Shoolini    – course banners and descriptions from shoolini.online
 // Rankings & accreditations use the shared logo strip (UniRankings), same as CU / VGU.
 
-export type UniVariantKey = "smu" | "muj" | "dypatil" | "shoolini";
-export const isUniVariant = (key: UniLpConfig["key"]): key is UniVariantKey =>
-  key === "smu" || key === "muj" || key === "dypatil" || key === "shoolini";
+export type { UniVariantKey };
+export { isUniVariant };
 
 const inr = new Intl.NumberFormat("en-IN");
 const rupees = (n: number) => `₹${inr.format(n)}`;
@@ -25,26 +26,7 @@ const rupees = (n: number) => `₹${inr.format(n)}`;
 const fullDegree = (p: UniProgram) => p.degreeName ?? `${p.degreeOf} ${p.title}`;
 const yearsOf = (p: UniProgram) => parseInt(p.duration, 10) || 0;
 
-/* ───────────────────────── Look per university ───────────────────────── */
-
-interface Accent {
-  /** Active tab text */
-  tab: string;
-  /** Active tab underline */
-  bar: string;
-  /** Active carousel dot */
-  dot: string;
-  /** Carousel arrow icon colour + hover fill */
-  arrow: string;
-}
-
-// Full class strings so Tailwind keeps them
-const ACCENT: Record<UniVariantKey, Accent> = {
-  smu: { tab: "text-[#1545a6]", bar: "from-[#1545a6] to-[#7fb0ff]", dot: "bg-[#1545a6]", arrow: "text-[#1545a6] hover:border-[#1545a6] hover:bg-[#1545a6]" },
-  muj: { tab: "text-[#2b30b9]", bar: "from-[#2b30b9] to-[#9a9ef5]", dot: "bg-[#2b30b9]", arrow: "text-[#2b30b9] hover:border-[#2b30b9] hover:bg-[#2b30b9]" },
-  dypatil: { tab: "text-blue-900", bar: "from-blue-900 to-blue-400", dot: "bg-blue-900", arrow: "text-blue-900 hover:border-blue-900 hover:bg-blue-900" },
-  shoolini: { tab: "text-[#0f0f10]", bar: "from-[#0f0f10] to-[#ffc72c]", dot: "bg-[#0f0f10]", arrow: "text-[#0f0f10] hover:border-[#0f0f10] hover:bg-[#0f0f10]" },
-};
+/* Look per university: ACCENT colours live in university-lp-accents.ts */
 
 /* ───────────────────────── Carousel ───────────────────────── */
 
@@ -54,7 +36,7 @@ const GAP = 20; // px, matches gap-5
  * Horizontal card carousel: native scroll with snap points (swipe on touch), arrows and dots.
  * `arrowsBelow`: round arrows at the ends of the dots row (Online Manipal style) instead of on the sides.
  */
-function CardCarousel({ label, accent, arrowsBelow = false, children }: { label: string; accent: Accent; arrowsBelow?: boolean; children: React.ReactNode }) {
+export function CardCarousel({ label, accent, arrowsBelow = false, children }: { label: string; accent: Accent; arrowsBelow?: boolean; children: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null);
   const count = React.Children.count(children);
   // Server render: assume the cards overflow (phones show one at a time) so the controls are there from the
@@ -240,10 +222,8 @@ function ProgramsSection({
 /* ═════════════════ SMU & MUJ: Online Manipal programme cards ═════════════════ */
 
 /** Gradient laid over the blurred campus photo. Full class strings so Tailwind keeps them. */
-const MANIPAL_OVERLAY = {
-  smu: "from-[#2064d8]/[0.88] via-[#1546a8]/[0.92] to-[#0b2559]/[0.97]",
-  muj: "from-[#4b50d8]/[0.88] via-[#3236b0]/[0.92] to-[#1c1d6e]/[0.97]",
-} as const;
+const MANIPAL_NAVY = "from-[#0b5d93]/[0.88] via-[#074a76]/[0.93] to-[#032a45]/[0.97]";
+const MANIPAL_OVERLAY = { smu: MANIPAL_NAVY, muj: MANIPAL_NAVY } as const;
 
 function ManipalCard({ p, uni, theme, perSemester }: { p: UniProgram; uni: UniLpConfig; theme: keyof typeof MANIPAL_OVERLAY; perSemester?: number }) {
   const years = yearsOf(p);
@@ -264,19 +244,19 @@ function ManipalCard({ p, uni, theme, perSemester }: { p: UniProgram; uni: UniLp
         {/* fixed-height tag row, so titles line up across cards with and without a tag */}
         <div className="mb-2 h-6">
           {p.tag && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold text-white ring-1 ring-inset ring-white/30">
-              <Sparkles className="h-3 w-3" /> {p.tag}
+            <span className="inline-flex items-center rounded-full bg-[#f78d2d] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-[0_4px_12px_-4px_rgba(247,141,45,0.8)]">
+              {p.tag}
             </span>
           )}
         </div>
         <h3 className="min-h-[2.5em] text-[21px] font-bold leading-[1.25] tracking-tight text-white sm:text-[23px]">{fullDegree(p)}</h3>
         <p className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[14px] font-medium text-white/90 sm:text-[15px]">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays className="h-4 w-4" /> {years * 12} months
+            <ManipalDurationIcon className="h-[18px] w-[18px]" /> {years * 12} months
           </span>
           <span aria-hidden className="hidden h-5 w-px bg-white/40 sm:block" />
           <span className="inline-flex items-center gap-1.5">
-            <Clock3 className="h-4 w-4" /> {uni.studyHours ?? `${years * 2} Semesters`}
+            <ManipalTimeIcon className="h-[18px] w-[18px]" /> {uni.studyHours ?? `${years * 2} Semesters`}
           </span>
         </p>
       </div>
@@ -305,7 +285,7 @@ function ManipalCard({ p, uni, theme, perSemester }: { p: UniProgram; uni: UniLp
 
 function DypCard({ p }: { p: UniProgram }) {
   return (
-    <article className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-[0_14px_26px_-18px_rgba(30,58,138,0.45)]">
+    <article className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-[#f2e0e3] hover:shadow-[0_14px_26px_-18px_rgba(159,28,52,0.45)]">
       <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
         {p.cardImage && (
           <Image
@@ -318,22 +298,22 @@ function DypCard({ p }: { p: UniProgram }) {
           />
         )}
         {p.tag && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-blue-900 shadow-sm">
-            <Sparkles className="h-3 w-3 text-amber-500" /> {p.tag}
+          <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-[#9f1c34] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+            {p.tag}
           </span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-[19px] font-extrabold leading-tight text-blue-950">Online {p.code}</h3>
+        <h3 className="text-[19px] font-extrabold leading-tight text-[#101112]">Online {p.code}</h3>
         <p className="mt-0.5 text-[13px] font-medium text-slate-600">{fullDegree(p)}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-[#fff3f6] px-3 py-2.5">
           {p.cardChip && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-[12px] font-bold text-amber-800 ring-1 ring-inset ring-amber-200">
-              <Sparkles className="h-3.5 w-3.5" /> {p.cardChip}
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-semibold text-[#101112]">
+              <DypTickIcon className="h-5 w-5 shrink-0 text-[#9f1c34]" /> {p.cardChip}
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[12px] font-bold text-blue-900 ring-1 ring-inset ring-blue-100">
-            <CalendarDays className="h-3.5 w-3.5" /> {p.duration}
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#101112]">
+            <DypCalendarIcon className="h-5 w-5 shrink-0 text-[#9f1c34]" /> {p.duration}
           </span>
         </div>
         <p className="mt-3 text-[13px] text-slate-600">
@@ -342,7 +322,7 @@ function DypCard({ p }: { p: UniProgram }) {
         <div className="mt-auto grid grid-cols-2 gap-2.5 pt-4">
           <BrochureButton
             programName={`Online ${p.code}`}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 text-[13.5px] font-bold text-slate-800 transition-colors hover:border-blue-900 hover:text-blue-900"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-300 text-[13.5px] font-bold text-slate-800 transition-colors hover:border-[#9f1c34] hover:text-[#9f1c34]"
           >
             <Download className="h-4 w-4" /> Brochure
           </BrochureButton>
@@ -360,7 +340,7 @@ function DypCard({ p }: { p: UniProgram }) {
 function ShooliniCard({ p, universityName }: { p: UniProgram; universityName: string }) {
   const src = p.cardImage ?? p.image;
   return (
-    <article className="group flex w-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_26px_-18px_rgba(15,15,16,0.5)] hover:ring-[#0f0f10]">
+    <article className="group flex w-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_26px_-18px_rgba(224,58,60,0.5)] hover:ring-[#e03a3c]/40">
       <div className="relative aspect-[12/5] overflow-hidden bg-slate-100">
         <Image
           src={src}
@@ -372,23 +352,23 @@ function ShooliniCard({ p, universityName }: { p: UniProgram; universityName: st
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
         />
         {p.tag && (
-          <span className="absolute right-0 top-3 rounded-l-md bg-[#ffc72c] py-1 pl-2.5 pr-3 text-[11px] font-black uppercase tracking-wide text-[#0f0f10]">{p.tag}</span>
+          <span className="absolute right-0 top-3 rounded-l-md bg-gradient-to-r from-[#fd1d1d] to-[#ff50fb] py-1 pl-2.5 pr-3 text-[11px] font-black uppercase tracking-wide text-white">{p.tag}</span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h4 className="text-[17px] font-extrabold leading-snug text-[#0f0f10]">
+        <h4 className="text-[17px] font-extrabold leading-snug text-[#111111]">
           {p.code} <span className="font-semibold text-slate-500">({fullDegree(p)})</span>
         </h4>
         <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-600">
-          <Clock3 className="h-4 w-4 text-[#e0a800]" /> {p.duration}
+          <Clock3 className="h-4 w-4 text-[#e03a3c]" /> {p.duration}
         </p>
         {p.blurb && <p className="mb-4 mt-2.5 line-clamp-2 text-[13.5px] leading-relaxed text-slate-600">{p.blurb}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-dashed border-slate-200 pt-4">
           <div>
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Fee after scholarship</p>
-            <p className="text-[16px] font-black text-[#0f0f10]">{rupees(p.totalFee)}</p>
+            <p className="text-[16px] font-black text-[#111111]">{rupees(p.totalFee)}</p>
           </div>
-          <ApplyNowButton className="group/btn inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0f0f10] px-4 text-[13px] font-extrabold text-[#ffc72c] transition-colors hover:bg-[#ffc72c] hover:text-[#0f0f10]">
+          <ApplyNowButton className="group/btn inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111111] px-4 text-[13px] font-extrabold text-white transition-colors hover:bg-[#e03a3c]">
             Apply Now <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
           </ApplyNowButton>
         </div>

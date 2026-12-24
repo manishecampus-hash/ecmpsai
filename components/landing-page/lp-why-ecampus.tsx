@@ -24,6 +24,7 @@ import { SMU_LP } from "./smu-online-data";
 import { MUJ_LP } from "./muj-online-data";
 import { DYPATIL_LP } from "./dypatil-online-data";
 import { SHOOLINI_LP } from "./shoolini-online-data";
+import { GradCapIcon } from "./lp-brand-icons";
 
 // "Why eCampus" — same layout on the MBA and DBA landing pages, programme-specific copy.
 // Neutral (white / slate) surface; colour comes from soft per-card accents, red is used only for the main CTA.
@@ -214,6 +215,8 @@ const WHY_CSS = `
   @media (prefers-reduced-motion: reduce) { .lp-why-card:hover .lp-why-icon, .lp-why-cta-sheen { animation: none; } }
 `;
 
+const UNIVERSITY_STYLED = new Set<ProgramKey>(["smu", "muj", "dypatil", "shoolini"]);
+
 export function LpWhyEcampus({ program }: { program: ProgramKey }) {
   const c = COPY[program] ?? COPY.mba!;
 
@@ -231,7 +234,9 @@ export function LpWhyEcampus({ program }: { program: ProgramKey }) {
         <LpHeading
           eyebrow={
             <>
-              <Sparkles className="h-3.5 w-3.5" /> {c.eyebrow ?? "The eCampus Advantage"}
+              {/* SMU / MUJ / D. Y. Patil / Shoolini: the solid cap from their sites instead of the sparkle */}
+              {UNIVERSITY_STYLED.has(program) ? <GradCapIcon className="h-3.5 w-4" /> : <Sparkles className="h-3.5 w-3.5" />}{" "}
+              {c.eyebrow ?? "The eCampus Advantage"}
             </>
           }
           heading={c.heading}

@@ -75,7 +75,7 @@ export const SMU_LP: UniLpConfig = {
     { title: "Pay the Programme Fee", description: "Choose the available semester, annual or full-programme payment option." },
   ],
   admissionDescription: "Apply online, submit your documents and complete the selected fee payment to begin enrolment.",
-  formCourses: ["MBA", "MCA", "M.Com", "MA English", "MA Sociology", "MA Political Science", "BBA", "B.Com", "BA"],
+  formCourses: ["B.Com", "BA", "BBA", "M.Com", "MA in English", "MA in Political Science", "MA in Sociology", "MBA", "MCA"],
   heroIntro: "Explore UGC-entitled online {courses} from Sikkim Manipal University, with flexible learning, expert faculty and guidance on fees and eligibility.",
   highlightsCopy: { leadSubtitle: "Programme duration", otherSubtitle: "Fee overview", otherShort: "Fees", promptText: "Compare a programme with other online degrees", promptCta: "Get free guidance" },
 };

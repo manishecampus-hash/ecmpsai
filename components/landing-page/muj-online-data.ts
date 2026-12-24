@@ -77,7 +77,7 @@ export const MUJ_LP: UniLpConfig = {
     { title: "Begin Online Learning", description: "After verification and enrolment, access your learning platform and course resources." },
   ],
   admissionDescription: "Complete the online application, document review and fee payment to start your programme.",
-  formCourses: ["MBA", "MCA", "M.Com", "MA Economics", "MA JMC", "MSc Mathematics", "BBA", "BCA", "B.Com"],
+  formCourses: ["B.Com", "BBA", "BCA", "M.Com", "MA in Economics", "MA.JMC", "MBA", "MCA", "MSc in Mathematics"],
   heroIntro: "Explore UGC-entitled online {courses} from Manipal University Jaipur, with flexible classes, expert faculty and support through admission.",
   highlightsCopy: { leadSubtitle: "Programme duration", otherSubtitle: "Fee overview", otherShort: "Fees", promptText: "Compare a programme with other online degrees", promptCta: "Get free guidance" },
 };

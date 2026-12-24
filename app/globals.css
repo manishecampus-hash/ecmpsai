@@ -47,6 +47,54 @@
     --c-brand: 10 101 5;
   }
 
+  /*
+   * SMU Online & MUJ Online landing pages (/lp/smu-online, /lp/muj-online): one shared Online Manipal theme,
+   * orange in place of red (smu / muj.onlinemanipal.com: orange #F78D2D / #FF6600, navy #074A76, yellow #F4AE2A).
+   * The navy is used directly by the Manipal sections (university-lp-variants.tsx, university-lp-sections.tsx).
+   */
+  :root:has(.lp-theme-manipal),
+  .lp-theme-manipal {
+    /* red → Manipal orange (600 = #EC6A0C) */
+    --c-red-50: 254 248 243;  --c-red-100: 253 239 228; --c-red-200: 250 219 197; --c-red-300: 247 189 148;
+    --c-red-400: 242 154 90;  --c-red-500: 239 127 46;  --c-red-600: 236 106 12;  --c-red-700: 196 88 10;
+    --c-red-800: 160 72 8;    --c-red-900: 130 58 7;    --c-red-950: 76 34 4;
+    /* rose → deeper burnt orange (gradient partner of the orange) */
+    --c-rose-50: 253 246 243; --c-rose-100: 251 235 229; --c-rose-200: 246 211 197; --c-rose-300: 238 174 149;
+    --c-rose-400: 229 131 92; --c-rose-500: 222 98 49;  --c-rose-600: 217 72 15;  --c-rose-700: 180 60 12;
+    --c-rose-800: 148 49 10;  --c-rose-900: 119 40 8;   --c-rose-950: 69 23 5;
+    /* amber → Manipal yellow (600 = #F4AE2A) */
+    --c-amber-50: 254 251 244; --c-amber-100: 254 246 232; --c-amber-200: 252 236 204; --c-amber-300: 250 219 161;
+    --c-amber-400: 248 200 110; --c-amber-500: 246 185 72; --c-amber-600: 244 174 42; --c-amber-700: 203 144 35;
+    --c-amber-800: 166 118 29;  --c-amber-900: 134 96 23;  --c-amber-950: 78 56 13;
+    --c-brand: 236 106 12;
+  }
+
+  /* D. Y. Patil Online (/lp/dypatil-online): dark maroon & white of dypatiledu.com (#9F1C34, tint #FFF3F6) */
+  :root:has(.lp-theme-dypatil),
+  .lp-theme-dypatil {
+    --c-red-50: 255 243 246;  --c-red-100: 244 230 233; --c-red-200: 232 201 206; --c-red-300: 213 155 166;
+    --c-red-400: 190 101 117; --c-red-500: 172 60 80;   --c-red-600: 159 28 52;   --c-red-700: 132 23 43;
+    --c-red-800: 108 19 35;   --c-red-900: 87 15 29;    --c-red-950: 56 11 19;
+    /* rose → deep wine (gradient partner of the maroon) */
+    --c-rose-50: 248 243 244; --c-rose-100: 240 229 231; --c-rose-200: 223 199 203; --c-rose-300: 196 152 160;
+    --c-rose-400: 165 95 108; --c-rose-500: 141 53 69;  --c-rose-600: 122 20 39;  --c-rose-700: 101 17 32;
+    --c-rose-800: 83 14 27;   --c-rose-900: 67 11 21;   --c-rose-950: 39 6 12;
+    --c-brand: 159 28 52;
+  }
+
+  /* Shoolini Online (/lp/shoolini-online): shoolini.online red #E03A3C with its red → pink heading gradient */
+  :root:has(.lp-theme-shoolini),
+  .lp-theme-shoolini {
+    --c-red-50: 253 245 245;  --c-red-100: 252 233 234; --c-red-200: 248 208 208; --c-red-300: 241 168 169;
+    --c-red-400: 234 121 122; --c-red-500: 228 86 87;   --c-red-600: 224 58 60;   --c-red-700: 186 48 50;
+    --c-red-800: 152 39 41;   --c-red-900: 123 32 33;   --c-red-950: 72 19 19;
+    /* rose → Shoolini magenta (#E71673) */
+    --c-rose-50: 254 243 248; --c-rose-100: 252 229 240; --c-rose-200: 249 199 221; --c-rose-300: 244 152 193;
+    --c-rose-400: 239 97 160; --c-rose-500: 234 55 135; --c-rose-600: 231 22 115; --c-rose-700: 192 18 95;
+    --c-rose-800: 157 15 78;  --c-rose-900: 127 12 63;  --c-rose-950: 74 7 37;
+    --c-brand: 224 58 60;
+  }
+
   @keyframes shimmer {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(350%); }

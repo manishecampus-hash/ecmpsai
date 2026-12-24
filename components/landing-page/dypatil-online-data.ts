@@ -74,7 +74,7 @@ export const DYPATIL_LP: UniLpConfig = {
     { title: "Begin Your Journey", description: "Receive your admission confirmation and LMS access, join your cohort and start learning." },
   ],
   admissionDescription: "Apply online, confirm your admission and join your cohort for live and flexible online sessions.",
-  formCourses: ["MBA", "MBA Plus", "MCA", "BBA", "BBA Plus", "BCA"],
+  formCourses: ["BBA", "BBA (BBA)", "BCA", "BCA Plus", "MBA", "MBA Plus", "MBA_BA_PwC", "MCA", "MCA Plus", "1Y MBA"],
   heroIntro: "Explore UGC-entitled online {courses} from D. Y. Patil Deemed to be University, with flexible study and guided admissions.",
   highlightsCopy: { leadSubtitle: "Programme duration", otherSubtitle: "Fee overview", otherShort: "Fees", promptText: "Compare a programme with other online degrees", promptCta: "Get free guidance" },
 };

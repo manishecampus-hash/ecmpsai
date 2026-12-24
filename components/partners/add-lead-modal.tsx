@@ -265,7 +265,8 @@ export function AddLeadModal({
                   const hasIntegration =
                     uni.integrationType === "gla" ||
                     uni.integrationType === "smu" ||
-                    uni.integrationType === "muj";
+                    uni.integrationType === "muj" ||
+                    uni.integrationType === "cu";
                   return (
                     <button
                       key={uni.id}
@@ -306,7 +307,8 @@ export function AddLeadModal({
             )
           ) : selectedUni.integrationType !== "gla" &&
             selectedUni.integrationType !== "smu" &&
-            selectedUni.integrationType !== "muj" ? (
+            selectedUni.integrationType !== "muj" &&
+            selectedUni.integrationType !== "cu" ? (
             <div className="space-y-4">
               <button
                 type="button"

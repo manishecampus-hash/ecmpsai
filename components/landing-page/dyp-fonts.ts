@@ -6,4 +6,13 @@ import { Google_Sans, Poppins } from "next/font/google";
 
 export const dypPoppins = Poppins({ weight: "600", subsets: ["latin"], display: "swap", preload: false });
 
-export const dypGoogleSans = Google_Sans({ weight: "600", subsets: ["latin"], display: "swap", preload: false });
+// Next.js has no fallback-metrics data for Google Sans yet ("Failed to find font override values"), so its automatic
+// size-adjusted fallback is turned off and plain system fonts are named instead.
+export const dypGoogleSans = Google_Sans({
+  weight: "600",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+});

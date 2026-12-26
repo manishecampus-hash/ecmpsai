@@ -44,7 +44,6 @@ import { GLA_ADMISSION_STEPS, GLA_FEE_CARD_TITLES, GLA_FEE_PLANS, GLA_FORM_COURS
 import { courseListText } from "./lp-course-names";
 import { getUniLp, UNI_FEE_CARD_TITLES } from "./university-lp-data";
 import { UniEligibility, UniPrograms, UniRankings } from "./university-lp-extras";
-import { isUniVariant } from "./university-lp-accents";
 import { GradCapIcon } from "./lp-brand-icons";
 import {
   DypLearnBeyond,
@@ -105,8 +104,6 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
   // Single-university pages: inline hero form, UG & PG programmes, rankings, fees, eligibility,
   // admission and Why eCampus. Their static data is kept in university-specific data modules.
   const uni = !isDba && !isMba && !isGla ? getUniLp(data.slug) ?? getUniLp(data.name) : null;
-  // SMU / MUJ / D. Y. Patil / Shoolini: styled after the university's own site (colours, sections, icons)
-  const uniStyled = !!uni && isUniVariant(uni.key);
   // DBA / MBA pages: the form dropdowns list the programme's specialisations instead of all courses
   // Any other landing page (e.g. one added from the admin panel) gets the list matching its slug / name
   const formCourses = isDba
@@ -354,12 +351,8 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           formCourses={formCourses}
           aside={isMba || isDba || isGla || uni ? <MbaHeroForm courses={formCourses} compact={isDba || isMba || isGla || !!uni} /> : undefined}
           compact={isDba || isMba || isGla || !!uni}
-          // University LPs: tighter space between the navbar and the heading
-          // (SMU / MUJ / D. Y. Patil / Shoolini keep the "Accelerate Your Career" pill and the usual spacing)
-          badgeTight={isGla || (!!uni && !uniStyled)}
-          // University LPs: the university logo is already in the navbar
-          hideTag={isGla || (!!uni && !uniStyled)}
-          tagIcon={uniStyled ? <GradCapIcon className="relative h-3.5 w-4" /> : undefined}
+          // University LPs: graduation cap in the "Accelerate Your Career" pill instead of the sparkle
+          tagIcon={isGla || uni ? <GradCapIcon className="relative h-3.5 w-4" /> : undefined}
         />
       )}
 

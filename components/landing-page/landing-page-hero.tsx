@@ -52,9 +52,9 @@ interface LandingPageHeroProps {
   };
   /** CU / VGU: less space above the logo pill and no sparkle icon inside it */
   badgeTight?: boolean;
-  /** CU / VGU: no tag pill ("Accelerate Your Career" / logo) above the heading — the logo is in the navbar */
+  /** No tag pill ("Accelerate Your Career" / logo) above the heading */
   hideTag?: boolean;
-  /** Icon inside the "Accelerate Your Career" pill in place of the sparkle (SMU / MUJ / D. Y. Patil / Shoolini) */
+  /** Icon inside the "Accelerate Your Career" pill in place of the sparkle (university pages) */
   tagIcon?: React.ReactNode;
   /** GLA: a wide co-branded banner image shown as a card in place of the tag pill */
   brandBanner?: {
@@ -171,7 +171,7 @@ export function LandingPageHero({ hero, formCourses, aside, compact, badgeLogo, 
           {/* ================= LEFT CONTENT ================= */}
           {/* Compact (DBA): sits near the top of the hero on desktop instead of centred against the form */}
           <div className={`flex flex-col items-start gap-4 lg:col-span-7 lg:gap-5 ${compact ? (badgeTight ? "lg:self-start" : "lg:self-start lg:pt-3") : ""}`}>
-            {/* Tag / Pre-headline — with a university logo (GLA) or the default sparkle icon; none on CU / VGU */}
+            {/* Tag / Pre-headline — with a university logo (GLA) or the default sparkle icon */}
             {hideTag ? null : brandBanner ? (
               // GLA: compact co-branded banner (full image, the image has its own white background)
               <div

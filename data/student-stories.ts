@@ -1,6 +1,6 @@
 // Video stories for the home page "What Our Students Say" section.
-// For now these are the five eCampus counsellors, with their own photos and videos (public/counselor,
-// public/videos/stories). Student stories can be added back to this list later.
+// For now these are the five eCampus counsellors, with their own photos and videos
+// (all on Bunny CDN, see MEDIA_BASE below). Student stories can be added back to this list later.
 
 export type StudentStoryTag = { emoji: string; label: string };
 
@@ -27,6 +27,10 @@ export type StudentStoryT = {
   experience?: string;
 };
 
+// Bunny CDN folder that holds every photo and video of this section. To move them, change this one line
+// and keep the file names the same.
+const MEDIA_BASE = "https://ecampus-admin-ui.b-cdn.net/homepage";
+const media = (file: string) => `${MEDIA_BASE}/${file}`;
 
 // TODO: the quotes on the five counsellor cards are placeholders — replace them with lines from their videos.
 export const STUDENT_STORIES: StudentStoryT[] = [
@@ -36,13 +40,13 @@ export const STUDENT_STORIES: StudentStoryT[] = [
     kind: "counsellor",
     program: "Admission Counsellor",
     experience: "2 years experience",
-    photo: "/counselor/cards/swati.webp",
+    photo: media("swati-card.webp"),
     tags: [],
     quote:
       "My job is to make the choice simple: which universities are UGC-entitled, what fits your budget, and how to apply without any stress.",
-    videoSrc: "/videos/stories/swati.mp4",
-    videoPoster: "/videos/stories/swati.jpg",
-    videoBackdrop: "/videos/stories/swati-bg.jpg",
+    videoSrc: media("swati-video.mp4"),
+    videoPoster: media("swati-poster.jpg"),
+    videoBackdrop: media("swati-backdrop.jpg"),
   },
   {
     id: "abdul-umair-khan",
@@ -50,13 +54,13 @@ export const STUDENT_STORIES: StudentStoryT[] = [
     kind: "counsellor",
     program: "Admission Counsellor",
     experience: "1 year experience",
-    photo: "/counselor/cards/umair.webp",
+    photo: media("umair-card.webp"),
     tags: [],
     quote:
       "I stay with you from the first call to admission, answering every question about documents, exams and fees along the way.",
-    videoSrc: "/videos/stories/umair.mp4",
-    videoPoster: "/videos/stories/umair.jpg",
-    videoBackdrop: "/videos/stories/umair-bg.jpg",
+    videoSrc: media("umair-video.mp4"),
+    videoPoster: media("umair-poster.jpg"),
+    videoBackdrop: media("umair-backdrop.jpg"),
   },
   {
     id: "anita",
@@ -64,13 +68,13 @@ export const STUDENT_STORIES: StudentStoryT[] = [
     kind: "counsellor",
     program: "Admission Counsellor",
     experience: "5+ years experience",
-    photo: "/counselor/cards/anita.webp",
+    photo: media("anita-card.webp"),
     tags: [],
     quote:
       "From comparing universities to finishing your application, I walk you through each step so you always know what comes next.",
-    videoSrc: "/videos/stories/anita.mp4",
-    videoPoster: "/videos/stories/anita.jpg",
-    videoBackdrop: "/videos/stories/anita-bg.jpg",
+    videoSrc: media("anita-video.mp4"),
+    videoPoster: media("anita-poster.jpg"),
+    videoBackdrop: media("anita-backdrop.jpg"),
   },
   {
     id: "abhishek",
@@ -78,13 +82,13 @@ export const STUDENT_STORIES: StudentStoryT[] = [
     kind: "counsellor",
     program: "Admission Counsellor",
     experience: "6+ years experience",
-    photo: "/counselor/cards/abhishek.webp",
+    photo: media("abhishek-card.webp"),
     tags: [],
     quote:
       "I look at your background, budget and goals first, then shortlist the online programmes that genuinely fit, with no pressure to decide.",
-    videoSrc: "/videos/stories/abhishek.mp4",
-    videoPoster: "/videos/stories/abhishek.jpg",
-    videoBackdrop: "/videos/stories/abhishek-bg.jpg",
+    videoSrc: media("abhishek-video.mp4"),
+    videoPoster: media("abhishek-poster.jpg"),
+    videoBackdrop: media("abhishek-backdrop.jpg"),
   },
   {
     id: "rohini-tripathi",
@@ -92,12 +96,12 @@ export const STUDENT_STORIES: StudentStoryT[] = [
     kind: "counsellor",
     program: "Admission Counsellor",
     experience: "2.5 years experience",
-    photo: "/counselor/cards/rohini.webp",
+    photo: media("rohini-card.webp"),
     tags: [],
     quote:
       "Tell me what you want from your career and I'll help you compare approvals, fees and support across universities before you decide.",
-    videoSrc: "/videos/stories/rohini.mp4",
-    videoPoster: "/videos/stories/rohini.jpg",
-    videoBackdrop: "/videos/stories/rohini-bg.jpg",
+    videoSrc: media("rohini-video.mp4"),
+    videoPoster: media("rohini-poster.jpg"),
+    videoBackdrop: media("rohini-backdrop.jpg"),
   },
 ];

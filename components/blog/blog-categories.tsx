@@ -15,17 +15,18 @@ export default function BlogCategories({ blogs }: { blogs: Blog[] }) {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const categories = useMemo(() => {
-    const blogCategories = blogs.map((b) => b.category).filter(Boolean);
-    const unique = Array.from(
-      new Set(
-        blogCategories.filter(
-          (c) =>
-            c.toLowerCase() !== "latest articles" &&
-            c.toLowerCase() !== "most read",
-        ),
-      ),
-    );
-    return ["Latest Articles", "Most Read", ...unique];
+    const map = new Map<string, string>();
+    for (const b of blogs) {
+      const raw = String(b.category || "").trim();
+      if (!raw) continue;
+      const key = raw.toLowerCase();
+      if (key === "latest articles" || key === "most read") continue;
+      const existing = map.get(key);
+      if (!existing || (raw !== raw.toLowerCase() && existing === existing.toLowerCase())) {
+        map.set(key, raw);
+      }
+    }
+    return ["Latest Articles", "Most Read", ...Array.from(map.values())];
   }, [blogs]);
 
   // Helper to extract numeric read/view count from blog
@@ -77,8 +78,9 @@ export default function BlogCategories({ blogs }: { blogs: Blog[] }) {
   const filteredBlogs = useMemo(() => {
     if (activeCategory === "Latest Articles") return sortedBlogs;
     if (activeCategory.toLowerCase() === "most read") return mostReadBlogs;
+    const target = activeCategory.trim().toLowerCase();
     return sortedBlogs.filter(
-      (b) => b.category.toLowerCase() === activeCategory.toLowerCase(),
+      (b) => String(b.category || "").trim().toLowerCase() === target,
     );
   }, [activeCategory, sortedBlogs, mostReadBlogs]);
 
@@ -195,8 +197,14 @@ export default function BlogCategories({ blogs }: { blogs: Blog[] }) {
                           <source media="(max-width: 640px)" srcSet={blog.mobileImageSrc} />
                         )}
                         <img
-                          src={blog.imageSrc}
+                          src={blog.imageSrc || "/blogs/top-career.png"}
                           alt={blog.imageAlt || blog.title}
+                          loading="lazy"
+                          onError={(e) => {
+                            if (!e.currentTarget.src.endsWith("/blogs/top-career.png")) {
+                              e.currentTarget.src = "/blogs/top-career.png";
+                            }
+                          }}
                           className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                         />
                       </picture>

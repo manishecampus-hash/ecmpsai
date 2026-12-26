@@ -15,18 +15,73 @@ const FRONTEND_API =
   process.env.NEXT_PUBLIC_ECAMPUS_FRONTEND_API_URL || "http://localhost:5000";
 type Choice = "single" | "ai";
 
-function isGlaProgramSupported(university?: string, program?: string): boolean {
-  if (!university || !/\bgla\b/i.test(university)) return false;
+function detectStudentApiType(university?: string): "gla" | "smu" | "muj" | "cu" | null {
+  const name = String(university || "").toLowerCase();
+  if (!name) return null;
+  if (/\bgla\b/.test(name)) return "gla";
+  if (/sikkim\s+manipal|\bsmu\b/.test(name)) return "smu";
+  if (/manipal\s+university\s+jaipur|\bmuj\b/.test(name)) return "muj";
+  if (/chandigarh\s+university|\bcu\b/.test(name)) return "cu";
+  return null;
+}
+
+function isStudentApiSupported(university?: string, program?: string): boolean {
+  const type = detectStudentApiType(university);
+  if (!type) return false;
   const norm = String(program || "")
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-  return (
-    norm.includes("bba") ||
-    norm.includes("mba") ||
-    norm.includes("bca") ||
-    norm.includes("bcom") ||
-    norm.includes("mca")
-  );
+    .replace(/[^a-z0-9]/g, "")
+    .replace(/^online/, "");
+  if (!norm) return false;
+
+  if (type === "gla") {
+    return (
+      norm.includes("bba") ||
+      norm.includes("mba") ||
+      norm.includes("bca") ||
+      norm.includes("bcom") ||
+      norm.includes("mca")
+    );
+  }
+  if (type === "smu") {
+    return [
+      "ba",
+      "maenglish",
+      "mainenglish",
+      "masociology",
+      "mainsociology",
+      "mapoliticalscience",
+      "mainpoliticalscience",
+      "bcom",
+      "mcom",
+      "mca",
+      "mba",
+      "bba",
+    ].includes(norm);
+  }
+  if (type === "muj") {
+    return [
+      "bba",
+      "mba",
+      "bcom",
+      "mcom",
+      "bca",
+      "mca",
+      "majmc",
+      "maeconomics",
+      "maineconomics",
+      "mscmathematics",
+      "mscinmathematics",
+    ].includes(norm);
+  }
+  if (type === "cu") {
+    return ["bajmc", "bba", "bca", "ma", "majmc", "mba", "mca", "msc"].includes(norm);
+  }
+  return false;
+}
+
+function isGlaProgramSupported(university?: string, program?: string): boolean {
+  return detectStudentApiType(university) === "gla" && isStudentApiSupported(university, program);
 }
 
 // "1-Click Apply" popup. "Only this university" applies straight away and opens My Applications;
@@ -99,10 +154,11 @@ export default function ApplyChoiceModal({
   );
   const needsDobForGla = hasGlaTarget && !String(studentInfo?.dob || "").trim();
 
-  const submitGlaStudentLead = async (t: ApplyTarget) => {
-    if (!isGlaProgramSupported(t.university, t.program)) return null;
+  const submitStudentUniversityLead = async (t: ApplyTarget) => {
+    if (!isStudentApiSupported(t.university, t.program)) return null;
+    const isGla = isGlaProgramSupported(t.university, t.program);
     const dobValue = String(dobInput || studentInfo?.dob || "").trim();
-    if (!dobValue) {
+    if (isGla && !dobValue) {
       throw new Error("Please enter your Date of Birth to apply to GLA University.");
     }
     const res = await fetch(`${FRONTEND_API}/partners/student-leads/submit`, {
@@ -122,7 +178,7 @@ export default function ApplyChoiceModal({
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data?.message || "Failed to submit application to GLA University.");
+      throw new Error(data?.message || `Failed to submit application to ${t.university}.`);
     }
     return data;
   };
@@ -131,8 +187,8 @@ export default function ApplyChoiceModal({
     setApplyError(null);
     setSending(true);
     try {
-      if (isGlaProgramSupported(t.university, t.program)) {
-        await submitGlaStudentLead(t);
+      if (isStudentApiSupported(t.university, t.program)) {
+        await submitStudentUniversityLead(t);
       } else {
         await new Promise((r) => setTimeout(r, 500));
       }
@@ -158,8 +214,8 @@ export default function ApplyChoiceModal({
       steps: list.map((p) => ({
         title: `Applying to ${p.university}`,
         run: () => {
-          if (isGlaProgramSupported(p.university, p.program)) {
-            void submitGlaStudentLead(p).catch(() => { });
+          if (isStudentApiSupported(p.university, p.program)) {
+            void submitStudentUniversityLead(p).catch(() => { });
           }
           const res = applyTo(p, true);
           return res.status === "applied"
@@ -177,8 +233,8 @@ export default function ApplyChoiceModal({
     // No agent here (or it's busy with another task): apply directly instead
     if (!started) {
       list.forEach((p) => {
-        if (isGlaProgramSupported(p.university, p.program)) {
-          void submitGlaStudentLead(p).catch(() => { });
+        if (isStudentApiSupported(p.university, p.program)) {
+          void submitStudentUniversityLead(p).catch(() => { });
         }
         applyTo(p, true);
       });

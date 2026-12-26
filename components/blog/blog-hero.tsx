@@ -92,10 +92,11 @@ export default function BlogHero({
                       }}
                     >
                       <NextImage
-                        src={sliderBlog.imageSrc}
+                        src={sliderBlog.imageSrc || "/blogs/top-career.png"}
                         alt={sliderBlog.imageAlt || sliderBlog.title}
                         fill
                         priority
+                        unoptimized
                         sizes="(max-width: 1024px) 100vw, 55vw"
                         className={`object-cover object-center pointer-events-none transition-transform duration-500 group-hover:scale-105 ${
                           sliderBlog.mobileImageSrc ? "hidden sm:block" : ""
@@ -107,6 +108,7 @@ export default function BlogHero({
                           alt={sliderBlog.mobileImageAlt || sliderBlog.imageAlt || sliderBlog.title}
                           fill
                           priority
+                          unoptimized
                           sizes="100vw"
                           className="object-cover object-center pointer-events-none block sm:hidden"
                         />

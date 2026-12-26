@@ -4,6 +4,8 @@ import BlogHero from "@/components/blog/blog-hero";
 import BlogCategories from "@/components/blog/blog-categories";
 import { Footer } from "@/components/layout/footer";
 
+export const dynamic = "force-dynamic";
+
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
@@ -29,21 +31,35 @@ function mapDbBlogToBlog(dbBlog: any) {
   }
 
   // Calculate read time
-  const plainText = (dbBlog.content || "").replace(/<\/?[^>]+(>|$)/g, "");
-  const wordCount = plainText.split(/\s+/).filter(Boolean).length;
-  const readTimeVal = Math.max(1, Math.ceil(wordCount / 200));
-  const readTime = `${readTimeVal} min read`;
+  let readTime = dbBlog.readTime || "3 min read";
+  if (dbBlog.content) {
+    const plainText = dbBlog.content.replace(/<\/?[^>]+(>|$)/g, "");
+    const wordCount = plainText.split(/\s+/).filter(Boolean).length;
+    const readTimeVal = Math.max(1, Math.ceil(wordCount / 200));
+    readTime = `${readTimeVal} min read`;
+  }
 
   // Fallback image
-  const imageSrc = dbBlog.imageUrl || "/blogs/top-career.png";
+  const rawImg = String(dbBlog.imageUrl || "").trim();
+  const imageSrc =
+    rawImg.startsWith("http://") || rawImg.startsWith("https://") || rawImg.startsWith("/")
+      ? rawImg
+      : "/blogs/top-career.png";
+  const rawMobileImg = String(dbBlog.mobileImageUrl || "").trim();
+  const mobileImageSrc =
+    rawMobileImg.startsWith("http://") ||
+    rawMobileImg.startsWith("https://") ||
+    rawMobileImg.startsWith("/")
+      ? rawMobileImg
+      : "";
 
   return {
     id: dbBlog.id || dbBlog._id || String(Math.random()),
-    category: dbBlog.category || "General",
+    category: (dbBlog.category || "General").trim(),
     title: dbBlog.title || "",
     imageSrc,
     imageAlt: dbBlog.imageAlt || dbBlog.title || "",
-    mobileImageSrc: dbBlog.mobileImageUrl || "",
+    mobileImageSrc,
     mobileImageAlt: dbBlog.mobileImageAlt || dbBlog.imageAlt || dbBlog.title || "",
     excerpt: dbBlog.excerpt || "",
     description: dbBlog.excerpt || "", // use excerpt as description/lead paragraph
@@ -57,7 +73,7 @@ function mapDbBlogToBlog(dbBlog: any) {
     slug: (dbBlog.url || dbBlog.slug || "").replace(/^\/+|\/+$/g, ""),
     tags: dbBlog.tags || [],
     headings: [],
-    content: dbBlog.content || "",
+    content: "",
     inCarousel: dbBlog.inCarousel || false,
     carouselOrder: typeof dbBlog.carouselOrder === "number" ? dbBlog.carouselOrder : 999,
     updatedAt: dbBlog.updatedAt || "",
@@ -68,12 +84,12 @@ function mapDbBlogToBlog(dbBlog: any) {
 async function getBlogs() {
   const apiUrl = process.env.NEXT_PUBLIC_ECAMPUS_FRONTEND_API_URL || "http://localhost:5000";
   try {
-    const res = await fetch(`${apiUrl}/blogs`, {
-      next: { revalidate: 10 },
+    const res = await fetch(`${apiUrl}/blogs?summary=true`, {
+      cache: "no-store",
     });
     if (res.ok) {
       const dbBlogs = await res.json();
-      if (dbBlogs && dbBlogs.length > 0) {
+      if (Array.isArray(dbBlogs) && dbBlogs.length > 0) {
         const activeBlogs = dbBlogs.filter((blog: any) => blog.status !== "inactive");
         return activeBlogs.map(mapDbBlogToBlog);
       }

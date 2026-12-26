@@ -2,21 +2,25 @@ import { toFeePlans, type UniFeeRow, type UniLpConfig, type UniProgram } from ".
 import { SHOOLINI_BADGE_LOGO } from "./uni-lp-logos";
 
 const DEGREE = "/degrees";
-/** Course banners and ranking badges as used on shoolini.online */
-const COURSE_IMG = "https://shoolini.online/assets/img/courseimg";
-const SITE_IMG = "https://shoolini.online/assets/img";
+/**
+ * Course banners, ranking badges and section icons from shoolini.online, on our Bunny CDN (LPs/shoolini, the same
+ * folder as the recruiter logos) so pages never wait on the university's servers (the hotlinked files timed out in
+ * the image optimizer). Heavy PNG / SVG banners were re-encoded as WebP (the B.Com SVG alone was 6.9 MB).
+ */
+export const SHOOLINI_IMG = "https://ecampus-admin-ui.b-cdn.net/LPs/shoolini";
+const IMG = SHOOLINI_IMG;
 
-// Programmes in the order of shoolini.online's "Choose your online degree program" cards (images & descriptions from there)
+// Programmes in the order of shoolini.online's "Choose your online degree program" grid (titles, images & descriptions from there)
 const PROGRAMS: UniProgram[] = [
-  { id: "mba", level: "pg", code: "MBA", degreeOf: "Master of", title: "Business Administration", image: `${DEGREE}/mba.webp`, cardImage: `${COURSE_IMG}/MBA.webp`, blurb: "A two-year online MBA with a choice of two specialisations from sixteen.", duration: "2 Years", totalFee: 130000, tag: "Most Popular", highlights: ["Pick any two of 16", "Financial Management", "Marketing Management", "Data Science & Business Analytics", "Digital Marketing", "Human Resource Management"] },
-  { id: "mba-premium", level: "pg", code: "MBA Premium", degreeOf: "Master of Business Administration", title: "MBA Premium", degreeName: "Master of Business Administration", image: `${DEGREE}/mba.webp`, cardImage: `${COURSE_IMG}/Executive%20MBA.webp`, blurb: "A two-year MBA Premium programme with a choice of two specialisations from fifteen.", duration: "2 Years", totalFee: 180000, tag: "Premium", highlights: ["Pick any two of 15", "Financial Management", "Marketing Management", "Data Science & Business Analytics"] },
-  { id: "mca", level: "pg", code: "MCA", degreeOf: "Master of", title: "Computer Applications", image: `${DEGREE}/mca.webp`, cardImage: `${COURSE_IMG}/MCA.webp`, blurb: "MCA with subject areas in Artificial Intelligence and Machine Learning and Data Science.", duration: "2 Years", totalFee: 125000, highlights: ["AI & Machine Learning", "Data Science", "Full-Stack Development"] },
-  { id: "msc-data-science", level: "pg", code: "M.Sc", degreeOf: "Master of Science in", title: "Data Science", image: `${DEGREE}/mca.webp`, cardImage: `${COURSE_IMG}/MSc.png`, blurb: "Master AI, machine learning and big data with a UGC-recognised degree.", duration: "2 Years", totalFee: 120000, highlights: ["Generative AI", "Data Science", "Coursera certifications", "Project work"] },
-  { id: "ma-jmc", level: "pg", code: "MA JMC", degreeOf: "Master of Arts in", title: "Journalism & Mass Communication", image: `${DEGREE}/ma.webp`, cardImage: `${COURSE_IMG}/MAJMC%202.png`, blurb: "Learn digital storytelling, media strategy and content creation.", duration: "2 Years", totalFee: 80000, highlights: ["Journalism", "Advertising & PR", "Media Laws", "Dissertation"] },
-  { id: "ma-english", level: "pg", code: "MA", degreeOf: "Master of Arts in", title: "English Literature", image: `${DEGREE}/ma.webp`, cardImage: `${COURSE_IMG}/MA%20English%20Literature.webp`, blurb: "Enhance your future with some of the finest teachers in the country.", duration: "2 Years", totalFee: 60000, highlights: ["British Literature", "Indian Writing in English", "World Literature", "Linguistics", "Literary Theory"] },
-  { id: "bba", level: "ug", code: "BBA", degreeOf: "Bachelor of", title: "Business Administration", image: `${DEGREE}/bba.webp`, cardImage: `${COURSE_IMG}/BBA.webp`, blurb: "BBA with subject areas in Marketing, Finance, HR, Digital Marketing, Computer Science and Direct Selling.", duration: "3 Years", totalFee: 96000, highlights: ["Marketing Management", "Financial Management", "Human Resource Management", "Digital Marketing", "Direct Selling", "Computer Science"] },
-  { id: "bca", level: "ug", code: "BCA", degreeOf: "Bachelor of", title: "Computer Applications", image: `${DEGREE}/bca.webp`, cardImage: `${COURSE_IMG}/BCA.webp`, blurb: "BCA with subject areas in Artificial Intelligence and Machine Learning, Cyber Security and Data Science.", duration: "3 Years", totalFee: 96000, highlights: ["AI & Machine Learning", "Cyber Security", "Full-Stack Development", "Data Science"] },
-  { id: "bcom-hons", level: "ug", code: "B.Com (Hons.)", degreeOf: "Bachelor of Commerce", title: "(Honours)", degreeName: "Bachelor of Commerce, Honours", image: "/courses/bcom.png", cardImage: `${COURSE_IMG}/Bcom.svg`, blurb: "B.Com (Hons.) with subject areas in Accounting, Finance and Taxation.", duration: "3 Years", totalFee: 90000, highlights: ["Accounting", "Finance", "Taxation"] },
+  { id: "mba", siteTitle: "MBA (Master of Business Administration)", level: "pg", code: "MBA", degreeOf: "Master of", title: "Business Administration", image: `${DEGREE}/mba.webp`, cardImage: `${IMG}/mba.webp`, blurb: "A two-year online MBA with a choice of two specialisations from sixteen.", duration: "2 Years", totalFee: 130000, tag: "Most Popular", highlights: ["Pick any two of 16", "Financial Management", "Marketing Management", "Data Science & Business Analytics", "Digital Marketing", "Human Resource Management"] },
+  { id: "ma-english", siteTitle: "MA (English Literature)", level: "pg", code: "MA", degreeOf: "Master of Arts in", title: "English Literature", image: `${DEGREE}/ma.webp`, cardImage: `${IMG}/ma-english.webp`, blurb: "Enhance your future with some of the finest teachers in the country.", duration: "2 Years", totalFee: 60000, highlights: ["British Literature", "Indian Writing in English", "World Literature", "Linguistics", "Literary Theory"] },
+  { id: "mba-premium", siteTitle: "MBA Premium (Master of Business Administration)", level: "pg", code: "MBA Premium", degreeOf: "Master of Business Administration", title: "MBA Premium", degreeName: "Master of Business Administration", image: `${DEGREE}/mba.webp`, cardImage: `${IMG}/mba-premium.webp`, blurb: "A two-year MBA Premium programme with a choice of two specialisations from fifteen.", duration: "2 Years", totalFee: 180000, tag: "Premium", highlights: ["Pick any two of 15", "Financial Management", "Marketing Management", "Data Science & Business Analytics"] },
+  { id: "mca", siteTitle: "MCA (Master of Computer Applications)", level: "pg", code: "MCA", degreeOf: "Master of", title: "Computer Applications", image: `${DEGREE}/mca.webp`, cardImage: `${IMG}/mca.webp`, blurb: "MCA with subject areas in Artificial Intelligence and Machine Learning and Data Science.", duration: "2 Years", totalFee: 125000, highlights: ["AI & Machine Learning", "Data Science", "Full-Stack Development"] },
+  { id: "msc-data-science", siteTitle: "M.Sc in Data Science", level: "pg", code: "M.Sc", degreeOf: "Master of Science in", title: "Data Science", image: `${DEGREE}/mca.webp`, cardImage: `${IMG}/msc.webp`, blurb: "Master AI, machine learning and big data with a UGC-recognised degree.", duration: "2 Years", totalFee: 120000, highlights: ["Generative AI", "Data Science", "Coursera certifications", "Project work"] },
+  { id: "ma-jmc", siteTitle: "MA in Journalism & Mass Communication", level: "pg", code: "MA JMC", degreeOf: "Master of Arts in", title: "Journalism & Mass Communication", image: `${DEGREE}/ma.webp`, cardImage: `${IMG}/ma-jmc.webp`, blurb: "Learn digital storytelling, media strategy and content creation.", duration: "2 Years", totalFee: 80000, highlights: ["Journalism", "Advertising & PR", "Media Laws", "Dissertation"] },
+  { id: "bba", siteTitle: "Bachelor of Business Administration", level: "ug", code: "BBA", degreeOf: "Bachelor of", title: "Business Administration", image: `${DEGREE}/bba.webp`, cardImage: `${IMG}/bba.webp`, blurb: "BBA with subject areas in Marketing, Finance, HR, Digital Marketing, Computer Science and Direct Selling.", duration: "3 Years", totalFee: 96000, highlights: ["Marketing Management", "Financial Management", "Human Resource Management", "Digital Marketing", "Direct Selling", "Computer Science"] },
+  { id: "bca", siteTitle: "Bachelor of Computer Applications", level: "ug", code: "BCA", degreeOf: "Bachelor of", title: "Computer Applications", image: `${DEGREE}/bca.webp`, cardImage: `${IMG}/bca.webp`, blurb: "BCA with subject areas in Artificial Intelligence and Machine Learning, Cyber Security and Data Science.", duration: "3 Years", totalFee: 96000, highlights: ["AI & Machine Learning", "Cyber Security", "Full-Stack Development", "Data Science"] },
+  { id: "bcom-hons", siteTitle: "Bachelor of Commerce (Honours)", level: "ug", code: "B.Com (Hons.)", degreeOf: "Bachelor of Commerce", title: "(Honours)", degreeName: "Bachelor of Commerce, Honours", image: "/courses/bcom.png", cardImage: `${IMG}/bcom.webp`, blurb: "B.Com (Hons.) with subject areas in Accounting, Finance and Taxation.", duration: "3 Years", totalFee: 90000, highlights: ["Accounting", "Finance", "Taxation"] },
 ];
 
 const FEES: UniFeeRow[] = [
@@ -97,13 +101,13 @@ export const SHOOLINI_LP: UniLpConfig = {
   programsDescription: "Nine UGC-entitled online degrees across business, computing, data science, media, English and commerce, with scholarship-adjusted fees.",
   // As in "Think Rankings & Accreditations" on shoolini.online
   accreditations: [
-    { stat: "A+", name: "NAAC A+ (2024)", detail: "NAAC 2024 accredited A+", logo: "https://shooliniuniversity.com/assets/images/shoolini-NAAC.jpg" },
-    { stat: "Top 200", name: "THE: Top 200 in the World", detail: "Times Higher Education Impact Rankings 2022", logo: "https://shooliniuniversity.com/assets/images/the.png" },
-    { stat: "#1 in India", name: "QS: #1 in India for Citations", detail: "#6 in Asia · QS World University Rankings", logo: `${SITE_IMG}/q.webp` },
-    { stat: "Diamond", name: "QS I-GAUGE Diamond Rated", detail: "QS I-GAUGE Indian Education Ratings", logo: `${SITE_IMG}/logos/QSI.webp` },
-    { stat: "#2 in India", name: "#2 in India in Engineering", detail: "Times Higher Education ranking", logo: "https://shooliniuniversity.com/assets/images/the-ranking.png" },
-    { stat: "#3 in India", name: "#3 in India for Patents", detail: "Among Indian universities", logo: `${SITE_IMG}/ind_tod_new.png` },
-    { stat: "UGC", name: "UGC Entitled Degree", detail: "Entitled by UGC to award degrees in online mode", logo: `${SITE_IMG}/logos/UGC.webp` },
+    { stat: "A+", name: "NAAC A+ (2024)", detail: "NAAC 2024 accredited A+", logo: `${IMG}/naac.jpg` },
+    { stat: "Top 200", name: "THE: Top 200 in the World", detail: "Times Higher Education Impact Rankings 2022", logo: `${IMG}/the-impact.png` },
+    { stat: "#1 in India", name: "QS: #1 in India for Citations", detail: "#6 in Asia · QS World University Rankings", logo: `${IMG}/qs-world.webp` },
+    { stat: "Diamond", name: "QS I-GAUGE Diamond Rated", detail: "QS I-GAUGE Indian Education Ratings", logo: `${IMG}/qs-igauge.webp` },
+    { stat: "#2 in India", name: "#2 in India in Engineering", detail: "Times Higher Education ranking", logo: `${IMG}/the-world.png` },
+    { stat: "#3 in India", name: "#3 in India for Patents", detail: "Among Indian universities", logo: `${IMG}/india-today.png` },
+    { stat: "UGC", name: "UGC Entitled Degree", detail: "Entitled by UGC to award degrees in online mode", logo: `${IMG}/ugc.webp` },
   ],
   rankingsDescription: "NAAC A+ accredited, ranked among the world's top 200 universities, and entitled by UGC to award online degrees.",
   rankingsFootnote: "NAAC A+ (2024) · THE Impact Rankings 2022: Global Top 200 · QS: #1 in India for citations per paper · QS I-GAUGE Diamond · UGC Entitled",

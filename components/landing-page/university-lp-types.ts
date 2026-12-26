@@ -34,6 +34,8 @@ export interface UniProgram {
   blurb?: string;
   /** Short label chip from the university's site, e.g. "In-demand" */
   cardChip?: string;
+  /** Card title exactly as the university's site writes it, e.g. "MBA (Master of Business Administration)" */
+  siteTitle?: string;
 }
 
 /** A ranking / accreditation badge */

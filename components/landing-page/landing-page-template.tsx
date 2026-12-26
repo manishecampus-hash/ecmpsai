@@ -48,8 +48,12 @@ import { isUniVariant } from "./university-lp-accents";
 import { GradCapIcon } from "./lp-brand-icons";
 import {
   DypLearnBeyond,
+  DypLearners,
+  DypReadyToBegin,
   MujLearnerExperience,
   ShooliniPayAfterPlacement,
+  ShooliniPrograms,
+  ShooliniRankings,
   ShooliniRecruiters,
   SmuHeritage,
   SmuVcMessage,
@@ -167,7 +171,15 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       experience: "2+ Yrs. Experience",
     },
   ];
-  const counsellorsSection = data.counsellorsSection && isDba
+  // Shoolini Online: no eligibility and no "Talk to Your Counsellors" section
+  const isShoolini = uni?.key === "shoolini";
+  // D. Y. Patil Online: no About / Eligibility; learner stories and "Ready to Begin? Here’s How." from dypatiledu.com
+  const isDyp = uni?.key === "dypatil";
+  // No eligibility section on the Shoolini, D. Y. Patil, MUJ and SMU pages
+  const hideEligibility = !!uni && (["shoolini", "dypatil", "muj", "smu"] as const).some((k) => k === uni.key);
+  const counsellorsSection = isShoolini
+    ? undefined
+    : data.counsellorsSection && isDba
     ? {
         ...data.counsellorsSection,
         counsellors: data.counsellorsSection.counsellors?.map((c, i) => ({
@@ -266,11 +278,13 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
         ]
       : uni
       ? [
-          { id: "lp-about", label: "About" },
+          !isShoolini && !isDyp && { id: "lp-about", label: "About" },
+          isShoolini && { id: "lp-rankings", label: "Rankings" },
           { id: "programs", label: "Programs" },
-          { id: "lp-rankings", label: "Rankings" },
+          !isShoolini && { id: "lp-rankings", label: "Rankings" },
           { id: "lp-fees", label: "Fees" },
-          { id: "lp-eligibility", label: "Eligibility" },
+          !hideEligibility && { id: "lp-eligibility", label: "Eligibility" },
+          isDyp && { id: "lp-learners", label: "Learners" },
           { id: "lp-admission", label: "Admission" },
           { id: "lp-why-ecampus", label: "Why eCampus" },
           hasCounsellors && { id: "lp-counsellors", label: "Counsellors" },
@@ -393,9 +407,15 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
           <ShooliniPayAfterPlacement />
         </div>
       )}
+      {/* Shoolini: "THINK RANKINGS & ACCREDITATIONS" right after "JEETO CAREER KI RACE" */}
+      {isShoolini && (
+        <div id="lp-rankings" className="scroll-mt-28">
+          <ShooliniRankings />
+        </div>
+      )}
 
       {/* CU / VGU: "About <University> Online" (as on cu / vgu.ecampusapp.com), right after the hero like GLA's */}
-      {uni && (
+      {uni && !isShoolini && !isDyp && (
         <div id="lp-about" className="scroll-mt-28">
           <LpAbout data={uni.about} />
         </div>
@@ -413,6 +433,8 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       <div id="programs" className="scroll-mt-28">
         {isGla ? (
           <GlaPrograms />
+        ) : isShoolini ? (
+          <ShooliniPrograms uni={uni!} />
         ) : uni ? (
           <UniPrograms uni={uni} />
         ) : isMba && mbaUniversities.length > 0 ? (
@@ -447,9 +469,11 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
       {/* CU / VGU: rankings, programme-wise fee structure, eligibility and admission steps */}
       {uni && (
         <>
-          <div id="lp-rankings" className="scroll-mt-28">
-            <UniRankings uni={uni} />
-          </div>
+          {!isShoolini && (
+            <div id="lp-rankings" className="scroll-mt-28">
+              <UniRankings uni={uni} />
+            </div>
+          )}
           <div id="lp-fees" className="scroll-mt-28">
             <LpMbaFeeStructure
               plans={uni.feePlans}
@@ -463,15 +487,27 @@ export function LandingPageTemplate({ data, isPreview, mbaCourse, media }: Landi
               tone="white"
             />
           </div>
-          <div id="lp-eligibility" className="scroll-mt-28">
-            <UniEligibility uni={uni} />
-          </div>
+          {!hideEligibility && (
+            <div id="lp-eligibility" className="scroll-mt-28">
+              <UniEligibility uni={uni} />
+            </div>
+          )}
+          {isDyp && (
+            <div id="lp-learners" className="scroll-mt-28">
+              <DypLearners />
+            </div>
+          )}
           <div id="lp-admission" className="scroll-mt-28">
-            <MbaAdmissionJourney
-              steps={uni.admissionSteps}
-              heading={`${uni.shortName} *Admission Process*`}
-              description={uni.admissionDescription}
-            />
+            {/* D. Y. Patil: "Ready to Begin? Here’s How." (who should enroll + admission steps) in place of the shared steps */}
+            {isDyp ? (
+              <DypReadyToBegin />
+            ) : (
+              <MbaAdmissionJourney
+                steps={uni.admissionSteps}
+                heading={`${uni.shortName} *Admission Process*`}
+                description={uni.admissionDescription}
+              />
+            )}
           </div>
         </>
       )}

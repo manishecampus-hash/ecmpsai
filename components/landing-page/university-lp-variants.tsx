@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock3, Download } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { ApplyNowButton, BrochureButton } from "@/components/form/apply-now-modal";
 import { LpHeading, LpReveal, LpSection } from "./lp-ui";
 import type { UniLevel, UniLpConfig, UniProgram } from "./university-lp-types";
@@ -14,7 +14,7 @@ import { DypCalendarIcon, DypTickIcon, ManipalDurationIcon, ManipalTimeIcon } fr
 //   SMU & MUJ (Online Manipal sites) – gradient cards over a campus photo: degree, months, weekly hours, INR fee band,
 //                                      "Download Brochure →" and an underlined link; round arrows under the row
 //   D. Y. Patil – course photo + label chips + Brochure / Apply, as in its "Explore Online Programs"
-//   Shoolini    – course banners and descriptions from shoolini.online
+//   Shoolini    – no carousel: see ShooliniPrograms in university-lp-sections.tsx (server component)
 // Rankings & accreditations use the shared logo strip (UniRankings), same as CU / VGU.
 
 export type { UniVariantKey };
@@ -335,48 +335,6 @@ function DypCard({ p }: { p: UniProgram }) {
   );
 }
 
-/* ═════════════════ Shoolini: course banner cards ═════════════════ */
-
-function ShooliniCard({ p, universityName }: { p: UniProgram; universityName: string }) {
-  const src = p.cardImage ?? p.image;
-  return (
-    <article className="group flex w-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_26px_-18px_rgba(224,58,60,0.5)] hover:ring-[#e03a3c]/40">
-      <div className="relative aspect-[12/5] overflow-hidden bg-slate-100">
-        <Image
-          src={src}
-          alt={`${fullDegree(p)}, ${universityName}`}
-          fill
-          sizes="(max-width: 640px) 84vw, (max-width: 1024px) 46vw, 370px"
-          quality={75}
-          unoptimized={src.endsWith(".svg")}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-        />
-        {p.tag && (
-          <span className="absolute right-0 top-3 rounded-l-md bg-gradient-to-r from-[#fd1d1d] to-[#ff50fb] py-1 pl-2.5 pr-3 text-[11px] font-black uppercase tracking-wide text-white">{p.tag}</span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h4 className="text-[17px] font-extrabold leading-snug text-[#111111]">
-          {p.code} <span className="font-semibold text-slate-500">({fullDegree(p)})</span>
-        </h4>
-        <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-600">
-          <Clock3 className="h-4 w-4 text-[#e03a3c]" /> {p.duration}
-        </p>
-        {p.blurb && <p className="mb-4 mt-2.5 line-clamp-2 text-[13.5px] leading-relaxed text-slate-600">{p.blurb}</p>}
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-dashed border-slate-200 pt-4">
-          <div>
-            <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">Fee after scholarship</p>
-            <p className="text-[16px] font-black text-[#111111]">{rupees(p.totalFee)}</p>
-          </div>
-          <ApplyNowButton className="group/btn inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111111] px-4 text-[13px] font-extrabold text-white transition-colors hover:bg-[#e03a3c]">
-            Apply Now <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
-          </ApplyNowButton>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 /* ───────────────────────── Dispatch ───────────────────────── */
 
 export function UniVariantPrograms({ uni, variant }: { uni: UniLpConfig; variant: UniVariantKey }) {
@@ -394,5 +352,6 @@ export function UniVariantPrograms({ uni, variant }: { uni: UniLpConfig; variant
     );
   }
   if (variant === "dypatil") return <ProgramsSection uni={uni} accent={accent} renderCard={(p) => <DypCard p={p} />} />;
-  return <ProgramsSection uni={uni} accent={accent} renderCard={(p) => <ShooliniCard p={p} universityName={uni.fullName} />} />;
+  // Shoolini: static grid, rendered on the server by ShooliniPrograms (university-lp-sections.tsx)
+  return null;
 }

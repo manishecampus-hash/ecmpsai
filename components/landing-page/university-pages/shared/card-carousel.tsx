@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useScroller } from "./use-scroller";
 
 /**
  * Card row for the LPU and Amity pages: native scrolling with snap points (swipe on touch) plus the arrows of the
@@ -30,35 +31,7 @@ export function CardCarousel({
   panelKey?: string;
   children: React.ReactNode;
 }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const overflowing = !(edge.start && edge.end);
-
-  const update = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    const start = el.scrollLeft <= 4;
-    const end = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
-    setEdge((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  }, []);
-
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [update, children]);
-
-  const move = (direction: 1 | -1) => {
-    const el = track.current;
-    const card = el?.firstElementChild as HTMLElement | null;
-    if (!el || !card) return;
-    // As many whole cards as are visible, at least one
-    const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
-    el.scrollBy({ left: direction * step * Math.max(1, Math.floor((el.clientWidth + 8) / step)), behavior: "smooth" });
-  };
+  const { track, start, end, overflowing, move } = useScroller(children);
 
   const square = "flex h-11 w-11 items-center justify-center transition-colors duration-200 disabled:cursor-default sm:h-[50px] sm:w-[50px]";
   const round =
@@ -71,10 +44,10 @@ export function CardCarousel({
           {header}
           {arrows === "square" && overflowing && (
             <div className="mt-4 flex w-fit border border-[#f5eee6] max-lg:mx-auto lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
-              <button type="button" aria-label="Previous" onClick={() => move(-1)} disabled={edge.start} className={`${square} bg-[#fffefa] text-[#222] hover:bg-[#fadbc6] disabled:text-[#bbb] disabled:hover:bg-[#fffefa]`}>
+              <button type="button" aria-label="Previous" onClick={() => move(-1)} disabled={start} className={`${square} bg-[#fffefa] text-[#222] hover:bg-[#fadbc6] disabled:text-[#bbb] disabled:hover:bg-[#fffefa]`}>
                 <ArrowLeft className="h-5 w-5" />
               </button>
-              <button type="button" aria-label="Next" onClick={() => move(1)} disabled={edge.end} className={`${square} bg-[#f58220] text-[#222] hover:bg-[#e06f10] disabled:bg-[#fadbc6] disabled:text-[#999]`}>
+              <button type="button" aria-label="Next" onClick={() => move(1)} disabled={end} className={`${square} bg-[#f58220] text-[#222] hover:bg-[#e06f10] disabled:bg-[#fadbc6] disabled:text-[#999]`}>
                 <ArrowRight className="h-5 w-5" />
               </button>
             </div>
@@ -85,8 +58,7 @@ export function CardCarousel({
         <div
           key={panelKey}
           {...panel}
-          ref={track}
-          onScroll={update}
+          {...track}
           className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-6 pt-3 [scrollbar-width:none] sm:-mx-2 sm:scroll-px-2 sm:gap-6 sm:px-2 [&::-webkit-scrollbar]:hidden"
         >
           {React.Children.map(children, (child) => (
@@ -95,10 +67,10 @@ export function CardCarousel({
         </div>
         {arrows === "round" && overflowing && (
           <>
-            <button type="button" aria-label="Previous" onClick={() => move(-1)} disabled={edge.start} className={`${round} -left-2 sm:-left-4`}>
+            <button type="button" aria-label="Previous" onClick={() => move(-1)} disabled={start} className={`${round} -left-2 sm:-left-4`}>
               <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
             </button>
-            <button type="button" aria-label="Next" onClick={() => move(1)} disabled={edge.end} className={`${round} -right-2 sm:-right-4`}>
+            <button type="button" aria-label="Next" onClick={() => move(1)} disabled={end} className={`${round} -right-2 sm:-right-4`}>
               <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
             </button>
           </>

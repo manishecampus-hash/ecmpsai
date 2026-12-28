@@ -17,7 +17,10 @@ import { AmityAnswers } from "./amity/amity-answers";
 import { AmityHeroShortcuts } from "./amity/amity-hero-shortcuts";
 import { AmityPrograms } from "./amity/amity-programs";
 import { AmityAccreditations, AmityKnowledgeHub, AmitySection } from "./amity/amity-sections";
+import { AtlasLearners, AtlasSpotlight } from "./atlas/atlas-carousels";
+import { AtlasLeaders } from "./atlas/atlas-leaders";
 import { AtlasPrograms } from "./atlas/atlas-programs";
+import { AtlasAccreditations, AtlasLimits, AtlasPartners } from "./atlas/atlas-sections";
 import { UNIVERSITY_FONT_CLASS } from "./shared/fonts";
 import { UniversityHero } from "./shared/university-hero";
 import type { UniversityKey, UniversityPageConfig } from "./shared/types";
@@ -31,8 +34,8 @@ interface PageSection {
   node: React.ReactNode;
 }
 
-/** Sections taken from the university's own site, in page order. `middle` comes after the fee and admission sections. */
-const UNIVERSITY_SECTIONS: Record<UniversityKey, { top: PageSection[]; middle: PageSection[] }> = {
+/** Sections taken from the university's own site, in page order. `middle` comes after the fee section, `bottom` after "Why eCampus". */
+const UNIVERSITY_SECTIONS: Record<UniversityKey, { top: PageSection[]; middle: PageSection[]; bottom?: PageSection[] }> = {
   lpu: {
     top: [
       { id: "lp-rankings", nav: "Rankings", node: <LpuRankings /> },
@@ -64,8 +67,16 @@ const UNIVERSITY_SECTIONS: Record<UniversityKey, { top: PageSection[]; middle: P
     middle: [{ id: "lp-knowledge-hub", nav: "Knowledge Hub", node: <AmityKnowledgeHub /> }],
   },
   atlas: {
-    top: [{ id: "programs", nav: "Programs", node: <AtlasPrograms /> }],
+    top: [
+      { id: "lp-rankings", nav: "Accreditations", node: <AtlasAccreditations /> },
+      { id: "programs", nav: "Programs", node: <AtlasPrograms /> },
+      { id: "lp-leaders", nav: "Leadership", node: <AtlasLeaders /> },
+      { id: "lp-placements", nav: "Companies", node: <AtlasPartners /> },
+      { id: "lp-limits", node: <AtlasLimits /> },
+      { id: "lp-spotlight", nav: "Spotlight", node: <AtlasSpotlight /> },
+    ],
     middle: [],
+    bottom: [{ id: "lp-learners", nav: "Learners", node: <AtlasLearners /> }],
   },
 };
 
@@ -106,6 +117,7 @@ export default function UniversityPage({ university, data, isPreview }: { univer
     });
   }
   sections.push({ id: "lp-why-ecampus", nav: "Why eCampus", node: <LpWhyEcampus program={key} /> });
+  sections.push(...(own.bottom ?? []));
   if (data.counsellorsSection?.counsellors?.length) {
     sections.push({
       id: "lp-counsellors",

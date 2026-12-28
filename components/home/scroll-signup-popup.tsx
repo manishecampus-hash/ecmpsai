@@ -104,7 +104,10 @@ export default function ScrollSignupPopup() {
 
   const talkToExpert = () => {
     close();
-    setApplyOpen(true);
+    // Landing pages: open the page's own Apply form, so the lead carries that page's source and course list
+    // (same signal as the header's "Apply Now", handled in DbaGiftButton)
+    if (pathname?.startsWith("/lp/")) window.dispatchEvent(new CustomEvent("lp-open-apply"));
+    else setApplyOpen(true);
   };
 
   if (isDashboard) return null;

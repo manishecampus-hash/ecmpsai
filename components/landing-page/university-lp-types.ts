@@ -113,12 +113,23 @@ export const UNI_FEE_CARD_TITLES = {
   semester: "Per Semester Fee",
 };
 
+/** One programme's fees, for buildFeePlans */
+export interface FeePlanRow {
+  id: string;
+  code: string;
+  label: string;
+  years: number;
+  total: number;
+  perSemester: number;
+  /** Yearly amount when the university publishes one (otherwise total ÷ years) */
+  perYear?: number;
+}
+
 /** Fee rows → the plan shape the shared fee section (LpMbaFeeStructure) uses: total / yearly / per-semester cards */
-export function toFeePlans(rows: UniFeeRow[], location: string, source: string): MbaFeePlan[] {
+export function buildFeePlans(rows: FeePlanRow[], shared: Pick<MbaFeePlan, "location" | "source" | "emi" | "extras">): MbaFeePlan[] {
   return rows.map((r) => {
-    const years = r.level === "pg" ? 2 : 3;
-    const semesters = years * 2;
-    const duration = `${years} Years · ${semesters} Semesters`;
+    const semesters = r.years * 2;
+    const duration = `${r.years} ${r.years === 1 ? "Year" : "Years"} · ${semesters} Semesters`;
     const total = { effective: r.total, effectiveLabel: "Total programme fee" };
     return {
       id: r.id,
@@ -126,14 +137,25 @@ export function toFeePlans(rows: UniFeeRow[], location: string, source: string):
       code: r.code,
       label: r.label,
       name: r.label,
-      location,
       tabNote: duration,
       duration,
-      oneTime: { price: r.total, note: `Complete ${years}-year programme`, ...total },
-      annual: { price: r.perYear ?? Math.round(r.total / years), per: "/year", note: `${years} years · 2 semesters each`, ...total },
+      oneTime: { price: r.total, note: `Complete ${r.years}-year programme`, ...total },
+      annual: {
+        price: r.perYear ?? Math.round(r.total / r.years),
+        per: "/year",
+        note: r.years === 1 ? "2 semesters" : `${r.years} years · 2 semesters each`,
+        ...total,
+      },
       semester: { price: r.perSemester, per: "/semester", note: `${semesters} semesters in total`, ...total },
-      emi: "EMI option available",
-      source,
+      ...shared,
     };
   });
+}
+
+/** buildFeePlans for pages whose programmes are all 2-year PG or 3-year UG degrees */
+export function toFeePlans(rows: UniFeeRow[], location: string, source: string): MbaFeePlan[] {
+  return buildFeePlans(
+    rows.map((r) => ({ ...r, years: r.level === "pg" ? 2 : 3 })),
+    { location, source, emi: "EMI option available" },
+  );
 }

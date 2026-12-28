@@ -21,10 +21,12 @@ interface LandingPageFaqProps {
   faqSection?: LandingPageFaqData;
   /** Options for the Apply form's course dropdown on this page */
   formCourses?: string[];
+  /** Let a long heading wrap instead of cutting it to one line on the polished /lp pages */
+  wrapHeading?: boolean;
 }
 
 // Same look as the home page FAQ: heading + help card on the left, accordion on the right.
-export function LandingPageFaq({ faqSection, formCourses }: LandingPageFaqProps) {
+export function LandingPageFaq({ faqSection, formCourses, wrapHeading }: LandingPageFaqProps) {
   const faqs = faqSection?.faqs || [];
   // First answer open; the rest open on click
   const [openIndexes, setOpenIndexes] = useState<number[]>([0]);
@@ -74,7 +76,7 @@ export function LandingPageFaq({ faqSection, formCourses }: LandingPageFaqProps)
             FAQ
           </span>
 
-          <h2 className="mt-2 text-[22px] font-extrabold leading-tight tracking-[-0.5px] text-gray-900 sm:text-3xl lg:text-4xl lp:w-full lp:truncate lp:pb-0.5">
+          <h2 className={`mt-2 text-[22px] font-extrabold leading-tight tracking-[-0.5px] text-gray-900 sm:text-3xl lg:text-4xl ${wrapHeading ? "[text-wrap:balance]" : "lp:w-full lp:truncate lp:pb-0.5"}`}>
             <HighlightedTitle text={sectionHeading} fallbackLastWord highlightClassName="text-red-500" />
           </h2>
 

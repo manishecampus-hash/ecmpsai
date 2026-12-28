@@ -7,6 +7,8 @@ import LandingPageTemplate, {
 import type { MbaCourseData } from "@/components/landing-page/landing-page-mba-extras";
 import type { MediaArticle } from "@/components/home/media-marquee";
 import { lpFaviconForPath } from "@/components/landing-page/lp-favicons";
+import UniversityPage from "@/components/landing-page/university-pages/university-page";
+import { getUniversityPage } from "@/components/landing-page/university-pages/registry";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -143,6 +145,12 @@ export default async function DynamicLandingPage({
 
   if (!data) {
     notFound();
+  }
+
+  // LPU / Amity / ATLAS: pages styled after the university's own site
+  const university = getUniversityPage(slug);
+  if (university) {
+    return <UniversityPage university={university} data={data} isPreview={isPreview} />;
   }
 
   return <LandingPageTemplate data={data} isPreview={isPreview} mbaCourse={mbaCourse} media={media} />;

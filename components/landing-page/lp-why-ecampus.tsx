@@ -25,6 +25,9 @@ import { MUJ_LP } from "./muj-online-data";
 import { DYPATIL_LP } from "./dypatil-online-data";
 import { SHOOLINI_LP } from "./shoolini-online-data";
 import { GradCapIcon } from "./lp-brand-icons";
+import { LPU_LP, LPU_PROGRAMS } from "./university-pages/lpu/lpu-data";
+import { AMITY_LP, AMITY_PROGRAMS } from "./university-pages/amity/amity-data";
+import { ATLAS_LP, ATLAS_PROGRAMS } from "./university-pages/atlas/atlas-data";
 
 // "Why eCampus" — same layout on the MBA and DBA landing pages, programme-specific copy.
 // Neutral (white / slate) surface; colour comes from soft per-card accents, red is used only for the main CTA.
@@ -57,7 +60,7 @@ interface WhyEcampusCopy {
   cta: string;
 }
 
-type ProgramKey = "dba" | "mba" | "gla" | "cu" | "vgu" | "smu" | "muj" | "dypatil" | "shoolini";
+type ProgramKey = "dba" | "mba" | "gla" | "cu" | "vgu" | "smu" | "muj" | "dypatil" | "shoolini" | "lpu" | "amity" | "atlas";
 
 function singleUniversityCopy(name: string, count: number): WhyEcampusCopy {
   return {
@@ -83,6 +86,14 @@ function singleUniversityCopy(name: string, count: number): WhyEcampusCopy {
     ctaTitle: `Not sure which ${name} programme is right for you?`,
     ctaPoints: ["Free programme guidance", "Eligibility check", "No obligation"],
     cta: "Talk to a Programme Expert",
+  };
+}
+
+/** Same copy for names that already end in "Online" ("LPU Online programme", not "LPU Online online programme") */
+function brandCopy(name: string, count: number): WhyEcampusCopy {
+  return {
+    ...singleUniversityCopy(name, count),
+    description: `Compare, choose and apply to the right ${name} programme, with expert help at every step.`,
   };
 }
 
@@ -205,6 +216,9 @@ const COPY: Partial<Record<ProgramKey, WhyEcampusCopy>> = {
   muj: singleUniversityCopy(MUJ_LP.shortName, MUJ_LP.programs.length),
   dypatil: singleUniversityCopy(DYPATIL_LP.shortName, DYPATIL_LP.programs.length),
   shoolini: singleUniversityCopy(SHOOLINI_LP.shortName, SHOOLINI_LP.programs.length),
+  lpu: brandCopy(LPU_LP.shortName, LPU_PROGRAMS.filter((p) => p.level !== "diploma").length),
+  amity: brandCopy(AMITY_LP.shortName, AMITY_PROGRAMS.length),
+  atlas: brandCopy(ATLAS_LP.shortName, ATLAS_PROGRAMS.filter((p) => p.type === "degree").length),
 };
 
 const WHY_CSS = `
@@ -215,7 +229,7 @@ const WHY_CSS = `
   @media (prefers-reduced-motion: reduce) { .lp-why-card:hover .lp-why-icon, .lp-why-cta-sheen { animation: none; } }
 `;
 
-const UNIVERSITY_STYLED = new Set<ProgramKey>(["smu", "muj", "dypatil", "shoolini"]);
+const UNIVERSITY_STYLED = new Set<ProgramKey>(["smu", "muj", "dypatil", "shoolini", "lpu", "amity", "atlas"]);
 
 export function LpWhyEcampus({ program }: { program: ProgramKey }) {
   const c = COPY[program] ?? COPY.mba!;

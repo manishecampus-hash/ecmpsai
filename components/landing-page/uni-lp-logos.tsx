@@ -7,6 +7,8 @@ import Image from "next/image";
 export interface CroppableLogo {
   src: string;
   alt: string;
+  /** Serve through the image optimizer (the 170 KB PNG becomes a few KB) instead of the CDN file as-is */
+  optimize?: boolean;
 }
 
 export const CU_BADGE_LOGO: CroppableLogo = {
@@ -39,6 +41,24 @@ export const SHOOLINI_BADGE_LOGO: CroppableLogo = {
   alt: "Shoolini University Online",
 };
 
+export const LPU_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/lpu-lp-logo.png",
+  alt: "LPU Online and eCampus: 4 years enrollment partner",
+  optimize: true,
+};
+
+export const AMITY_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/amity-lp-logo.png",
+  alt: "Amity University Online and eCampus: 4 years enrollment partner",
+  optimize: true,
+};
+
+export const ATLAS_BADGE_LOGO: CroppableLogo = {
+  src: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/atlas-lp-logo.png",
+  alt: "ATLAS SkillTech University and eCampus: 4 years enrollment partner",
+  optimize: true,
+};
+
 /** The university logo for a single-university LP, if the path is configured here. */
 export function uniLogoForPath(pathname?: string | null): CroppableLogo | null {
   const slug = (pathname ?? "").toLowerCase().match(/^\/lp\/([^/?#]+)/)?.[1] ?? "";
@@ -48,6 +68,9 @@ export function uniLogoForPath(pathname?: string | null): CroppableLogo | null {
   if (slug === "muj-online") return MUJ_BADGE_LOGO;
   if (slug === "dypatil-online") return DYPATIL_BADGE_LOGO;
   if (slug === "shoolini-online") return SHOOLINI_BADGE_LOGO;
+  if (slug === "uonline" || slug === "lpuonline") return LPU_BADGE_LOGO;
+  if (slug === "amity-online" || slug === "amityonline") return AMITY_BADGE_LOGO;
+  if (slug === "atlas-online" || slug === "atlasonline") return ATLAS_BADGE_LOGO;
   return null;
 }
 
@@ -74,7 +97,7 @@ export function CroppedLogo({
         fill
         priority={priority}
         sizes="(min-width: 640px) 240px, 210px"
-        unoptimized // CDN files served as-is (SVG / pre-sized PNG), same as the hero pill
+        unoptimized={!logo.optimize} // CDN files served as-is (SVG / pre-sized PNG), same as the hero pill
         className="object-contain"
       />
     </span>

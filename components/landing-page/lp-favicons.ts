@@ -1,8 +1,12 @@
+import { AMITY_IMG, ATLAS_IMG, LPU_IMG } from "./university-pages/shared/assets";
+
 export interface LpFavicon {
   icon: string;
   shortcut: string;
   apple: string;
 }
+
+const sameIcon = (url: string): LpFavicon => ({ icon: url, shortcut: url, apple: url });
 
 /** Brand favicons for university landing pages, keyed by their /lp URL slug. */
 const LP_FAVICONS: Record<string, LpFavicon> = {
@@ -41,6 +45,9 @@ const LP_FAVICONS: Record<string, LpFavicon> = {
     shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
     apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
   },
+  uonline: sameIcon(`${LPU_IMG}/favicon.png`),
+  "amity-online": sameIcon(`${AMITY_IMG}/favicon.ico`),
+  "atlas-online": sameIcon(`${ATLAS_IMG}/favicon.png`),
 };
 
 /** Return the university favicon for an LP path or slug, if one is configured. */

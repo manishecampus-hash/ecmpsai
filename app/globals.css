@@ -95,6 +95,57 @@
     --c-brand: 224 58 60;
   }
 
+  /* LPU Online (/lp/uonline): lpuonline.com orange #F58220 (500; 600 is slightly deeper so white button text stays readable) */
+  :root:has(.lp-theme-lpu),
+  .lp-theme-lpu {
+    --c-red-50: 253 247 243; --c-red-100: 251 237 226; --c-red-200: 247 215 192; --c-red-300: 241 185 144;
+    --c-red-400: 233 148 86; --c-red-500: 245 130 32; --c-red-600: 224 102 14; --c-red-700: 184 84 11;
+    --c-red-800: 148 67 9; --c-red-900: 121 55 8; --c-red-950: 72 33 4;
+    --c-rose-50: 254 248 243; --c-rose-100: 254 239 227; --c-rose-200: 252 220 194; --c-rose-300: 250 192 148;
+    --c-rose-400: 247 160 92; --c-rose-500: 246 138 3; --c-rose-600: 244 119 22; --c-rose-700: 200 98 18;
+    --c-rose-800: 161 79 15; --c-rose-900: 132 64 12; --c-rose-950: 78 38 7;
+    --c-amber-50: 254 249 242; --c-amber-100: 252 241 224; --c-amber-200: 248 225 189; --c-amber-300: 244 201 138;
+    --c-amber-400: 238 173 76; --c-amber-500: 245 158 11; --c-amber-600: 230 138 0; --c-amber-700: 189 113 0;
+    --c-amber-800: 152 91 0; --c-amber-900: 124 75 0; --c-amber-950: 74 44 0;
+    --c-brand: 224 102 14;
+  }
+
+  /* Amity Online (/lp/amity-online): amityonline.com navy #1A325D (600) with yellow #FFC907 (amber 500) */
+  :root:has(.lp-theme-amity),
+  .lp-theme-amity {
+    --c-red-50: 244 245 247; --c-red-100: 228 230 236; --c-red-200: 195 202 213; --c-red-300: 150 161 180;
+    --c-red-400: 95 112 142; --c-red-500: 44 76 134; --c-red-600: 26 50 93; --c-red-700: 21 41 76;
+    --c-red-800: 17 33 61; --c-red-900: 14 27 50; --c-red-950: 8 16 30;
+    --c-rose-50: 244 246 250; --c-rose-100: 230 234 242; --c-rose-200: 200 210 228; --c-rose-300: 157 175 207;
+    --c-rose-400: 107 134 182; --c-rose-500: 56 100 178; --c-rose-600: 43 82 150; --c-rose-700: 35 67 123;
+    --c-rose-800: 28 54 99; --c-rose-900: 23 44 81; --c-rose-950: 14 26 48;
+    --c-amber-50: 253 250 242; --c-amber-100: 250 244 224; --c-amber-200: 244 230 189; --c-amber-300: 236 211 138;
+    --c-amber-400: 255 211 56; --c-amber-500: 255 201 7; --c-amber-600: 214 160 0; --c-amber-700: 175 131 0;
+    --c-amber-800: 141 106 0; --c-amber-900: 116 86 0; --c-amber-950: 68 51 0;
+    --c-brand: 26 50 93;
+  }
+
+  /* ATLAS Online (/lp/atlas-online): atlasonline.edu.in indigo #342B7C (600) with its teal #02A7B6 (rose / amber) */
+  :root:has(.lp-theme-atlas),
+  .lp-theme-atlas {
+    --c-red-50: 245 244 248; --c-red-100: 231 230 239; --c-red-200: 202 200 221; --c-red-300: 162 157 195;
+    --c-red-400: 113 107 163; --c-red-500: 76 66 158; --c-red-600: 52 43 124; --c-red-700: 43 35 102;
+    --c-red-800: 34 28 82; --c-red-900: 28 23 67; --c-red-950: 17 14 40;
+    --c-rose-50: 242 249 250; --c-rose-100: 225 241 243; --c-rose-200: 189 225 228; --c-rose-300: 139 202 208;
+    --c-rose-400: 78 174 184; --c-rose-500: 2 167 182; --c-rose-600: 2 140 153; --c-rose-700: 2 115 125;
+    --c-rose-800: 1 92 101; --c-rose-900: 1 76 83; --c-rose-950: 1 45 49;
+    --c-amber-50: 242 249 250; --c-amber-100: 225 241 243; --c-amber-200: 189 225 228; --c-amber-300: 139 202 208;
+    --c-amber-400: 78 174 184; --c-amber-500: 45 205 210; --c-amber-600: 2 140 153; --c-amber-700: 2 115 125;
+    --c-amber-800: 1 92 101; --c-amber-900: 1 76 83; --c-amber-950: 1 45 49;
+    --c-brand: 52 43 124;
+  }
+
+  /* These pages also use the university’s own typeface (components/landing-page/university-pages/shared/fonts.ts): font-sans reads
+     --font-inter and headings read --font-quicksand, so pointing both at the brand font re-types the whole page. */
+  .lp-theme-lpu { --font-inter: var(--font-rupee), var(--font-lpu); --font-quicksand: var(--font-inter); }
+  .lp-theme-amity { --font-inter: var(--font-amity); --font-quicksand: var(--font-inter); font-variant-numeric: lining-nums; }
+  .lp-theme-atlas { --font-inter: var(--font-atlas); --font-quicksand: var(--font-inter); }
+
   @keyframes shimmer {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(350%); }

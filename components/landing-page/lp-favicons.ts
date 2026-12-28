@@ -45,7 +45,7 @@ const LP_FAVICONS: Record<string, LpFavicon> = {
     shortcut: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
     apple: "https://ecampus-admin-ui.b-cdn.net/ecampus-images/shoolni-favicon.png",
   },
-  uonline: sameIcon(`${LPU_IMG}/favicon.png`),
+  "online-lpu": sameIcon(`${LPU_IMG}/favicon.png`),
   "amity-online": sameIcon(`${AMITY_IMG}/favicon.ico`),
   "atlas-online": sameIcon(`${ATLAS_IMG}/favicon.png`),
 };

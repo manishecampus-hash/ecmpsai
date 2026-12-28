@@ -5,7 +5,7 @@ import { LPU_LP } from "./lpu/lpu-data";
 
 /** Admin-panel slug → page. The second spelling is the one used in the pages' canonical URLs. */
 const UNIVERSITY_PAGES: Record<string, UniversityPageConfig> = {
-  uonline: LPU_LP,
+  "online-lpu": LPU_LP,
   lpuonline: LPU_LP,
   "amity-online": AMITY_LP,
   amityonline: AMITY_LP,

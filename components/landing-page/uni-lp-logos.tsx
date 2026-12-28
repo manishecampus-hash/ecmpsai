@@ -68,7 +68,7 @@ export function uniLogoForPath(pathname?: string | null): CroppableLogo | null {
   if (slug === "muj-online") return MUJ_BADGE_LOGO;
   if (slug === "dypatil-online") return DYPATIL_BADGE_LOGO;
   if (slug === "shoolini-online") return SHOOLINI_BADGE_LOGO;
-  if (slug === "uonline" || slug === "lpuonline") return LPU_BADGE_LOGO;
+  if (slug === "online-lpu" || slug === "lpuonline") return LPU_BADGE_LOGO;
   if (slug === "amity-online" || slug === "amityonline") return AMITY_BADGE_LOGO;
   if (slug === "atlas-online" || slug === "atlasonline") return ATLAS_BADGE_LOGO;
   return null;

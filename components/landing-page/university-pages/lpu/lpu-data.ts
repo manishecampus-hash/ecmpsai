@@ -2,7 +2,7 @@ import { buildFeePlans } from "../../university-lp-types";
 import type { UniversityPageConfig } from "../shared/types";
 import { LPU_IMG } from "../shared/assets";
 
-// Content of /lp/uonline, as published on lpuonline.com (checked December 2026).
+// Content of /lp/online-lpu, as published on lpuonline.com (checked December 2026).
 // Fees are per semester after the university's 20% fee concession, and include the ₹2,000 examination fee.
 
 export type LpuLevel = "pg" | "ug" | "diploma";

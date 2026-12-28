@@ -95,7 +95,7 @@
     --c-brand: 224 58 60;
   }
 
-  /* LPU Online (/lp/uonline): lpuonline.com orange #F58220 (500; 600 is slightly deeper so white button text stays readable) */
+  /* LPU Online (/lp/online-lpu): lpuonline.com orange #F58220 (500; 600 is slightly deeper so white button text stays readable) */
   :root:has(.lp-theme-lpu),
   .lp-theme-lpu {
     --c-red-50: 253 247 243; --c-red-100: 251 237 226; --c-red-200: 247 215 192; --c-red-300: 241 185 144;

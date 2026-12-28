@@ -14,7 +14,7 @@ export const LP_LEAD_SOURCES: Record<string, string> = {
   "shoolini-online": "SU ECAMPUS LP",
   "dypatil-online": "DYP ECAMPUS LP",
   "amity-online": "AMITY ECAMPUS LP",
-  "uonline": "LPU ECAMPUS LP",
+  "online-lpu": "LPU ECAMPUS LP",
   "atlas-online": "ATLAS ECAMPUS LP",
 };
 

@@ -8,7 +8,7 @@ import { LPU_IMG } from "../shared/assets";
 import { LpuHeading } from "./lpu-heading";
 import { LPU_HALL_OF_FAME, LPU_MORE_THAN_DEGREE, LPU_RANKINGS, LPU_RECRUITERS, LPU_TEACHING_POINTS } from "./lpu-data";
 
-// Sections of /lp/uonline laid out like lpuonline.com. Server components; only the card rows ship JavaScript.
+// Sections of /lp/online-lpu laid out like lpuonline.com. Server components; only the card rows ship JavaScript.
 
 function Section({ muted, children }: { muted?: boolean; children: React.ReactNode }) {
   return (

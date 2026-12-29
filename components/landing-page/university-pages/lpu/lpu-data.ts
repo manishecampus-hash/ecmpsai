@@ -97,6 +97,8 @@ export const lpuProgramImage = (id: string) => `${LPU_IMG}/programs/${id}.webp`;
 export const LPU_LP: UniversityPageConfig = {
   key: "lpu",
   shortName: "LPU Online",
+  disclosure: "Admissions facilitated by eCampus, an Enrollment Partner for LPU Online.",
+  heroDisclosure: "eCampus: Enrollment Partner",
   themeClass: "lp-theme-lpu",
   // Exact course names given for the CRM, spacing and dots included: do not tidy them up
   formCourses: [

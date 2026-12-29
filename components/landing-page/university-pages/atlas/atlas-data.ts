@@ -22,8 +22,11 @@ export const ATLAS_PROGRAMS: AtlasProgram[] = [
 export const ATLAS_LP: UniversityPageConfig = {
   key: "atlas",
   shortName: "ATLAS Online",
+  disclosure: "Admissions facilitated by eCampus, an Enrollment Partner for ATLAS Online.",
+  heroDisclosure: "eCampus: Enrollment Partner",
   themeClass: "lp-theme-atlas",
   formCourses: ["MBA", "BBA", "AI Wealth Builder"],
+  heroCourses: ["MBA", "BBA"],
 };
 
 /* ───────────── Accreditation strip ───────────── */

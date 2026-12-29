@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, BadgeCheck, Globe2 } from "lucide-react";
+import { ArrowRight, BadgeCheck, Globe2, Handshake } from "lucide-react";
 import { ApplyNowButton } from "@/components/form/apply-now-modal";
 import HighlightedTitle from "../../highlighted-title";
 import type { LandingPageHeroData } from "../../landing-page-hero";
@@ -82,12 +82,15 @@ export function UniversityHero({
   hero,
   statistics,
   courses,
+  disclosure,
   children,
 }: {
   university: UniversityKey;
   hero: LandingPageHeroData;
   statistics?: LandingPageStatisticItem[];
   courses: string[];
+  /** Short partner disclosure beside the UGC / online labels */
+  disclosure?: string;
   /** Extra content between the text and the button, e.g. Amity's programme shortcuts */
   children?: React.ReactNode;
 }) {
@@ -106,6 +109,11 @@ export function UniversityHero({
             <span className="inline-flex items-center gap-1.5">
               <Globe2 className="h-[18px] w-[18px]" /> 100% Online
             </span>
+            {disclosure && (
+              <span className="inline-flex items-center gap-1.5">
+                <Handshake className="h-[18px] w-[18px]" /> {disclosure}
+              </span>
+            )}
           </p>
           <h1 className={`mt-4 max-w-[640px] text-[31px] leading-[1.15] tracking-tight sm:text-[44px] lg:text-[50px] ${look.heading}`}>
             <HighlightedTitle text={hero.mainHeading} highlightClassName={look.mark} />

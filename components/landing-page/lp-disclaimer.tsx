@@ -2,9 +2,10 @@ import { Info } from "lucide-react";
 
 /**
  * Legal disclaimer shown on every landing page (/lp/...), between the FAQ and the footer.
+ * `disclosure` (single-university pages) names the university and eCampus's role, ahead of the general text.
  * Uses red-* utilities so page themes (e.g. GLA green) recolour the accents.
  */
-export default function LpDisclaimer() {
+export default function LpDisclaimer({ disclosure }: { disclosure?: string }) {
   return (
     <section aria-labelledby="lp-disclaimer-title" className="w-full border-t border-slate-200 bg-slate-50/80">
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -24,6 +25,7 @@ export default function LpDisclaimer() {
             </h2>
           </div>
           <p className="mt-3 text-justify text-xs leading-6 hyphens-auto text-slate-600 sm:text-[13px]">
+            {disclosure && <strong className="font-bold text-slate-900">{disclosure} </strong>}
             This information is provided by ecampusapp.com, operated by its registered legal
             entity, Ecampus Technologies Pvt Ltd, a company registered under the Ministry of
             Corporate Affairs, Government of India. The platform is dedicated to providing

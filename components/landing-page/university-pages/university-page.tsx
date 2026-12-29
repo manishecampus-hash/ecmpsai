@@ -85,7 +85,7 @@ const UNIVERSITY_SECTIONS: Record<UniversityKey, { top: PageSection[]; middle: P
  * FAQs come from the admin panel; the other sections are static (see the <university>-data.ts files).
  */
 export default function UniversityPage({ university, data, isPreview }: { university: UniversityPageConfig; data: LandingPageData; isPreview?: boolean }) {
-  const { key, shortName, formCourses, fees, admission } = university;
+  const { key, shortName, disclosure, heroDisclosure, formCourses, heroCourses = formCourses, fees, admission } = university;
   const own = UNIVERSITY_SECTIONS[key];
 
   const sections: PageSection[] = [...own.top];
@@ -146,7 +146,7 @@ export default function UniversityPage({ university, data, isPreview }: { univer
           </p>
         )}
         {data.hero && (
-          <UniversityHero university={key} hero={data.hero} statistics={data.statistics} courses={formCourses}>
+          <UniversityHero university={key} hero={data.hero} statistics={data.statistics} courses={heroCourses} disclosure={heroDisclosure}>
             {key === "amity" && <AmityHeroShortcuts />}
           </UniversityHero>
         )}
@@ -156,7 +156,7 @@ export default function UniversityPage({ university, data, isPreview }: { univer
             {node}
           </div>
         ))}
-        <LpDisclaimer />
+        <LpDisclaimer disclosure={disclosure} />
         <LpFooter />
         <DbaGiftButton courses={formCourses} />
       </div>

@@ -180,6 +180,8 @@ export const AMITY_AUDIENCES: AmityAudience[] = [
 export const AMITY_LP: UniversityPageConfig = {
   key: "amity",
   shortName: "Amity Online",
+  disclosure: "Admissions facilitated by eCampus, an Authorised Admission Partner for Amity Online.",
+  heroDisclosure: "eCampus: Authorised Admission Partner",
   themeClass: "lp-theme-amity",
   // Exact course names given for the CRM, spacing and dots included: do not tidy them up
   formCourses: [
